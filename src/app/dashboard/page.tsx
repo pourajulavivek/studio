@@ -1,0 +1,108 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ImpactReportForm } from "./impact-report-form";
+import { DollarSign, BarChart, Users, Star, MessageSquare } from "lucide-react";
+import { getCropById } from "@/lib/data";
+import Image from 'next/image';
+
+const sponsoredCropIds = ['102', '301'];
+const sponsoredCrops = sponsoredCropIds.map(id => getCropById(id)).filter(Boolean);
+
+export default function DashboardPage() {
+  return (
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      <div className="flex items-center justify-between space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight text-primary">Sponsor Dashboard</h1>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="rounded-xl shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Sponsorship</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">$550.00</div>
+            <p className="text-xs text-muted-foreground">+10% from last month</p>
+          </CardContent>
+        </Card>
+        <Card className="rounded-xl shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Acreage Supported</CardTitle>
+            <BarChart className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">12.5 Acres</div>
+            <p className="text-xs text-muted-foreground">+5 acres this year</p>
+          </CardContent>
+        </Card>
+        <Card className="rounded-xl shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Farmers Supported</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">2</div>
+            <p className="text-xs text-muted-foreground">Maria S. & Ananya S.</p>
+          </CardContent>
+        </Card>
+        <Card className="rounded-xl shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Impact Rating</CardTitle>
+            <Star className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">4.9/5</div>
+            <p className="text-xs text-muted-foreground">Based on community feedback</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
+        <Card className="lg:col-span-1 rounded-xl shadow-md">
+            <CardHeader>
+                <CardTitle>My Sponsored Crops</CardTitle>
+                <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {sponsoredCrops.map(crop => crop && (
+                    <div key={crop.id} className="flex items-center gap-4">
+                        <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
+                        <div>
+                            <p className="font-semibold">{crop.name}</p>
+                            <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+        <Card className="lg:col-span-2 rounded-xl shadow-md">
+            <CardHeader>
+                <CardTitle>Updates from Farmers</CardTitle>
+                <CardDescription>Recent messages and progress reports from the field.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="flex gap-4">
+                    <MessageSquare className="w-5 h-5 text-primary mt-1"/>
+                    <div>
+                        <p className="font-semibold text-sm">Maria Santos</p>
+                        <p className="text-sm text-muted-foreground">Just installed the new water pump thanks to your support! The tomatoes are looking healthier than ever. We expect a great harvest.</p>
+                    </div>
+                </div>
+                <div className="flex gap-4">
+                    <MessageSquare className="w-5 h-5 text-primary mt-1"/>
+                    <div>
+                        <p className="font-semibold text-sm">Ananya Sharma</p>
+                        <p className="text-sm text-muted-foreground">The cooperative has started planning the foundation for the new mill. Everyone is so excited. Thank you for believing in us.</p>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+      </div>
+
+      <div className="pt-4">
+        <ImpactReportForm />
+      </div>
+
+    </div>
+  );
+}

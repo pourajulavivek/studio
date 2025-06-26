@@ -1,0 +1,97 @@
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { getFarmerById, getCropsByFarmer } from '@/lib/data';
+import { CropCard } from '@/components/crop-card';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { MapPin, Seedling, Target } from 'lucide-react';
+
+type FarmerPageProps = {
+  params: {
+    id: string;
+  };
+};
+
+export default function FarmerPage({ params }: FarmerPageProps) {
+  const farmer = getFarmerById(params.id);
+  
+  if (!farmer) {
+    notFound();
+  }
+
+  const crops = getCropsByFarmer(farmer.id);
+
+  return (
+    <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
+      <div className="grid gap-12 md:grid-cols-3">
+        <div className="md:col-span-1">
+          <Card className="overflow-hidden rounded-xl shadow-lg">
+            <CardHeader className="p-0">
+              <Image
+                src={farmer.imageUrl}
+                alt={`Photo of ${farmer.name}`}
+                width={400}
+                height={400}
+                className="h-80 w-full object-cover"
+                data-ai-hint="farmer portrait"
+              />
+            </CardHeader>
+            <CardContent className="p-6">
+              <h1 className="text-3xl font-bold text-primary">{farmer.name}</h1>
+              <div className="mt-2 flex items-center text-muted-foreground">
+                <MapPin className="mr-2 h-5 w-5" />
+                <span>{farmer.location}</span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="md:col-span-2">
+          <div className="space-y-8">
+            <Card className="rounded-xl p-6 shadow-md">
+              <h2 className="text-2xl font-semibold">Farmer's Story</h2>
+              <p className="mt-4 leading-relaxed text-foreground/80">{farmer.story}</p>
+            </Card>
+
+            <div className="grid gap-8 sm:grid-cols-2">
+                <Card className="rounded-xl p-6 shadow-md">
+                    <CardHeader className="p-0 mb-4 flex flex-row items-center gap-2">
+                        <Seedling className="w-6 h-6 text-primary"/>
+                        <CardTitle className="text-xl">Farming Practices</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <p className="text-foreground/80">{farmer.farmingPractices}</p>
+                    </CardContent>
+                </Card>
+                <Card className="rounded-xl p-6 shadow-md">
+                    <CardHeader className="p-0 mb-4 flex flex-row items-center gap-2">
+                        <Target className="w-6 h-6 text-accent"/>
+                        <CardTitle className="text-xl">Current Needs</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <div className="flex flex-wrap gap-2">
+                        {farmer.needs.map(need => (
+                            <Badge key={need} variant="secondary">{need}</Badge>
+                        ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-16">
+        <h2 className="text-3xl font-bold text-center text-primary">Crops Available for Adoption</h2>
+        {crops.length > 0 ? (
+          <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {crops.map((crop) => (
+              <CropCard key={crop.id} crop={crop} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-8 text-center text-muted-foreground">This farmer has no crops currently available for adoption.</p>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,55 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Crop } from "@/lib/data";
+import { farmers } from "@/lib/data";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Leaf } from "lucide-react";
+
+type CropCardProps = {
+  crop: Crop;
+};
+
+export function CropCard({ crop }: CropCardProps) {
+  const farmer = farmers.find((f) => f.id === crop.farmerId);
+  const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
+
+  return (
+    <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
+      <CardHeader className="p-0">
+        <Link href={`/farmers/${crop.farmerId}`}>
+          <Image
+            src={crop.imageUrl}
+            alt={`Photo of ${crop.name}`}
+            width={600}
+            height={400}
+            className="h-52 w-full object-cover"
+            data-ai-hint={`${crop.type} plant`}
+          />
+        </Link>
+      </CardHeader>
+      <CardContent className="p-4 flex-grow">
+        <CardTitle className="mb-2 text-xl">{crop.name}</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Farmed by <Link href={`/farmers/${crop.farmerId}`} className="text-primary hover:underline">{farmer?.name}</Link>
+        </p>
+        <p className="mt-3 text-sm text-foreground/80 line-clamp-2">
+          {crop.description}
+        </p>
+        <div className="mt-4">
+          <div className="flex justify-between text-sm text-muted-foreground mb-1">
+            <span>${crop.adoptionRaised.toLocaleString()}</span>
+            <span>Goal: ${crop.adoptionGoal.toLocaleString()}</span>
+          </div>
+          <Progress value={progress} className="h-2" />
+        </div>
+      </CardContent>
+      <CardFooter className="p-4 pt-0">
+        <Button asChild className="w-full bg-accent hover:bg-accent/90">
+          <Link href="#">Adopt Now <Leaf className="ml-2 h-4 w-4" /></Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
