@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, Sprout } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Icons } from "@/components/icons";
 
@@ -80,12 +80,10 @@ export default function Header() {
             {/* Search bar could go here */}
           </div>
           <nav className="flex items-center">
-            <Button asChild>
-              <Link href="/crops">
-                Start Adopting
-                <Sprout className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+            <Link href="/crops" className={cn(buttonVariants())}>
+              Start Adopting
+              <Sprout className="h-4 w-4" />
+            </Link>
           </nav>
         </div>
       </div>
