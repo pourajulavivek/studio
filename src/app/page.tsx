@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { farmers, crops } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
 import { CropCard } from "@/components/crop-card";
 import { ArrowRight, Sprout, BookOpenCheck } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   return (
@@ -29,16 +30,12 @@ export default function Home() {
                 Join AgriAdopt to directly support rural farmers. Your sponsorship helps provide essential resources, fostering sustainable agriculture and empowering communities.
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
-                <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                  <Link href="/crops">
-                    Explore Crops <Sprout className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="secondary">
-                  <Link href="/help">
-                    How It Works <BookOpenCheck className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
+                <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-accent hover:bg-accent/90 text-accent-foreground")}>
+                  Explore Crops <Sprout className="ml-2 h-5 w-5" />
+                </Link>
+                <Link href="/help" className={cn(buttonVariants({ size: "lg", variant: "secondary" }))}>
+                  How It Works <BookOpenCheck className="ml-2 h-5 w-5" />
+                </Link>
               </div>
             </div>
           </div>
@@ -78,11 +75,9 @@ export default function Home() {
               ))}
             </div>
             <div className="mt-12 text-center">
-              <Button asChild variant="outline">
-                <Link href="/crops">
-                  View All Crops <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
+              <Link href="/crops" className={cn(buttonVariants({ variant: "outline" }))}>
+                View All Crops <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </div>
           </div>
         </section>

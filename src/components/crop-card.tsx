@@ -3,9 +3,10 @@ import Link from "next/link";
 import type { Crop } from "@/lib/data";
 import { farmers } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Leaf } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 
 type CropCardProps = {
   crop: Crop;
@@ -46,9 +47,7 @@ export function CropCard({ crop }: CropCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button asChild className="w-full bg-accent hover:bg-accent/90">
-          <Link href="#">Adopt Now <Leaf className="ml-2 h-4 w-4" /></Link>
-        </Button>
+        <Link href="#" className={cn(buttonVariants(), "w-full bg-accent hover:bg-accent/90 text-accent-foreground")}>Adopt Now <Leaf className="ml-2 h-4 w-4" /></Link>
       </CardFooter>
     </Card>
   );
