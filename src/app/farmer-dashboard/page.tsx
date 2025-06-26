@@ -1,3 +1,6 @@
+'use client'; // Convert to client component
+
+import { useState, useEffect } from 'react'; // Import hooks
 import { getFarmerById, getCropsByFarmer } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,13 +10,26 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { FarmerDashboardSkeleton } from './dashboard-skeleton'; // Import skeleton
 
 // For this prototype, we'll hardcode the farmer's ID to simulate a logged-in experience
 const FARMER_ID = '1';
 
 export default function FarmerDashboardPage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  // Data fetching happens on the client. In a real app, this might be passed
+  // from a parent server component or fetched in an effect.
   const farmer = getFarmerById(FARMER_ID);
   const crops = getCropsByFarmer(FARMER_ID);
+
+  if (!isClient) {
+    return <FarmerDashboardSkeleton />;
+  }
 
   if (!farmer) {
     return (
