@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { farmers, crops } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
 import { CropCard } from "@/components/crop-card";
-import { ArrowRight, Sprout } from "lucide-react";
+import { ArrowRight, Sprout, BookOpenCheck } from "lucide-react";
 
 export default function Home() {
   return (
@@ -18,20 +18,25 @@ export default function Home() {
             layout="fill"
             objectFit="cover"
             className="absolute inset-0 -z-10"
-            data-ai-hint="farm landscape"
+            data-ai-hint="farmers field"
           />
           <div className="container relative z-10 mx-auto px-4 md:px-6">
             <div className="max-w-3xl text-left">
               <h1 className="text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl md:text-6xl drop-shadow-md">
-                Cultivate Connections, Harvest Hope
+                Adopt a Crop Empower a Farmer
               </h1>
               <p className="mt-6 text-lg leading-8 text-primary-foreground/90 drop-shadow-sm">
                 Join AgriAdopt to directly support rural farmers. Your sponsorship helps provide essential resources, fostering sustainable agriculture and empowering communities.
               </p>
-              <div className="mt-10">
+              <div className="mt-10 flex flex-wrap gap-4">
                 <Button asChild size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
                   <Link href="/crops">
-                    Browse Crops <Sprout className="ml-2 h-5 w-5" />
+                    Explore Crops <Sprout className="ml-2 h-5 w-5" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="secondary">
+                  <Link href="/help">
+                    How It Works <BookOpenCheck className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
               </div>

@@ -80,9 +80,11 @@ export default function Header() {
             {/* Search bar could go here */}
           </div>
           <nav className="flex items-center">
-            <Button>
-              Sponsor Now
-              <Sprout className="ml-2 h-4 w-4" />
+            <Button asChild>
+              <Link href="/crops">
+                Start Adopting
+                <Sprout className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
           </nav>
         </div>
