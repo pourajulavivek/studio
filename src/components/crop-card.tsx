@@ -4,7 +4,7 @@ import type { Crop } from "@/lib/data";
 import { farmers } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Leaf } from "lucide-react";
+import { Leaf, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -19,7 +19,7 @@ export function CropCard({ crop }: CropCardProps) {
   return (
     <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
       <CardHeader className="p-0">
-        <Link href={`/farmers/${crop.farmerId}`}>
+        <Link href={`/crops/${crop.id}`}>
           <Image
             src={crop.imageUrl}
             alt={`Photo of ${crop.name}`}
@@ -38,6 +38,10 @@ export function CropCard({ crop }: CropCardProps) {
         <p className="mt-3 text-sm text-foreground/80 line-clamp-2">
           {crop.description}
         </p>
+        <div className="mt-3 flex items-center text-sm text-muted-foreground">
+          <CalendarDays className="mr-1.5 h-4 w-4" />
+          <span>Est. Harvest: {crop.estimatedHarvestDate}</span>
+        </div>
         <div className="mt-4">
           <div className="flex justify-between text-sm text-muted-foreground mb-1">
             <span>${crop.adoptionRaised.toLocaleString()}</span>
@@ -47,7 +51,7 @@ export function CropCard({ crop }: CropCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Link href="#" className={cn(buttonVariants(), "w-full bg-accent hover:bg-accent/90 text-accent-foreground")}>Adopt Now <Leaf className="ml-2 h-4 w-4" /></Link>
+        <Link href={`/crops/${crop.id}`} className={cn(buttonVariants(), "w-full bg-accent hover:bg-accent/90 text-accent-foreground")}>Adopt Now <Leaf className="ml-2 h-4 w-4" /></Link>
       </CardFooter>
     </Card>
   );

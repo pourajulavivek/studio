@@ -19,6 +19,7 @@ export type Crop = {
   description: string;
   adoptionGoal: number;
   adoptionRaised: number;
+  estimatedHarvestDate: string;
 };
 
 export const farmers: Farmer[] = [
@@ -65,6 +66,7 @@ export const crops: Crop[] = [
     description: 'Juicy and flavorful heirloom tomatoes grown using traditional organic methods. Perfect for salads and sauces.',
     adoptionGoal: 500,
     adoptionRaised: 250,
+    estimatedHarvestDate: 'August 15, 2024',
   },
   {
     id: '102',
@@ -76,6 +78,7 @@ export const crops: Crop[] = [
     description: 'Crisp and tender green beans, a staple in many local dishes. High in vitamins and grown with care.',
     adoptionGoal: 300,
     adoptionRaised: 300,
+    estimatedHarvestDate: 'July 30, 2024',
   },
   {
     id: '201',
@@ -87,6 +90,7 @@ export const crops: Crop[] = [
     description: 'A resilient variety of maize that thrives even with limited water, ensuring food security for the community.',
     adoptionGoal: 1200,
     adoptionRaised: 800,
+    estimatedHarvestDate: 'November 10, 2024',
   },
   {
     id: '301',
@@ -98,6 +102,7 @@ export const crops: Crop[] = [
     description: 'High-quality wheat ideal for making flour for bread and chapati. Grown by a cooperative of women farmers.',
     adoptionGoal: 2000,
     adoptionRaised: 950,
+    estimatedHarvestDate: 'September 25, 2024',
   },
 ];
 

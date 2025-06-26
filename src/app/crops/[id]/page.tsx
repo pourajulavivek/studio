@@ -1,0 +1,145 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { getCropById, getFarmerById } from '@/lib/data';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { CalendarDays, Leaf, MapPin, Target, Video, Image as ImageIcon } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+
+type CropDetailsPageProps = {
+  params: {
+    id: string;
+  };
+};
+
+export default function CropDetailsPage({ params }: CropDetailsPageProps) {
+  const crop = getCropById(params.id);
+
+  if (!crop) {
+    notFound();
+  }
+
+  const farmer = getFarmerById(crop.farmerId);
+  const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
+
+  return (
+    <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+      <div className="grid gap-8 md:grid-cols-5 lg:gap-12">
+        {/* Main Content */}
+        <div className="md:col-span-3">
+          <div className="space-y-6">
+            <div>
+                <Badge variant="secondary" className="mb-2">{crop.type}</Badge>
+                <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl text-primary">{crop.name}</h1>
+            </div>
+
+            <div className="overflow-hidden rounded-xl shadow-lg">
+                <Image
+                    src={crop.imageUrl}
+                    alt={`Photo of ${crop.name}`}
+                    width={800}
+                    height={500}
+                    className="aspect-video w-full object-cover"
+                    data-ai-hint={`${crop.type} plant field`}
+                />
+            </div>
+
+            <Card className="rounded-xl shadow-md">
+                <CardHeader>
+                    <CardTitle>About this Crop</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-foreground/80">{crop.description}</p>
+                </CardContent>
+            </Card>
+
+            <Card className="rounded-xl shadow-md">
+                <CardHeader>
+                    <CardTitle>Real-Time Growth Updates</CardTitle>
+                    <CardDescription>See the latest progress from the field.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <p className="text-muted-foreground">The first updates from {farmer?.name} will appear here soon!</p>
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                           <Image src="https://placehold.co/200x200.png" alt="update thumbnail" width={200} height={200} className="rounded-lg object-cover aspect-square" data-ai-hint="sprout soil"/>
+                           <Image src="https://placehold.co/200x200.png" alt="update thumbnail" width={200} height={200} className="rounded-lg object-cover aspect-square" data-ai-hint="small plant"/>
+                           <div className="flex items-center justify-center rounded-lg border-2 border-dashed bg-secondary/20 aspect-square">
+                                <Video className="w-8 h-8 text-muted-foreground" />
+                           </div>
+                           <div className="flex items-center justify-center rounded-lg border-2 border-dashed bg-secondary/20 aspect-square">
+                                <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                           </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <aside className="md:col-span-2">
+            <div className="sticky top-24 space-y-6">
+                {farmer && (
+                    <Card className="rounded-xl shadow-md">
+                        <CardHeader className="flex flex-row items-center gap-4">
+                            <Image src={farmer.imageUrl} alt={farmer.name} width={80} height={80} className="rounded-full object-cover h-20 w-20 border-2 border-primary" data-ai-hint="farmer portrait"/>
+                            <div>
+                                <CardTitle className="text-2xl">{farmer.name}</CardTitle>
+                                <div className="flex items-center text-muted-foreground">
+                                    <MapPin className="mr-1.5 h-4 w-4" />
+                                    <span>{farmer.location}</span>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-foreground/80 line-clamp-3 mb-2">{farmer.story}</p>
+                            <Button asChild variant="link" className="p-0 h-auto">
+                                <Link href={`/farmers/${farmer.id}`}>View Full Profile &rarr;</Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                )}
+                 <Card className="rounded-xl shadow-md">
+                    <CardHeader>
+                        <CardTitle>Adoption Status</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div>
+                            <div className="flex justify-between text-sm mb-1">
+                                <span className="font-semibold text-primary">${crop.adoptionRaised.toLocaleString()}</span>
+                                <span className="text-muted-foreground">raised of ${crop.adoptionGoal.toLocaleString()} goal</span>
+                            </div>
+                            <Progress value={progress} className="h-3" />
+                        </div>
+                        <Separator />
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div className="flex items-center gap-2">
+                                <CalendarDays className="h-5 w-5 text-muted-foreground"/>
+                                <div>
+                                    <p className="font-semibold">Est. Harvest</p>
+                                    <p className="text-muted-foreground">{crop.estimatedHarvestDate}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Target className="h-5 w-5 text-muted-foreground"/>
+                                <div>
+                                    <p className="font-semibold">Budget Goal</p>
+                                    <p className="text-muted-foreground">${crop.adoptionGoal.toLocaleString()}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <Button size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                            <Leaf className="mr-2 h-5 w-5"/>Adopt Now
+                        </Button>
+                    </CardContent>
+                 </Card>
+            </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

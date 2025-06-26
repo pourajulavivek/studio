@@ -4,7 +4,7 @@ import { getFarmerById, getCropsByFarmer } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { MapPin, Seedling, Target } from 'lucide-react';
+import { MapPin, Leaf, Target } from 'lucide-react';
 
 type FarmerPageProps = {
   params: {
@@ -55,7 +55,7 @@ export default function FarmerPage({ params }: FarmerPageProps) {
             <div className="grid gap-8 sm:grid-cols-2">
                 <Card className="rounded-xl p-6 shadow-md">
                     <CardHeader className="p-0 mb-4 flex flex-row items-center gap-2">
-                        <Seedling className="w-6 h-6 text-primary"/>
+                        <Leaf className="w-6 h-6 text-primary"/>
                         <CardTitle className="text-xl">Farming Practices</CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
