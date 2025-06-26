@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { CalendarDays, Leaf, MapPin, Target, Video, Image as ImageIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { BackButton } from '@/components/back-button';
 
 type CropDetailsPageProps = {
   params: {
@@ -27,6 +28,9 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+      <div className="mb-8">
+        <BackButton />
+      </div>
       <div className="grid gap-8 md:grid-cols-5 lg:gap-12">
         {/* Main Content */}
         <div className="md:col-span-3">

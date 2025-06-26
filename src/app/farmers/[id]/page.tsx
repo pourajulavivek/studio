@@ -5,6 +5,7 @@ import { CropCard } from '@/components/crop-card';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MapPin, Leaf, Target } from 'lucide-react';
+import { BackButton } from '@/components/back-button';
 
 type FarmerPageProps = {
   params: {
@@ -23,6 +24,9 @@ export default function FarmerPage({ params }: FarmerPageProps) {
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
+      <div className="mb-8">
+        <BackButton />
+      </div>
       <div className="grid gap-12 md:grid-cols-3">
         <div className="md:col-span-1">
           <Card className="overflow-hidden rounded-xl shadow-lg">

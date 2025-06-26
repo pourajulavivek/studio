@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
 import { CheckCircle, HandCoins, Truck, Gift } from 'lucide-react';
+import { BackButton } from '@/components/back-button';
 
 type AdoptPageProps = {
   params: {
@@ -25,6 +26,9 @@ export default function AdoptPage({ params }: AdoptPageProps) {
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+      <div className="mb-8">
+        <BackButton />
+      </div>
       <div className="text-center mb-12">
         <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl text-primary">Complete Your Adoption</h1>
         <p className="max-w-[900px] mx-auto text-muted-foreground md:text-xl/relaxed">
