@@ -15,6 +15,7 @@ const navItems = [
   { href: "/dashboard", label: "Adopter Dashboard" },
   { href: "/farmer-dashboard", label: "Farmer Dashboard" },
   { href: "/help", label: "Help" },
+  { href: "/admin", label: "Admin Panel" },
 ];
 
 export default function Header() {
