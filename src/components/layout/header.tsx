@@ -12,7 +12,7 @@ import { Icons } from "@/components/icons";
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/crops", label: "Crops" },
-  { href: "/dashboard", label: "Sponsor Dashboard" },
+  { href: "/dashboard", label: "Adopter Dashboard" },
   { href: "/farmer-dashboard", label: "Farmer Dashboard" },
   { href: "/help", label: "Help" },
 ];

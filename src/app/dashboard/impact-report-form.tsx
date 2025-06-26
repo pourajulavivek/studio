@@ -130,7 +130,7 @@ export function ImpactReportForm() {
           <CardHeader>
             <CardTitle>Generate Impact Report</CardTitle>
             <CardDescription>
-              Fill in the details below to generate an AI-powered summary of your sponsorship's impact.
+              Fill in the details below to generate an AI-powered summary of your adoption's impact.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -151,8 +151,8 @@ export function ImpactReportForm() {
               <Input id="estimatedYield" name="estimatedYield" type="number" step="0.1" defaultValue={state.fields?.estimatedYield ?? ''} />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="sponsorName">Sponsor Name</Label>
-              <Input id="sponsorName" name="sponsorName" type="text" defaultValue={state.fields?.sponsorName ?? ''} />
+              <Label htmlFor="adopterName">Adopter Name</Label>
+              <Input id="adopterName" name="adopterName" type="text" defaultValue={state.fields?.adopterName ?? ''} />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="communityImpactDetails">Community Impact Details</Label>

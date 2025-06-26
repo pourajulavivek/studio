@@ -11,13 +11,13 @@ export default function DashboardPage() {
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-primary">Sponsor Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">Adopter Dashboard</h1>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="rounded-xl shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Sponsorship</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Adoption</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -60,7 +60,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
         <Card className="lg:col-span-1 rounded-xl shadow-md">
             <CardHeader>
-                <CardTitle>My Sponsored Crops</CardTitle>
+                <CardTitle>My Adopted Crops</CardTitle>
                 <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

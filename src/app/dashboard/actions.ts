@@ -8,7 +8,7 @@ const ImpactReportSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required.'),
   acreageSupported: z.coerce.number().positive('Acreage must be a positive number.'),
   estimatedYield: z.coerce.number().positive('Estimated yield must be a positive number.'),
-  sponsorName: z.string().min(1, 'Sponsor name is required.'),
+  adopterName: z.string().min(1, 'Adopter name is required.'),
   communityImpactDetails: z.string().min(1, 'Community impact details are required.'),
 });
 
