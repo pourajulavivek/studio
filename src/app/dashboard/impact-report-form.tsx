@@ -68,27 +68,27 @@ export function ImpactReportForm() {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="farmerName">Farmer Name</Label>
-              <Input id="farmerName" name="farmerName" type="text" defaultValue={state.fields?.farmerName} />
+              <Input id="farmerName" name="farmerName" type="text" defaultValue={state.fields?.farmerName ?? ''} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="cropType">Crop Type</Label>
-              <Input id="cropType" name="cropType" type="text" defaultValue={state.fields?.cropType} />
+              <Input id="cropType" name="cropType" type="text" defaultValue={state.fields?.cropType ?? ''} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="acreageSupported">Acreage Supported</Label>
-              <Input id="acreageSupported" name="acreageSupported" type="number" step="0.1" defaultValue={state.fields?.acreageSupported} />
+              <Input id="acreageSupported" name="acreageSupported" type="number" step="0.1" defaultValue={state.fields?.acreageSupported ?? ''} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="estimatedYield">Estimated Yield (tons)</Label>
-              <Input id="estimatedYield" name="estimatedYield" type="number" step="0.1" defaultValue={state.fields?.estimatedYield} />
+              <Input id="estimatedYield" name="estimatedYield" type="number" step="0.1" defaultValue={state.fields?.estimatedYield ?? ''} />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="sponsorName">Sponsor Name</Label>
-              <Input id="sponsorName" name="sponsorName" type="text" defaultValue={state.fields?.sponsorName} />
+              <Input id="sponsorName" name="sponsorName" type="text" defaultValue={state.fields?.sponsorName ?? ''} />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="communityImpactDetails">Community Impact Details</Label>
-              <Textarea id="communityImpactDetails" name="communityImpactDetails" placeholder="e.g., jobs created, families supported..." defaultValue={state.fields?.communityImpactDetails} />
+              <Textarea id="communityImpactDetails" name="communityImpactDetails" placeholder="e.g., jobs created, families supported..." defaultValue={state.fields?.communityImpactDetails ?? ''} />
             </div>
             {state.issues && (
               <div className="sm:col-span-2 text-sm text-destructive">
