@@ -12,7 +12,8 @@ import { Icons } from "@/components/icons";
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/crops", label: "Crops" },
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/dashboard", label: "Sponsor Dashboard" },
+  { href: "/farmer-dashboard", label: "Farmer Dashboard" },
   { href: "/help", label: "Help" },
 ];
 
@@ -82,7 +83,7 @@ export default function Header() {
           <nav className="flex items-center">
             <Link href="/crops" className={cn(buttonVariants())}>
               Start Adopting
-              <Sprout className="h-4 w-4" />
+              <Sprout className="ml-2 h-4 w-4" />
             </Link>
           </nav>
         </div>

@@ -1,0 +1,148 @@
+import { getFarmerById, getCropsByFarmer } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Progress } from '@/components/ui/progress';
+import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+
+// For this prototype, we'll hardcode the farmer's ID to simulate a logged-in experience
+const FARMER_ID = '1';
+
+export default function FarmerDashboardPage() {
+  const farmer = getFarmerById(FARMER_ID);
+  const crops = getCropsByFarmer(FARMER_ID);
+
+  if (!farmer) {
+    return (
+      <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
+        <p>Farmer not found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-12 space-y-12">
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl text-primary">Farmer Dashboard</h1>
+          <p className="text-lg text-muted-foreground">Welcome back, {farmer.name}!</p>
+        </div>
+        <Button>
+          <PlusCircle className="mr-2 h-5 w-5" />
+          Add New Crop
+        </Button>
+      </div>
+
+      {/* Your Crops Section */}
+      <div>
+        <h2 className="text-2xl font-semibold mb-6">Your Active Crops</h2>
+        <div className="grid gap-8 md:grid-cols-2">
+          {crops.map((crop) => {
+            const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
+            const adopters = Math.floor(crop.adoptionRaised / 50); // Dummy calculation for adopters
+
+            return (
+              <Card key={crop.id} className="rounded-xl shadow-md">
+                <CardHeader>
+                  <CardTitle>{crop.name}</CardTitle>
+                  <CardDescription>Listed on AgriAdopt</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Users className="h-5 w-5 text-muted-foreground" />
+                      <div>
+                        <p className="font-semibold">{adopters} Adopters</p>
+                        <p className="text-muted-foreground">Estimated supporters</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <DollarSign className="h-5 w-5 text-muted-foreground" />
+                      <div>
+                        <p className="font-semibold">${crop.adoptionRaised.toLocaleString()}</p>
+                        <p className="text-muted-foreground">Funds raised</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="font-semibold text-primary">Funding Progress</span>
+                      <span>{progress.toFixed(0)}%</span>
+                    </div>
+                    <Progress value={progress} className="h-2" />
+                  </div>
+                  <Separator />
+                  <div>
+                    <Label htmlFor={`update-${crop.id}`} className="font-semibold">Post an Update</Label>
+                    <Textarea id={`update-${crop.id}`} placeholder={`Share news about your ${crop.name}...`} className="mt-2" />
+                    <div className="mt-2 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                        <Button variant="outline" className="w-full sm:w-auto">
+                            <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo/Video
+                        </Button>
+                        <Button className="w-full sm:w-auto">Post Update</Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+      
+      {/* Add New Crop Section */}
+      <div>
+        <h2 className="text-2xl font-semibold mb-6">Upload a New Crop for Adoption</h2>
+        <Card className="rounded-xl shadow-lg p-4 sm:p-6">
+            <form className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                    <Label htmlFor="cropName">Crop Name</Label>
+                    <Input id="cropName" placeholder="e.g., Golden Corn" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="cropType">Crop Type</Label>
+                    <Input id="cropType" placeholder="e.g., Grain, Vegetable, Fruit" />
+                </div>
+                <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Textarea id="description" placeholder="Tell sponsors about this crop..." />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="adoptionGoal">Adoption Goal ($)</Label>
+                    <Input id="adoptionGoal" type="number" placeholder="e.g., 1500" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
+                    <Input id="harvestDate" type="text" placeholder="e.g., December 5, 2024" />
+                </div>
+                <div className="md:col-span-2 space-y-2">
+                    <Label>Crop Image</Label>
+                    <div className="flex items-center justify-center w-full">
+                        <Label
+                            htmlFor="dropzone-file"
+                            className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg cursor-pointer bg-secondary/20 hover:bg-secondary/30"
+                        >
+                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                <ImageIcon className="w-8 h-8 mb-4 text-muted-foreground" />
+                                <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                <p className="text-xs text-muted-foreground">PNG, JPG or GIF (MAX. 800x400px)</p>
+                            </div>
+                            <Input id="dropzone-file" type="file" className="hidden" />
+                        </Label>
+                    </div> 
+                </div>
+                <div className="md:col-span-2 text-right">
+                    <Button size="lg">
+                        <PlusCircle className="mr-2"/>
+                        List Crop for Adoption
+                    </Button>
+                </div>
+            </form>
+        </Card>
+      </div>
+
+    </div>
+  );
+}
