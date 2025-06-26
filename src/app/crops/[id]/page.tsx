@@ -106,6 +106,7 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                  <Card className="rounded-xl shadow-md">
                     <CardHeader>
                         <CardTitle>Adoption Status</CardTitle>
+                        <CardDescription>Partial adoptions are welcome!</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
@@ -132,8 +133,10 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                                 </div>
                             </div>
                         </div>
-                        <Button size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-                            <Leaf className="mr-2 h-5 w-5"/>Adopt Now
+                        <Button asChild size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                           <Link href={`/adopt/${crop.id}`}>
+                             <Leaf className="mr-2 h-5 w-5"/>Adopt this Crop
+                           </Link>
                         </Button>
                     </CardContent>
                  </Card>
