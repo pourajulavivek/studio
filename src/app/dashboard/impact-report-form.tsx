@@ -7,9 +7,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Wand2, Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const initialState: FormState = {
   message: '',
@@ -34,10 +35,73 @@ function SubmitButton() {
   );
 }
 
+function ReportFormSkeleton() {
+  return (
+     <div className="grid gap-8 md:grid-cols-2">
+      <Card className="rounded-xl shadow-lg">
+        <CardHeader>
+          <CardTitle>
+             <Skeleton className="h-7 w-48" />
+          </CardTitle>
+          <CardDescription>
+            <Skeleton className="h-4 w-full mt-2" />
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-20" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+             <div className="space-y-2">
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+             <div className="space-y-2 sm:col-span-2">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+             <div className="space-y-2 sm:col-span-2">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+        </CardContent>
+        <CardFooter>
+          <Skeleton className="h-10 w-40" />
+        </CardFooter>
+      </Card>
+      
+      <Card className="rounded-xl shadow-lg">
+          <CardHeader>
+              <CardTitle><Skeleton className="h-7 w-48" /></CardTitle>
+              <CardDescription><Skeleton className="h-4 w-full" /></CardDescription>
+          </CardHeader>
+          <CardContent>
+             <div className="flex items-center justify-center h-48 border-2 border-dashed rounded-lg bg-secondary/20">
+                 <p className="text-muted-foreground">Waiting for generation...</p>
+             </div>
+          </CardContent>
+      </Card>
+    </div>
+  )
+}
+
 export function ImpactReportForm() {
+  const [isClient, setIsClient] = useState(false);
   const [state, formAction] = useActionState(handleGenerateReport, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (state.message && state.report) {
@@ -54,6 +118,10 @@ export function ImpactReportForm() {
       });
     }
   }, [state, toast]);
+
+  if (!isClient) {
+    return <ReportFormSkeleton />;
+  }
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
