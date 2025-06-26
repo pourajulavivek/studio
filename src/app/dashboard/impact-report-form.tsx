@@ -68,11 +68,11 @@ export function ImpactReportForm() {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="farmerName">Farmer Name</Label>
-              <Input id="farmerName" name="farmerName" defaultValue={state.fields?.farmerName} />
+              <Input id="farmerName" name="farmerName" type="text" defaultValue={state.fields?.farmerName} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="cropType">Crop Type</Label>
-              <Input id="cropType" name="cropType" defaultValue={state.fields?.cropType} />
+              <Input id="cropType" name="cropType" type="text" defaultValue={state.fields?.cropType} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="acreageSupported">Acreage Supported</Label>
@@ -84,7 +84,7 @@ export function ImpactReportForm() {
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="sponsorName">Sponsor Name</Label>
-              <Input id="sponsorName" name="sponsorName" defaultValue={state.fields?.sponsorName} />
+              <Input id="sponsorName" name="sponsorName" type="text" defaultValue={state.fields?.sponsorName} />
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="communityImpactDetails">Community Impact Details</Label>

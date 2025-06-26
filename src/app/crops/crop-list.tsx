@@ -31,6 +31,7 @@ export default function CropList({ allCrops }: CropListProps) {
     <div>
       <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
         <Input
+          type="text"
           placeholder="Search for crops..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
