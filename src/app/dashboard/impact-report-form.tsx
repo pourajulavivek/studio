@@ -1,13 +1,13 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { handleGenerateReport, type FormState } from './actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useEffect, useRef } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Wand2, Loader2 } from 'lucide-react';
 
@@ -35,7 +35,7 @@ function SubmitButton() {
 }
 
 export function ImpactReportForm() {
-  const [state, formAction] = useFormState(handleGenerateReport, initialState);
+  const [state, formAction] = useActionState(handleGenerateReport, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
