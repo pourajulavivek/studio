@@ -5,8 +5,7 @@ import { farmers } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Leaf, CalendarDays } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 type CropCardProps = {
   crop: Crop;
@@ -51,7 +50,11 @@ export function CropCard({ crop }: CropCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Link href={`/crops/${crop.id}`} className={cn(buttonVariants(), "w-full bg-accent hover:bg-accent/90 text-accent-foreground")}>Adopt Now <Leaf className="ml-2 h-4 w-4" /></Link>
+        <Button asChild className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Link href={`/adopt/${crop.id}`}>
+                Adopt Now <Leaf className="ml-2 h-4 w-4" />
+            </Link>
+        </Button>
       </CardFooter>
     </Card>
   );

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Crop } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type CropListProps = {
   allCrops: Crop[];
@@ -13,10 +14,25 @@ type CropListProps = {
 const cropTypes = ['All', 'Vegetable', 'Fruit', 'Grain'];
 const regions = ['All', 'Asia', 'Africa', 'Americas', 'Europe'];
 
+function FiltersSkeleton() {
+    return (
+        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+        </div>
+    );
+}
+
 export default function CropList({ allCrops }: CropListProps) {
+  const [isClient, setIsClient] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('All');
   const [selectedRegion, setSelectedRegion] = useState('All');
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const filteredCrops = useMemo(() => {
     return allCrops.filter((crop) => {
@@ -26,6 +42,19 @@ export default function CropList({ allCrops }: CropListProps) {
       return matchesSearch && matchesType && matchesRegion;
     });
   }, [allCrops, searchTerm, selectedType, selectedRegion]);
+
+  if (!isClient) {
+      return (
+          <div>
+              <FiltersSkeleton />
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {[...Array(8)].map((_, i) => (
+                      <CardSkeleton key={i} />
+                  ))}
+              </div>
+          </div>
+      );
+  }
 
   return (
     <div>
@@ -77,4 +106,18 @@ export default function CropList({ allCrops }: CropListProps) {
       )}
     </div>
   );
+}
+
+
+function CardSkeleton() {
+    return (
+        <div className="flex flex-col space-y-3">
+            <Skeleton className="h-52 w-full rounded-xl" />
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-8 w-full mt-4" />
+            </div>
+        </div>
+    );
 }
