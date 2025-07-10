@@ -1,42 +1,181 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Sprout, BookOpenCheck } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Sprout, Users, TrendingUp, Handshake, Leaf, Mail } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { farmers } from "@/lib/data";
+import { FarmerCard } from "@/components/farmer-card";
 
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
-        <section className="relative w-full py-20 md:py-32 lg:py-40 flex items-center justify-center">
-          <div className="absolute inset-0 bg-background/50" />
+        {/* Hero Section */}
+        <section className="relative w-full pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-40 lg:pb-32 flex items-center justify-center text-center">
+          <div className="absolute inset-0 bg-black/50" />
           <Image
             src="https://placehold.co/1920x1080.png"
             alt="A beautiful farm landscape"
-            layout="fill"
-            objectFit="cover"
-            className="absolute inset-0 -z-10"
+            fill
+            className="absolute inset-0 -z-10 object-cover"
             data-ai-hint="farmers field"
+            priority
           />
           <div className="container relative z-10 mx-auto px-4 md:px-6">
-            <div className="max-w-3xl text-center mx-auto">
-              <h1 className="text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl md:text-6xl drop-shadow-md">
+            <div className="max-w-3xl mx-auto">
+              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl drop-shadow-lg">
                 Adopt a Crop, Empower a Farmer
               </h1>
-              <p className="mt-6 text-lg leading-8 text-primary-foreground/90 drop-shadow-sm">
+              <p className="mt-6 text-lg leading-8 text-gray-200 drop-shadow-md">
                 Join AgriAdopt to directly support rural farmers. Your sponsorship helps provide essential resources, fostering sustainable agriculture and empowering communities.
               </p>
               <div className="mt-10 flex flex-wrap gap-4 justify-center">
-                <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-accent hover:bg-accent/90 text-accent-foreground")}>
+                <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg")}>
                   Explore Crops <Sprout className="ml-2 h-5 w-5" />
                 </Link>
-                <Link href="/help" className={cn(buttonVariants({ size: "lg", variant: "secondary" }))}>
-                  How It Works <BookOpenCheck className="ml-2 h-5 w-5" />
+                <Link href="#how-it-works" className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "shadow-lg")}>
+                  Learn More
                 </Link>
               </div>
             </div>
           </div>
         </section>
+
+        {/* How It Works Section */}
+        <section id="how-it-works" className="w-full py-16 md:py-24 bg-secondary/30">
+            <div className="container mx-auto px-4 md:px-6">
+                <div className="text-center max-w-2xl mx-auto mb-12">
+                    <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">How It Works</h2>
+                    <p className="mt-4 text-muted-foreground md:text-lg">A simple path to make a meaningful difference in just four steps.</p>
+                </div>
+                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="text-center">
+                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
+                           <span className="text-2xl font-bold">1</span>
+                        </div>
+                        <h3 className="text-xl font-semibold">Choose Your Crop</h3>
+                        <p className="mt-2 text-muted-foreground">Browse our catalog and connect with a farmer’s story.</p>
+                    </div>
+                     <div className="text-center">
+                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
+                           <span className="text-2xl font-bold">2</span>
+                        </div>
+                        <h3 className="text-xl font-semibold">Support the Farmer</h3>
+                        <p className="mt-2 text-muted-foreground">Your adoption provides vital resources for the upcoming season.</p>
+                    </div>
+                     <div className="text-center">
+                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
+                           <span className="text-2xl font-bold">3</span>
+                        </div>
+                        <h3 className="text-xl font-semibold">Track the Growth</h3>
+                        <p className="mt-2 text-muted-foreground">Receive real-time updates and photos from the field.</p>
+                    </div>
+                     <div className="text-center">
+                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
+                           <span className="text-2xl font-bold">4</span>
+                        </div>
+                        <h3 className="text-xl font-semibold">Share the Harvest</h3>
+                        <p className="mt-2 text-muted-foreground">Choose to receive a sample or donate your share to the community.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        {/* Features Section */}
+        <section id="features" className="w-full py-16 md:py-24">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Why Choose AgriAdopt?</h2>
+              <p className="mt-4 text-muted-foreground md:text-lg">We bridge the gap between conscientious consumers and hardworking farmers.</p>
+            </div>
+            <div className="grid gap-8 sm:grid-cols-1 md:grid-cols-3">
+              <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
+                <div className="mb-4 text-accent"><Handshake size={48} /></div>
+                <h3 className="text-xl font-bold">Direct Support</h3>
+                <p className="mt-2 text-muted-foreground">Your funds go directly to the farmers, providing them with the financial stability to grow and thrive.</p>
+              </div>
+              <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
+                <div className="mb-4 text-accent"><TrendingUp size={48} /></div>
+                <h3 className="text-xl font-bold">Transparent Impact</h3>
+                <p className="mt-2 text-muted-foreground">Follow your crop's journey from seed to harvest with updates and see the tangible impact of your support.</p>
+              </div>
+              <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
+                 <div className="mb-4 text-accent"><Users size={48} /></div>
+                <h3 className="text-xl font-bold">Community Focused</h3>
+                <p className="mt-2 text-muted-foreground">By supporting a farmer, you are helping to strengthen local economies and promote sustainable agriculture.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Farmers Section */}
+        <section className="w-full py-16 md:py-24 bg-secondary/30">
+          <div className="container mx-auto px-4 md:px-6">
+             <div className="text-center max-w-2xl mx-auto mb-12">
+              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Meet Our Farmers</h2>
+              <p className="mt-4 text-muted-foreground md:text-lg">The heart and soul of our platform. Read their stories and discover the crops they cultivate with passion.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {farmers.slice(0,3).map((farmer) => (
+                    <FarmerCard key={farmer.id} farmer={farmer} />
+                ))}
+            </div>
+             <div className="mt-12 text-center">
+                 <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
+                    Meet All Farmers & View Crops
+                 </Link>
+             </div>
+          </div>
+        </section>
+
+        {/* About Us Section */}
+        <section id="about" className="w-full py-16 md:py-24">
+            <div className="container mx-auto px-4 md:px-6">
+                <div className="grid gap-8 md:grid-cols-2 md:gap-16 items-center">
+                    <div>
+                         <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Our Mission</h2>
+                         <p className="mt-4 text-muted-foreground text-lg">
+                            AgriAdopt was founded on a simple idea: to cultivate connections between the people who grow our food and the people who consume it. We believe in a world where every farmer has the resources they need to flourish and every consumer can play a direct role in building a more sustainable and equitable food system.
+                         </p>
+                         <p className="mt-4 text-muted-foreground text-lg">
+                            We are more than a platform; we are a community dedicated to positive change, one crop at a time.
+                         </p>
+                    </div>
+                    <div className="overflow-hidden rounded-xl shadow-lg">
+                        <Image 
+                            src="https://placehold.co/600x400.png"
+                            alt="Team of AgriAdopt"
+                            width={600}
+                            height={400}
+                            className="object-cover w-full h-full"
+                            data-ai-hint="team smiling"
+                        />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {/* Newsletter Signup */}
+        <section className="w-full py-16 md:py-24 bg-secondary/30">
+          <div className="container">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="text-primary mb-4"><Mail size={48} className="mx-auto"/></div>
+              <h2 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Stay in the Loop</h2>
+              <p className="mt-4 text-lg leading-8 text-muted-foreground">
+                Subscribe to our newsletter for the latest updates, farmer stories, and new crop listings.
+              </p>
+              <form className="mt-6 flex max-w-md gap-x-4 mx-auto">
+                <Input type="email" placeholder="Enter your email" required className="min-w-0 flex-auto"/>
+                <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                  Subscribe
+                </Button>
+              </form>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   );
