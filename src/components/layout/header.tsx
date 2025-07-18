@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Sprout } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -81,10 +81,12 @@ export default function Header() {
           <div className="w-full flex-1 md:w-auto md:flex-none">
             {/* Search bar could go here */}
           </div>
-          <nav className="flex items-center">
-            <Link href="/crops" className={cn(buttonVariants())}>
-              Start Adopting
-              <Sprout className="ml-2 h-4 w-4" />
+          <nav className="flex items-center gap-2">
+            <Link href="/login" className={cn(buttonVariants({ variant: "outline" }))}>
+              Login
+            </Link>
+             <Link href="/register" className={cn(buttonVariants({ variant: "default" }))}>
+              Sign Up
             </Link>
           </nav>
         </div>
