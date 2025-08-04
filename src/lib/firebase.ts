@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
-import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getAuth, type Auth } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -23,17 +23,6 @@ if (getApps().length === 0) {
 }
 
 auth = getAuth(app);
-
-try {
-  // By default, Firestore enables offline persistence.
-  db = initializeFirestore(app, {
-    // This empty config object is sufficient for default behavior.
-    // Explicitly enabling persistence can be done here if needed.
-  });
-} catch (e) {
-  console.error("Error initializing Firestore:", e);
-  // Fallback to getFirestore if initializeFirestore fails (e.g., already initialized)
-  db = getFirestore(app);
-}
+db = getFirestore(app);
 
 export { app, db, auth };

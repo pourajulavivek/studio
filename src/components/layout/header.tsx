@@ -23,7 +23,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 
 const navLinks = [
-  { href: "/crops", label: "Explore Crops" },
   { href: "/nearby-farms", label: "Nearby Farms" },
   { href: "/#about", label: "Our Mission" },
   { href: "/help", label: "Help" },
