@@ -21,7 +21,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$550.00</div>
+            <div className="text-2xl font-bold">₹45,000.00</div>
             <p className="text-xs text-muted-foreground">+10% from last month</p>
           </CardContent>
         </Card>
@@ -31,8 +31,8 @@ export default function DashboardPage() {
             <BarChart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12.5 Acres</div>
-            <p className="text-xs text-muted-foreground">+5 acres this year</p>
+            <div className="text-2xl font-bold">2.5 Acres</div>
+            <p className="text-xs text-muted-foreground">+1 acre this year</p>
           </CardContent>
         </Card>
         <Card className="rounded-xl shadow-md">
@@ -42,7 +42,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">2</div>
-            <p className="text-xs text-muted-foreground">Maria S. & Ananya S.</p>
+            <p className="text-xs text-muted-foreground">Lakshmi P. & Ananya S.</p>
           </CardContent>
         </Card>
         <Card className="rounded-xl shadow-md">
@@ -84,15 +84,15 @@ export default function DashboardPage() {
                 <div className="flex gap-4">
                     <MessageSquare className="w-5 h-5 text-primary mt-1"/>
                     <div>
-                        <p className="font-semibold text-sm">Maria Santos</p>
-                        <p className="text-sm text-muted-foreground">Just installed the new water pump thanks to your support! The tomatoes are looking healthier than ever. We expect a great harvest.</p>
+                        <p className="font-semibold text-sm">Lakshmi Patel</p>
+                        <p className="text-sm text-muted-foreground">Just installed the new drip irrigation thanks to your support! The turmeric plants are looking healthier than ever. We expect a great harvest.</p>
                     </div>
                 </div>
                 <div className="flex gap-4">
                     <MessageSquare className="w-5 h-5 text-primary mt-1"/>
                     <div>
                         <p className="font-semibold text-sm">Ananya Sharma</p>
-                        <p className="text-sm text-muted-foreground">The cooperative has started planning the foundation for the new mill. Everyone is so excited. Thank you for believing in us.</p>
+                        <p className="text-sm text-muted-foreground">The cooperative has started planning the foundation for the new cold storage. Everyone is so excited. Thank you for believing in us.</p>
                     </div>
                 </div>
             </CardContent>

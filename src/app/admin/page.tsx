@@ -124,7 +124,7 @@ export default function AdminPage() {
                     <TableCell>
                       <Badge variant="secondary">{crop.type}</Badge>
                     </TableCell>
-                    <TableCell>${crop.adoptionGoal.toLocaleString()}</TableCell>
+                    <TableCell>₹{crop.adoptionGoal.toLocaleString()}</TableCell>
                     <TableCell className="text-right space-x-2">
                       <Button variant="outline" size="sm">
                         <Search className="mr-1 h-4 w-4"/>
@@ -180,7 +180,7 @@ export default function AdminPage() {
                   </TableCell>
                 </TableRow>
               ))}
-            </TableBody>
+            </Body>
           </Table>
         </CardContent>
       </Card>

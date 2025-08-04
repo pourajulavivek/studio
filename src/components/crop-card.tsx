@@ -43,8 +43,8 @@ export function CropCard({ crop }: CropCardProps) {
         </div>
         <div className="mt-4">
           <div className="flex justify-between text-sm text-muted-foreground mb-1">
-            <span>${crop.adoptionRaised.toLocaleString()}</span>
-            <span>Goal: ${crop.adoptionGoal.toLocaleString()}</span>
+            <span>₹{crop.adoptionRaised.toLocaleString()}</span>
+            <span>Goal: ₹{crop.adoptionGoal.toLocaleString()}</span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>

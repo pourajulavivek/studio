@@ -61,7 +61,7 @@ export default function FarmerDashboardPage() {
         <div className="grid gap-8 md:grid-cols-2">
           {crops.map((crop) => {
             const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
-            const adopters = Math.floor(crop.adoptionRaised / 50); // Dummy calculation for adopters
+            const adopters = Math.floor(crop.adoptionRaised / 2000); // Dummy calculation for adopters
 
             return (
               <Card key={crop.id} className="rounded-xl shadow-md">
@@ -81,7 +81,7 @@ export default function FarmerDashboardPage() {
                     <div className="flex items-center gap-2">
                       <DollarSign className="h-5 w-5 text-muted-foreground" />
                       <div>
-                        <p className="font-semibold">${crop.adoptionRaised.toLocaleString()}</p>
+                        <p className="font-semibold">₹{crop.adoptionRaised.toLocaleString()}</p>
                         <p className="text-muted-foreground">Funds raised</p>
                       </div>
                     </div>
@@ -118,7 +118,7 @@ export default function FarmerDashboardPage() {
             <form className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="cropName">Crop Name</Label>
-                    <Input id="cropName" placeholder="e.g., Golden Corn" />
+                    <Input id="cropName" placeholder="e.g., Organic Cotton" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="cropType">Crop Type</Label>
@@ -141,8 +141,8 @@ export default function FarmerDashboardPage() {
                     <Textarea id="description" placeholder="Tell sponsors about this crop..." />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="adoptionGoal">Adoption Goal ($)</Label>
-                    <Input id="adoptionGoal" type="number" placeholder="e.g., 1500" />
+                    <Label htmlFor="adoptionGoal">Adoption Goal (₹)</Label>
+                    <Input id="adoptionGoal" type="number" placeholder="e.g., 50000" />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>

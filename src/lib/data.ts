@@ -10,7 +10,7 @@ export type Farmer = {
 };
 
 export type Crop = {
-  id: string;
+  id:string;
   name: string;
   type: 'Vegetable' | 'Fruit' | 'Grain';
   region: string;
@@ -25,84 +25,84 @@ export type Crop = {
 export const farmers: Farmer[] = [
   {
     id: '1',
-    name: 'Maria Santos',
-    location: 'Batangas, Philippines',
-    story: "Maria has been farming for over 20 years, inheriting the land from her parents. She focuses on organic methods to grow high-quality vegetables but struggles with outdated irrigation systems, especially during the dry season. Sponsorship would help her install a new water pump.",
+    name: 'Lakshmi Patel',
+    location: 'Gujarat, India',
+    story: "Lakshmi has been farming cotton for over 20 years, a skill passed down through her family. She aims to transition to fully organic farming to improve soil health and fetch better prices, but needs support to acquire certified organic seeds and bio-fertilizers.",
     imageUrl: 'https://placehold.co/400x400.png',
     crops: ['101', '102'],
     farmingPractices: 'Organic, Sustainable, No-till farming',
-    needs: ['New water pump', 'Organic fertilizers', 'Improved storage facility']
+    needs: ['Organic seeds', 'Bio-fertilizers', 'Drip irrigation system']
   },
   {
     id: '2',
-    name: 'John Kiptoo',
-    location: 'Rift Valley, Kenya',
-    story: "John is a young farmer passionate about modernizing his family's maize farm. He wants to introduce drought-resistant seeds to combat changing weather patterns but lacks the initial capital. Support would allow him to purchase these improved seeds and ensure a stable harvest.",
+    name: 'Ravi Kumar',
+    location: 'Punjab, India',
+    story: "Ravi is a young farmer passionate about technology. He wants to introduce precision farming for his wheat crop using sensors to monitor soil moisture and nutrient levels, but the initial investment for the equipment is high. Support would help him increase yield and conserve water.",
     imageUrl: 'https://placehold.co/400x400.png',
     crops: ['201'],
     farmingPractices: 'Crop rotation, Integrated Pest Management',
-    needs: ['Drought-resistant seeds', 'Tractor for tilling', 'Pest control solutions']
+    needs: ['Soil moisture sensors', 'Automated irrigation controller', 'Training in data analysis']
   },
   {
     id: '3',
     name: 'Ananya Sharma',
-    location: 'Punjab, India',
-    story: "Ananya leads a small cooperative of women farmers who cultivate wheat. They aim to build a local mill to process their grain, increasing their income and creating jobs. They need funding for the milling equipment and a small building.",
+    location: 'Himachal Pradesh, India',
+    story: "Ananya leads a small cooperative of women farmers who cultivate high-altitude apples. They aim to build a cold storage facility to reduce post-harvest losses and sell their produce when market rates are favorable. They need funding for the facility and packaging equipment.",
     imageUrl: 'https://placehold.co/400x400.png',
     crops: ['301'],
     farmingPractices: 'Cooperative farming, Water conservation',
-    needs: ['Grain milling machine', 'Silo for storage', 'Training on value addition']
+    needs: ['Cold storage unit', 'Grading and sorting machine', 'Organic pest control']
   },
 ];
 
 export const crops: Crop[] = [
   {
     id: '101',
-    name: 'Heirloom Tomatoes',
-    type: 'Vegetable',
+    name: 'Organic Cotton',
+    type: 'Grain',
     region: 'Asia',
     farmerId: '1',
     imageUrl: 'https://placehold.co/600x400.png',
-    description: 'Juicy and flavorful heirloom tomatoes grown using traditional organic methods. Perfect for salads and sauces.',
-    adoptionGoal: 500,
-    adoptionRaised: 250,
-    estimatedHarvestDate: 'August 15, 2024',
+    description: 'High-quality, long-staple cotton grown without synthetic pesticides or fertilizers. Perfect for sustainable textiles.',
+    adoptionGoal: 40000,
+    adoptionRaised: 15000,
+    estimatedHarvestDate: 'October 20, 2024',
   },
   {
     id: '102',
-    name: 'Green Beans',
+    name: 'Turmeric',
     type: 'Vegetable',
     region: 'Asia',
     farmerId: '1',
     imageUrl: 'https://placehold.co/600x400.png',
-    description: 'Crisp and tender green beans, a staple in many local dishes. High in vitamins and grown with care.',
-    adoptionGoal: 300,
-    adoptionRaised: 300,
-    estimatedHarvestDate: 'July 30, 2024',
+    description: 'Fragrant and vibrant turmeric, a staple in Indian cuisine and medicine. Grown organically for maximum potency.',
+    adoptionGoal: 25000,
+    adoptionRaised: 25000,
+    estimatedHarvestDate: 'January 15, 2025',
   },
   {
     id: '201',
-    name: 'Drought-Resistant Maize',
+    name: 'Basmati Rice',
     type: 'Grain',
-    region: 'Africa',
+    region: 'Asia',
     farmerId: '2',
     imageUrl: 'https://placehold.co/600x400.png',
-    description: 'A resilient variety of maize that thrives even with limited water, ensuring food security for the community.',
-    adoptionGoal: 1200,
-    adoptionRaised: 800,
-    estimatedHarvestDate: 'November 10, 2024',
+    description: 'Aromatic long-grain Basmati rice from the fertile plains of Punjab. A premium crop with high demand.',
+    adoptionGoal: 90000,
+    adoptionRaised: 60000,
+    estimatedHarvestDate: 'November 30, 2024',
   },
   {
     id: '301',
-    name: 'Golden Wheat',
-    type: 'Grain',
+    name: 'Himalayan Apples',
+    type: 'Fruit',
     region: 'Asia',
     farmerId: '3',
     imageUrl: 'https://placehold.co/600x400.png',
-    description: 'High-quality wheat ideal for making flour for bread and chapati. Grown by a cooperative of women farmers.',
-    adoptionGoal: 2000,
-    adoptionRaised: 950,
-    estimatedHarvestDate: 'September 25, 2024',
+    description: 'Crisp, juicy apples grown in the pristine environment of the Himalayas. A seasonal delicacy.',
+    adoptionGoal: 150000,
+    adoptionRaised: 75000,
+    estimatedHarvestDate: 'September 5, 2024',
   },
 ];
 

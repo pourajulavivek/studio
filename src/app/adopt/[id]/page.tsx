@@ -107,21 +107,21 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><HandCoins className="text-accent"/> Your Support</CardTitle>
                     <CardDescription>
-                        Choose an amount to contribute. Your support of ${crop.adoptionGoal.toLocaleString()} will fully fund this crop.
-                        Remaining goal: ${(crop.adoptionGoal - crop.adoptionRaised).toLocaleString()}
+                        Your support of ₹{crop.adoptionGoal.toLocaleString()} will fully fund this crop.
+                        Remaining goal: ₹{(crop.adoptionGoal - crop.adoptionRaised).toLocaleString()}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div>
                         <Label htmlFor="amount" className="font-semibold">Sponsorship Amount</Label>
                         <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                             <Button variant="outline">$25</Button>
-                             <Button variant="outline">$50</Button>
-                             <Button variant="outline">$100</Button>
+                             <Button variant="outline">₹1000</Button>
+                             <Button variant="outline">₹2500</Button>
+                             <Button variant="outline">₹5000</Button>
                              <Button variant="outline">Full Goal</Button>
                         </div>
                         <div className="mt-4 relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                             <Input id="amount" type="number" placeholder="Enter custom amount" className="pl-6" />
                         </div>
                     </div>

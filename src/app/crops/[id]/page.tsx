@@ -115,8 +115,8 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                     <CardContent className="space-y-4">
                         <div>
                             <div className="flex justify-between text-sm mb-1">
-                                <span className="font-semibold text-primary">${crop.adoptionRaised.toLocaleString()}</span>
-                                <span className="text-muted-foreground">raised of ${crop.adoptionGoal.toLocaleString()} goal</span>
+                                <span className="font-semibold text-primary">₹{crop.adoptionRaised.toLocaleString()}</span>
+                                <span className="text-muted-foreground">raised of ₹{crop.adoptionGoal.toLocaleString()} goal</span>
                             </div>
                             <Progress value={progress} className="h-3" />
                         </div>
@@ -133,7 +133,7 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                                 <Target className="h-5 w-5 text-muted-foreground"/>
                                 <div>
                                     <p className="font-semibold">Budget Goal</p>
-                                    <p className="text-muted-foreground">${crop.adoptionGoal.toLocaleString()}</p>
+                                    <p className="text-muted-foreground">₹{crop.adoptionGoal.toLocaleString()}</p>
                                 </div>
                             </div>
                         </div>
