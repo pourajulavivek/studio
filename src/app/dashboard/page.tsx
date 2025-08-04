@@ -17,9 +17,18 @@ export default async function DashboardPage() {
   let connectionError: string | null = null;
   
   try {
-    sponsoredCrops = await Promise.all(
-        sponsoredCropIds.map(id => getCropById(id))
-    ).then(crops => crops.filter(c => c !== null));
+    const cropsPromises = sponsoredCropIds.map(id => getCropById(id));
+    const results = await Promise.allSettled(cropsPromises);
+    
+    sponsoredCrops = results
+      .filter(result => result.status === 'fulfilled' && result.value)
+      .map(result => (result as PromiseFulfilledResult<any>).value);
+
+    const firstError = results.find(result => result.status === 'rejected') as PromiseRejectedResult | undefined;
+    if (firstError) {
+        throw firstError.reason;
+    }
+
   } catch (err) {
     if (err instanceof Error) {
         connectionError = err.message;
