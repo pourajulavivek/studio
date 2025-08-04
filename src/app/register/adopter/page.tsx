@@ -45,7 +45,7 @@ export default function AdopterRegistrationPage() {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
 
-        // Optionally, store adopter role in Firestore
+        // Store adopter details and role in Firestore
         await setDoc(doc(db, "users", user.uid), {
             uid: user.uid,
             email: user.email,
