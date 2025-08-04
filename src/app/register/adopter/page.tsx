@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,8 +7,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Leaf } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import type { FormEvent } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdopterRegistrationPage() {
+  const { toast } = useToast();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    toast({
+      title: 'Registration Successful!',
+      description: 'Your adopter account has been created.',
+    });
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 py-12 px-4 sm:px-6 lg:px-8">
         <div className="absolute top-8 left-8">
@@ -28,7 +42,7 @@ export default function AdopterRegistrationPage() {
                 <CardDescription>Fill in your details to get started.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form className="space-y-6">
+                <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">
                         <Label htmlFor="fullName">Full Name</Label>
                         <Input id="fullName" name="fullName" type="text" required placeholder="Jane Doe" />

@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,8 +8,20 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Leaf } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import type { FormEvent } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function FarmerRegistrationPage() {
+  const { toast } = useToast();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    toast({
+      title: 'Application Submitted!',
+      description: 'Thank you for registering. Your application is under review.',
+    });
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 py-12 px-4 sm:px-6 lg:px-8">
          <div className="absolute top-8 left-8">
@@ -29,7 +43,7 @@ export default function FarmerRegistrationPage() {
                 <CardDescription>Your application will be reviewed by our team.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form className="space-y-6">
+                <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
                         <div className="space-y-2">
                             <Label htmlFor="fullName">Full Name</Label>
