@@ -1,8 +1,8 @@
 
 'use client'; // Convert to client component
 
-import { useState, useEffect } from 'react'; // Import hooks
-import { getFarmerById, getCropsByFarmer } from '@/lib/data';
+import { useState, useEffect, type FormEvent } from 'react'; // Import hooks
+import { getFarmerById, getCropsByFarmer, type Crop } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,21 +14,49 @@ import { Separator } from '@/components/ui/separator';
 import { FarmerDashboardSkeleton } from './dashboard-skeleton'; // Import skeleton
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+
 
 // For this prototype, we'll hardcode the farmer's ID to simulate a logged-in experience
 const FARMER_ID = '1';
 
 export default function FarmerDashboardPage() {
   const [isClient, setIsClient] = useState(false);
+  const { toast } = useToast();
+
+  const farmer = getFarmerById(FARMER_ID);
+  const initialCrops = getCropsByFarmer(FARMER_ID);
+  const [crops, setCrops] = useState<Crop[]>(initialCrops);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  // Data fetching happens on the client. In a real app, this might be passed
-  // from a parent server component or fetched in an effect.
-  const farmer = getFarmerById(FARMER_ID);
-  const crops = getCropsByFarmer(FARMER_ID);
+  const handleAddNewCrop = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const newCrop: Crop = {
+        id: `crop-${Date.now()}`,
+        name: formData.get('cropName') as string,
+        type: (formData.get('cropType') as string || 'Vegetable') as Crop['type'],
+        region: 'Asia', // Default region
+        farmerId: FARMER_ID,
+        imageUrl: 'https://placehold.co/600x400.png', // Default image
+        description: formData.get('description') as string,
+        adoptionGoal: Number(formData.get('adoptionGoal')),
+        adoptionRaised: 0,
+        estimatedHarvestDate: formData.get('harvestDate') as string,
+    };
+    
+    setCrops(prevCrops => [newCrop, ...prevCrops]);
+
+    toast({
+      title: 'Crop Listed!',
+      description: `${newCrop.name} is now available for adoption.`,
+    });
+    
+    event.currentTarget.reset();
+  };
 
   if (!isClient) {
     return <FarmerDashboardSkeleton />;
@@ -60,7 +88,7 @@ export default function FarmerDashboardPage() {
         <h2 className="text-2xl font-semibold mb-6">Your Active Crops</h2>
         <div className="grid gap-8 md:grid-cols-2">
           {crops.map((crop) => {
-            const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
+            const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
             const adopters = Math.floor(crop.adoptionRaised / 2000); // Dummy calculation for adopters
 
             return (
@@ -115,18 +143,27 @@ export default function FarmerDashboardPage() {
       <div>
         <h2 className="text-2xl font-semibold mb-6">Upload a New Crop for Adoption</h2>
         <Card className="rounded-xl shadow-lg p-4 sm:p-6">
-            <form className="grid gap-6 md:grid-cols-2">
+            <form onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="cropName">Crop Name</Label>
-                    <Input id="cropName" placeholder="e.g., Organic Cotton" />
+                    <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required/>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="cropType">Crop Type</Label>
-                    <Input id="cropType" placeholder="e.g., Grain, Vegetable, Fruit" />
+                    <Select name="cropType" required>
+                        <SelectTrigger id="cropType">
+                            <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Vegetable">Vegetable</SelectItem>
+                            <SelectItem value="Fruit">Fruit</SelectItem>
+                            <SelectItem value="Grain">Grain</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
-                <div className="space-y-2">
+                 <div className="space-y-2">
                     <Label htmlFor="cropVariety">Crop Variety</Label>
-                     <Select>
+                     <Select name="cropVariety">
                         <SelectTrigger id="cropVariety">
                             <SelectValue placeholder="Select variety" />
                         </SelectTrigger>
@@ -138,22 +175,22 @@ export default function FarmerDashboardPage() {
                 </div>
                 <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="description">Description</Label>
-                    <Textarea id="description" placeholder="Tell sponsors about this crop..." />
+                    <Textarea id="description" name="description" placeholder="Tell sponsors about this crop..." required/>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="adoptionGoal">Adoption Goal (₹)</Label>
-                    <Input id="adoptionGoal" type="number" placeholder="e.g., 50000" />
+                    <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required/>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
-                    <Input id="quantity" type="text" placeholder="e.g., 500 kg" />
+                    <Input id="quantity" name="quantity" type="text" placeholder="e.g., 500 kg" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
-                    <Input id="harvestDate" type="text" placeholder="e.g., December 5, 2024" />
+                    <Input id="harvestDate" name="harvestDate" type="text" placeholder="e.g., December 5, 2024" required/>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="readyForSale" />
+                  <Checkbox id="readyForSale" name="readyForSale" />
                   <Label htmlFor="readyForSale" className="font-normal">
                     Ready for sale
                   </Label>
@@ -170,12 +207,12 @@ export default function FarmerDashboardPage() {
                                 <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
                                 <p className="text-xs text-muted-foreground">PNG, JPG or GIF (MAX. 800x400px)</p>
                             </div>
-                            <Input id="dropzone-file" type="file" className="hidden" />
+                            <Input id="dropzone-file" name="cropImage" type="file" className="hidden" />
                         </Label>
                     </div> 
                 </div>
                 <div className="md:col-span-2 text-right">
-                    <Button size="lg">
+                    <Button type="submit" size="lg">
                         <PlusCircle className="mr-2"/>
                         List Crop for Adoption
                     </Button>
