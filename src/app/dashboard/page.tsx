@@ -9,9 +9,12 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 
 const sponsoredCropIds = ['102', '301'];
-const sponsoredCrops = sponsoredCropIds.map(id => getCropById(id)).filter(Boolean);
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const sponsoredCrops = await Promise.all(
+      sponsoredCropIds.map(id => getCropById(id))
+  ).then(crops => crops.filter(Boolean));
+
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">

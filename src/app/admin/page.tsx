@@ -16,7 +16,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserCheck, XCircle, Trash2, ShieldCheck, Search, MailWarning } from "lucide-react";
-import { farmers, crops } from "@/lib/data";
+import { getFarmers, getCrops, type Farmer, type Crop } from "@/lib/data";
 
 // Mock data for new farmer applications
 const pendingFarmers = [
@@ -31,7 +31,10 @@ const queries = [
   { id: 3, user: 'Adopter_Bob', subject: 'Website Bug Report', status: 'Resolved' },
 ];
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  const farmers: Farmer[] = await getFarmers();
+  const crops: Crop[] = await getCrops();
+
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12 space-y-12">
       <div className="text-center">

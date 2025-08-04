@@ -1,3 +1,6 @@
+import { db } from './firebase';
+import { collection, getDocs, query, where, getDoc, doc } from 'firebase/firestore';
+
 export type Farmer = {
   id: string;
   name: string;
@@ -24,7 +27,8 @@ export type Crop = {
   estimatedHarvestDate: string;
 };
 
-export const farmers: Farmer[] = [
+// Mock data (can be used for seeding the database)
+const farmersData: Farmer[] = [
   {
     id: '1',
     name: 'Lakshmi Patel',
@@ -60,7 +64,7 @@ export const farmers: Farmer[] = [
   },
 ];
 
-export const crops: Crop[] = [
+const cropsData: Crop[] = [
   {
     id: '101',
     name: 'Organic Cotton',
@@ -115,6 +119,78 @@ export const crops: Crop[] = [
   },
 ];
 
-export const getFarmerById = (id: string) => farmers.find(f => f.id === id);
-export const getCropsByFarmer = (farmerId: string) => crops.filter(c => c.farmerId === farmerId);
-export const getCropById = (id: string) => crops.find(c => c.id === id);
+async function fetchCollection<T>(collectionName: string): Promise<T[]> {
+  try {
+    const querySnapshot = await getDocs(collection(db, collectionName));
+    if (querySnapshot.empty) {
+        console.warn(`No documents found in ${collectionName} collection. Returning mock data.`);
+        if (collectionName === 'farmers') return farmersData as unknown as T[];
+        if (collectionName === 'crops') return cropsData as unknown as T[];
+        return [];
+    }
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
+  } catch (error) {
+    console.error(`Error fetching ${collectionName}:`, error);
+    // Fallback to mock data on error
+    if (collectionName === 'farmers') return farmersData as unknown as T[];
+    if (collectionName === 'crops') return cropsData as unknown as T[];
+    return [];
+  }
+}
+
+async function fetchDocumentById<T>(collectionName: string, id: string): Promise<T | null> {
+    try {
+        const docRef = doc(db, collectionName, id);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+            return { id: docSnap.id, ...docSnap.data() } as T;
+        } else {
+            console.warn(`No document with ID ${id} in ${collectionName}. Falling back to mock data.`);
+             // Fallback to mock data
+            if (collectionName === 'farmers') {
+                return (farmersData as any[]).find(f => f.id === id) || null;
+            }
+            if (collectionName === 'crops') {
+                 return (cropsData as any[]).find(c => c.id === id) || null;
+            }
+            return null;
+        }
+    } catch (error) {
+        console.error(`Error fetching document ${id} from ${collectionName}:`, error);
+        // Fallback to mock data on error
+        if (collectionName === 'farmers') {
+            return (farmersData as any[]).find(f => f.id === id) || null;
+        }
+        if (collectionName === 'crops') {
+            return (cropsData as any[]).find(c => c.id === id) || null;
+        }
+        return null;
+    }
+}
+
+
+export const getFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
+export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
+
+export const getFarmerById = async (id: string): Promise<Farmer | null> => fetchDocumentById<Farmer>('farmers', id);
+export const getCropById = async (id: string): Promise<Crop | null> => fetchDocumentById<Crop>('crops', id);
+
+export const getCropsByFarmer = async (farmerId: string): Promise<Crop[]> => {
+     try {
+        const q = query(collection(db, 'crops'), where('farmerId', '==', farmerId));
+        const querySnapshot = await getDocs(q);
+         if (querySnapshot.empty) {
+            console.warn(`No crops found for farmer ID ${farmerId}. Falling back to mock data.`);
+            return cropsData.filter(c => c.farmerId === farmerId);
+        }
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Crop));
+    } catch (error) {
+        console.error(`Error fetching crops for farmer ${farmerId}:`, error);
+        return cropsData.filter(c => c.farmerId === farmerId); // Fallback
+    }
+};
+
+// Functions to get all farmers/crops for client components that need them all for filtering
+export const getAllFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
+export const getAllCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');

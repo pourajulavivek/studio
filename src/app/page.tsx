@@ -1,27 +1,45 @@
 
-'use client';
-
 import Link from "next/link";
 import Image from "next/image";
 import { Sprout, Users, TrendingUp, Handshake, Leaf, Mail } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { farmers } from "@/lib/data";
+import { getFarmers } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
-import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Suspense } from "react";
+
+async function FeaturedFarmers() {
+  const farmers = await getFarmers();
+  return (
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {farmers.slice(0, 3).map((farmer) => (
+        <FarmerCard key={farmer.id} farmer={farmer} />
+      ))}
+    </div>
+  );
+}
+
+function FeaturedFarmersSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="flex flex-col space-y-3">
+          <Skeleton className="h-60 w-full rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-8 w-full mt-4" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 export default function Home() {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  if (!isClient) {
-    return null; // Or a loading skeleton
-  }
-
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
@@ -131,11 +149,9 @@ export default function Home() {
               <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Meet Our Farmers</h2>
               <p className="mt-4 text-muted-foreground md:text-lg">The heart and soul of our platform. Read their stories and discover the crops they cultivate with passion.</p>
             </div>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {farmers.slice(0,3).map((farmer) => (
-                    <FarmerCard key={farmer.id} farmer={farmer} />
-                ))}
-            </div>
+            <Suspense fallback={<FeaturedFarmersSkeleton />}>
+                <FeaturedFarmers />
+            </Suspense>
              <div className="mt-12 text-center">
                  <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
                     Meet All Farmers & View Crops

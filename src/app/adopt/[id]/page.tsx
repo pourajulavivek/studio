@@ -17,12 +17,12 @@ type AdoptPageProps = {
   };
 };
 
-export default function AdoptPage({ params }: AdoptPageProps) {
-  const crop = getCropById(params.id);
+export default async function AdoptPage({ params }: AdoptPageProps) {
+  const crop = await getCropById(params.id);
   if (!crop) {
     notFound();
   }
-  const farmer = getFarmerById(crop.farmerId);
+  const farmer = await getFarmerById(crop.farmerId);
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">

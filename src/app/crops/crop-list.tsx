@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import type { Crop, Farmer } from '@/lib/data';
-import { farmers as allFarmers } from '@/lib/data';
+import { getAllFarmers } from '@/lib/data'; // Fetch all farmers
 import { CropCard } from '@/components/crop-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -45,7 +45,8 @@ function FiltersSkeleton() {
 }
 
 export default function CropList({ allCrops }: CropListProps) {
-  const [isClient, setIsClient] = useState(false);
+  const [allFarmers, setAllFarmers] = useState<Farmer[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('All');
   const [selectedRegion, setSelectedRegion] = useState('All');
@@ -54,10 +55,21 @@ export default function CropList({ allCrops }: CropListProps) {
   const [showNearbyOnly, setShowNearbyOnly] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
+    async function loadFarmers() {
+      try {
+        const farmers = await getAllFarmers();
+        setAllFarmers(farmers);
+      } catch (error) {
+        console.error("Failed to load farmers", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadFarmers();
   }, []);
 
   const cropsWithFarmerData = useMemo(() => {
+    if (isLoading || allFarmers.length === 0) return [];
     return allCrops.map(crop => {
       const farmer = allFarmers.find(f => f.id === crop.farmerId);
       const distance = farmer?.locationCoords 
@@ -65,7 +77,7 @@ export default function CropList({ allCrops }: CropListProps) {
         : Infinity;
       return { ...crop, farmer, distance };
     });
-  }, [allCrops]);
+  }, [allCrops, allFarmers, isLoading]);
 
   const filteredAndSortedCrops = useMemo(() => {
     let processedCrops = cropsWithFarmerData.filter((crop) => {
@@ -73,7 +85,7 @@ export default function CropList({ allCrops }: CropListProps) {
       const matchesType = selectedType === 'All' || crop.type === selectedType;
       const matchesRegion = selectedRegion === 'All' || crop.region === selectedRegion;
       const matchesOrganic = !showOrganicOnly || crop.isOrganic;
-      const matchesNearby = !showNearbyOnly || crop.distance <= 20;
+      const matchesNearby = !showNearbyOnly || crop.distance <= 2000; // Increased radius
       return matchesSearch && matchesType && matchesRegion && matchesOrganic && matchesNearby;
     });
 
@@ -98,7 +110,7 @@ export default function CropList({ allCrops }: CropListProps) {
     return processedCrops;
   }, [cropsWithFarmerData, searchTerm, selectedType, selectedRegion, sortBy, showOrganicOnly, showNearbyOnly]);
 
-  if (!isClient) {
+  if (isLoading) {
       return (
           <div>
               <FiltersSkeleton />
@@ -165,7 +177,7 @@ export default function CropList({ allCrops }: CropListProps) {
           </div>
           <div className="flex items-center space-x-2">
               <Checkbox id="nearby" checked={showNearbyOnly} onCheckedChange={(checked) => setShowNearbyOnly(!!checked)} />
-              <Label htmlFor="nearby" className="font-medium cursor-pointer">Show Nearby Only (20km)</Label>
+              <Label htmlFor="nearby" className="font-medium cursor-pointer">Show Nearby Only (2000km)</Label>
           </div>
         </div>
 
@@ -173,7 +185,7 @@ export default function CropList({ allCrops }: CropListProps) {
       {filteredAndSortedCrops.length > 0 ? (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredAndSortedCrops.map((crop) => (
-            <CropCard key={crop.id} crop={crop} />
+             <CropCard key={crop.id} crop={crop} farmer={crop.farmer} />
           ))}
         </div>
       ) : (

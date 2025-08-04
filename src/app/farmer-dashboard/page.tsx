@@ -1,8 +1,8 @@
 
-'use client'; // Convert to client component
+'use client'; 
 
-import { useState, useEffect, type FormEvent } from 'react'; // Import hooks
-import { getFarmerById, getCropsByFarmer, type Crop } from '@/lib/data';
+import { useState, useEffect, type FormEvent } from 'react';
+import { getFarmerById, getCropsByFarmer, type Crop, type Farmer } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { FarmerDashboardSkeleton } from './dashboard-skeleton'; // Import skeleton
+import { FarmerDashboardSkeleton } from './dashboard-skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -21,16 +21,33 @@ import { useToast } from '@/hooks/use-toast';
 const FARMER_ID = '1';
 
 export default function FarmerDashboardPage() {
-  const [isClient, setIsClient] = useState(false);
+  const [farmer, setFarmer] = useState<Farmer | null>(null);
+  const [crops, setCrops] = useState<Crop[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const farmer = getFarmerById(FARMER_ID);
-  const initialCrops = getCropsByFarmer(FARMER_ID);
-  const [crops, setCrops] = useState<Crop[]>(initialCrops);
-
   useEffect(() => {
-    setIsClient(true);
-  }, []);
+    async function loadData() {
+      try {
+        const farmerData = await getFarmerById(FARMER_ID);
+        setFarmer(farmerData);
+        if (farmerData) {
+          const cropsData = await getCropsByFarmer(FARMER_ID);
+          setCrops(cropsData);
+        }
+      } catch (error) {
+        console.error("Failed to load farmer data:", error);
+        toast({
+          title: "Error",
+          description: "Could not load your dashboard data.",
+          variant: "destructive"
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadData();
+  }, [toast]);
 
   const handleAddNewCrop = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,6 +66,8 @@ export default function FarmerDashboardPage() {
         isOrganic: formData.get('isOrganic') === 'on',
     };
     
+    // In a real app, you would save this to the database
+    // For now, just update the local state
     setCrops(prevCrops => [newCrop, ...prevCrops]);
 
     toast({
@@ -59,14 +78,14 @@ export default function FarmerDashboardPage() {
     event.currentTarget.reset();
   };
 
-  if (!isClient) {
+  if (isLoading) {
     return <FarmerDashboardSkeleton />;
   }
 
   if (!farmer) {
     return (
       <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
-        <p>Farmer not found.</p>
+        <p>Farmer not found or failed to load.</p>
       </div>
     );
   }

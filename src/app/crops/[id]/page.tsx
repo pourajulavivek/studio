@@ -16,14 +16,14 @@ type CropDetailsPageProps = {
   };
 };
 
-export default function CropDetailsPage({ params }: CropDetailsPageProps) {
-  const crop = getCropById(params.id);
+export default async function CropDetailsPage({ params }: CropDetailsPageProps) {
+  const crop = await getCropById(params.id);
 
   if (!crop) {
     notFound();
   }
 
-  const farmer = getFarmerById(crop.farmerId);
+  const farmer = await getFarmerById(crop.farmerId);
   const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
 
   return (

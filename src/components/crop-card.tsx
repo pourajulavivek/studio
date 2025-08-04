@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Crop } from "@/lib/data";
-import { farmers } from "@/lib/data";
+import type { Crop, Farmer } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Leaf, CalendarDays, CheckCircle } from "lucide-react";
@@ -10,11 +9,11 @@ import { Badge } from "@/components/ui/badge";
 
 type CropCardProps = {
   crop: Crop;
+  farmer?: Farmer; // Farmer can be optional initially
 };
 
-export function CropCard({ crop }: CropCardProps) {
-  const farmer = farmers.find((f) => f.id === crop.farmerId);
-  const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
+export function CropCard({ crop, farmer }: CropCardProps) {
+  const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
 
   return (
     <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
@@ -38,9 +37,13 @@ export function CropCard({ crop }: CropCardProps) {
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="mb-2 text-xl">{crop.name}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Farmed by <Link href={`/farmers/${crop.farmerId}`} className="text-primary hover:underline">{farmer?.name}</Link>
-        </p>
+        {farmer ? (
+          <p className="text-sm text-muted-foreground">
+            Farmed by <Link href={`/farmers/${farmer.id}`} className="text-primary hover:underline">{farmer.name}</Link>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground h-5 animate-pulse bg-muted rounded-md w-1/2"></p>
+        )}
         <p className="mt-3 text-sm text-foreground/80 line-clamp-2">
           {crop.description}
         </p>
