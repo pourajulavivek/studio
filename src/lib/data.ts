@@ -46,7 +46,7 @@ function handleFirestoreError(error: any, context: string): Error {
     if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED')) {
         return new Error('Firestore API is not enabled.');
     }
-    if (message.includes('not-found') || message.includes('NOT_FOUND')) {
+    if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
         return new Error('Firestore database not found.');
     }
     if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
