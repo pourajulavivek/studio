@@ -51,8 +51,6 @@ export default function LoginPage() {
           description = 'Invalid email or password. Please check your credentials and try again.';
       } else if (error.message.includes('Firestore')) {
           description = 'Could not retrieve user role. Please check your connection or contact support.';
-      } else {
-          description = error.message;
       }
       toast({
         title: 'Login Failed',
