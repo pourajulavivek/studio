@@ -4,18 +4,13 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { useEffect } from 'react';
 
 // leaflet-default-icon-path is not configured properly, so we have to set the icon path manually
 // see: https://github.com/PaulLeCam/react-leaflet/issues/453
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
-
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: iconRetinaUrl.src,
-    iconUrl: iconUrl.src,
-    shadowUrl: shadowUrl.src,
-});
 
 
 type MapProps = {
@@ -26,7 +21,17 @@ type MapProps = {
     }[];
 };
 
-const Map = ({ farmers }: MapProps) => {
+const MapComponent = ({ farmers }: MapProps) => {
+    useEffect(() => {
+        // This effect runs only once on mount to configure the default icon
+        delete (L.Icon.Default.prototype as any)._getIconUrl;
+        L.Icon.Default.mergeOptions({
+            iconRetinaUrl: iconRetinaUrl.src,
+            iconUrl: iconUrl.src,
+            shadowUrl: shadowUrl.src,
+        });
+    }, []);
+
     const defaultPosition: [number, number] = [20.5937, 78.9629]; // Centered on India
 
     return (
@@ -46,4 +51,4 @@ const Map = ({ farmers }: MapProps) => {
     );
 };
 
-export default Map;
+export default MapComponent;
