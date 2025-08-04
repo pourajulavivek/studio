@@ -13,6 +13,7 @@ import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon } from '
 import { Separator } from '@/components/ui/separator';
 import { FarmerDashboardSkeleton } from './dashboard-skeleton'; // Import skeleton
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // For this prototype, we'll hardcode the farmer's ID to simulate a logged-in experience
 const FARMER_ID = '1';
@@ -122,6 +123,18 @@ export default function FarmerDashboardPage() {
                 <div className="space-y-2">
                     <Label htmlFor="cropType">Crop Type</Label>
                     <Input id="cropType" placeholder="e.g., Grain, Vegetable, Fruit" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="cropVariety">Crop Variety</Label>
+                     <Select>
+                        <SelectTrigger id="cropVariety">
+                            <SelectValue placeholder="Select variety" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="local">Local</SelectItem>
+                            <SelectItem value="hybrid">Hybrid</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="description">Description</Label>
