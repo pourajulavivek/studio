@@ -10,8 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useMemo } from 'react';
-import { Map } from '@/components/map';
+import { useEffect, useState } from 'react';
 
 const mockFarms = [
     {
@@ -48,6 +47,12 @@ const DynamicMap = dynamic(() => import('@/components/map'), {
 
 
 export default function NearbyFarmsPage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
@@ -123,7 +128,7 @@ export default function NearbyFarmsPage() {
        {/* Map Placeholder */}
       <div className="mt-16">
           <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-              <DynamicMap farmers={mockFarms}/>
+              {isClient && <DynamicMap farmers={mockFarms}/>}
           </div>
       </div>
 
