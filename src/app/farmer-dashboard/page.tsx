@@ -2,14 +2,14 @@
 'use client'; 
 
 import { useState, useEffect, type FormEvent } from 'react';
-import { getFarmerById, getCropsByFarmer, type Crop, type Farmer } from '@/lib/data';
+import { getFarmerById, getCropsByFarmer, addCrop, type Crop, type Farmer } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
-import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon } from 'lucide-react';
+import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { FarmerDashboardSkeleton } from './dashboard-skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,6 +24,7 @@ export default function FarmerDashboardPage() {
   const [farmer, setFarmer] = useState<Farmer | null>(null);
   const [crops, setCrops] = useState<Crop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -51,11 +52,12 @@ export default function FarmerDashboardPage() {
     loadData();
   }, [toast]);
 
-  const handleAddNewCrop = (event: FormEvent<HTMLFormElement>) => {
+  const handleAddNewCrop = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsSubmitting(true);
+
     const formData = new FormData(event.currentTarget);
-    const newCrop: Crop = {
-        id: `crop-${Date.now()}`,
+    const cropData: Omit<Crop, 'id'> = {
         name: formData.get('cropName') as string,
         type: (formData.get('cropType') as string || 'Vegetable') as Crop['type'],
         region: 'Asia', // Default region
@@ -68,16 +70,23 @@ export default function FarmerDashboardPage() {
         isOrganic: formData.get('isOrganic') === 'on',
     };
     
-    // In a real app, you would save this to the database
-    // For now, just update the local state
-    setCrops(prevCrops => [newCrop, ...prevCrops]);
-
-    toast({
-      title: 'Crop Listed!',
-      description: `${newCrop.name} is now available for adoption.`,
-    });
-    
-    event.currentTarget.reset();
+    try {
+        const newCrop = await addCrop(cropData);
+        setCrops(prevCrops => [newCrop, ...prevCrops]);
+        toast({
+            title: 'Crop Listed!',
+            description: `${newCrop.name} is now available for adoption.`,
+        });
+        event.currentTarget.reset();
+    } catch (error) {
+         toast({
+            title: 'Error',
+            description: 'Could not list your crop. Please try again.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   if (isLoading) {
@@ -168,11 +177,11 @@ export default function FarmerDashboardPage() {
             <form onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="cropName">Crop Name</Label>
-                    <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required/>
+                    <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required disabled={isSubmitting}/>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="cropType">Crop Type</Label>
-                    <Select name="cropType" required>
+                    <Select name="cropType" required disabled={isSubmitting}>
                         <SelectTrigger id="cropType">
                             <SelectValue placeholder="Select type" />
                         </SelectTrigger>
@@ -185,7 +194,7 @@ export default function FarmerDashboardPage() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="cropVariety">Crop Variety</Label>
-                     <Select name="cropVariety">
+                     <Select name="cropVariety" disabled={isSubmitting}>
                         <SelectTrigger id="cropVariety">
                             <SelectValue placeholder="Select variety" />
                         </SelectTrigger>
@@ -197,29 +206,29 @@ export default function FarmerDashboardPage() {
                 </div>
                 <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="description">Description</Label>
-                    <Textarea id="description" name="description" placeholder="Tell sponsors about this crop..." required/>
+                    <Textarea id="description" name="description" placeholder="Tell sponsors about this crop..." required disabled={isSubmitting}/>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="adoptionGoal">Adoption Goal (₹)</Label>
-                    <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required/>
+                    <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required disabled={isSubmitting}/>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
-                    <Input id="quantity" name="quantity" type="text" placeholder="e.g., 500 kg" />
+                    <Input id="quantity" name="quantity" type="text" placeholder="e.g., 500 kg" disabled={isSubmitting}/>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
-                    <Input id="harvestDate" name="harvestDate" type="date" required/>
+                    <Input id="harvestDate" name="harvestDate" type="date" required disabled={isSubmitting}/>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex items-center space-x-2">
-                    <Checkbox id="readyForSale" name="readyForSale" />
+                    <Checkbox id="readyForSale" name="readyForSale" disabled={isSubmitting}/>
                     <Label htmlFor="readyForSale" className="font-normal">
                       Ready for sale
                     </Label>
                   </div>
                    <div className="flex items-center space-x-2">
-                    <Checkbox id="isOrganic" name="isOrganic" />
+                    <Checkbox id="isOrganic" name="isOrganic" disabled={isSubmitting}/>
                     <Label htmlFor="isOrganic" className="font-normal">
                       Is Organic
                     </Label>
@@ -237,14 +246,17 @@ export default function FarmerDashboardPage() {
                                 <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
                                 <p className="text-xs text-muted-foreground">PNG, JPG or GIF (MAX. 800x400px)</p>
                             </div>
-                            <Input id="dropzone-file" name="cropImage" type="file" className="hidden" />
+                            <Input id="dropzone-file" name="cropImage" type="file" className="hidden" disabled={isSubmitting}/>
                         </Label>
                     </div> 
                 </div>
                 <div className="md:col-span-2 text-right">
-                    <Button type="submit" size="lg">
-                        <PlusCircle className="mr-2"/>
-                        List Crop for Adoption
+                    <Button type="submit" size="lg" disabled={isSubmitting}>
+                        {isSubmitting ? (
+                            <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Submitting...</>
+                        ) : (
+                            <><PlusCircle className="mr-2"/> List Crop for Adoption</>
+                        )}
                     </Button>
                 </div>
             </form>

@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { collection, getDocs, query, where, getDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, query, where, getDoc, doc, addDoc } from 'firebase/firestore';
 
 export type Farmer = {
   id: string;
@@ -80,6 +80,15 @@ async function fetchCropsByFarmer(farmerId: string): Promise<Crop[]> {
          throw handleFirestoreError(error, `crops for farmer ${farmerId}`);
     }
 };
+
+export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
+  try {
+    const docRef = await addDoc(collection(db, 'crops'), cropData);
+    return { id: docRef.id, ...cropData };
+  } catch (error) {
+    throw handleFirestoreError(error, 'adding a new crop');
+  }
+}
 
 
 export const getFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
