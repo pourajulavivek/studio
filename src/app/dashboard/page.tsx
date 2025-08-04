@@ -38,10 +38,14 @@ export default async function DashboardPage() {
     sponsoredCrops = [];
   }
 
-  if (connectionError) {
-    return (
-      <div className="container mx-auto p-8">
-         <Alert variant="destructive">
+  return (
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      <div className="flex items-center justify-between space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight text-primary">Adopter Dashboard</h1>
+      </div>
+      
+       {connectionError && (
+          <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Connection Error</AlertTitle>
             <AlertDescription>
@@ -57,15 +61,7 @@ export default async function DashboardPage() {
               {' '}and then refresh the page.
             </AlertDescription>
         </Alert>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-      <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-primary">Adopter Dashboard</h1>
-      </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="rounded-xl shadow-md">
@@ -126,13 +122,16 @@ export default async function DashboardPage() {
                         </div>
                     </div>
                 ))}
+                 {sponsoredCrops.length === 0 && !connectionError && (
+                    <p className="text-sm text-muted-foreground">You haven't adopted any crops yet.</p>
+                )}
             </CardContent>
             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
                  <p className="text-sm text-muted-foreground">Want to support more farms near you?</p>
                  <Button asChild className="w-full">
-                     <Link href="/nearby-farms">
+                     <Link href="/crops">
                         <Search className="mr-2"/>
-                        Search Nearby Farms
+                        Browse All Crops
                      </Link>
                  </Button>
             </CardFooter>

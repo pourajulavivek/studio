@@ -51,7 +51,7 @@ const FeaturedFarmers: FC = () => {
             <AlertDescription>
               {error} Please visit{' '}
               <a 
-                href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview"
+                href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold underline"
