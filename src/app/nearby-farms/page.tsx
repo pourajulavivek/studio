@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,8 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
-import { BackButton } from '@/components/back-button';
-
+import dynamic from 'next/dynamic';
+import { useMemo } from 'react';
 
 const mockFarms = [
     {
@@ -17,6 +19,7 @@ const mockFarms = [
         distance: '5.4 km away',
         crops: ['Organic Turmeric', 'Paddy'],
         id: '1',
+        coords: [22.309425, 72.136230] as [number, number],
     },
     {
         name: 'Sita Devi',
@@ -24,6 +27,7 @@ const mockFarms = [
         distance: '12.1 km away',
         crops: ['Arabica Coffee', 'Black Pepper'],
         id: '2',
+        coords: [22.4, 72.2] as [number, number],
     },
     {
         name: 'Arjun Reddy',
@@ -31,10 +35,16 @@ const mockFarms = [
         distance: '18.9 km away',
         crops: ['Groundnut', 'Sweet Orange'],
         id: '3',
+        coords: [22.25, 72.1] as [number, number],
     }
 ];
 
 export default function NearbyFarmsPage() {
+  const Map = useMemo(() => dynamic(() => import('@/components/map'), { 
+    loading: () => <p>A map is loading...</p>,
+    ssr: false 
+  }), []);
+
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
       <div className="text-center mb-12">
@@ -107,10 +117,9 @@ export default function NearbyFarmsPage() {
       </div>
 
        {/* Map Placeholder */}
-      <div className="mt-16 text-center">
-          <div className="mx-auto max-w-2xl rounded-xl border-2 border-dashed p-12">
-              <h3 className="text-xl font-semibold text-muted-foreground">Map integration coming soon.</h3>
-              <p className="text-muted-foreground mt-2">You'll be able to visualize farms on the map.</p>
+      <div className="mt-16">
+          <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
+              <Map farmers={mockFarms}/>
           </div>
       </div>
 
