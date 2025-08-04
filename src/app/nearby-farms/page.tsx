@@ -151,7 +151,7 @@ export default function NearbyFarmsPage() {
        {/* Map Placeholder */}
       <div className="mt-16">
           <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-              <MapComponent farmers={mockFarms} />
+              {isClient ? <MapComponent farmers={mockFarms} /> : <Skeleton className="h-full w-full rounded-xl" />}
           </div>
       </div>
 
