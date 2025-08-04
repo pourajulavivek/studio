@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -5,11 +6,20 @@ import { cn } from "@/lib/utils";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { MapPin, LogOut } from "lucide-react";
+import { LogOut, User as UserIcon } from "lucide-react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 
 const navLinks = [
@@ -52,6 +62,15 @@ export default function Header() {
     }
   }
 
+  const getDashboardHref = () => {
+    if (user?.email?.toLowerCase().includes('farmer')) {
+        return '/farmer-dashboard';
+    } else if (user?.email?.toLowerCase().includes('admin')) {
+        return '/admin';
+    }
+    return '/dashboard';
+  }
+
   const isAuthPage = pathname === '/login' || pathname === '/register' || pathname.startsWith('/register/');
 
   if (isAuthPage) {
@@ -68,7 +87,7 @@ export default function Header() {
   }
 
   // A different header for dashboard pages
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/farmer-dashboard') || pathname.startsWith('/admin')) {
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/farmer-dashboard') || pathname.startsWith('/admin') || pathname.startsWith('/profile')) {
       return (
          <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-16 max-w-screen-2xl items-center justify-between">
@@ -77,9 +96,40 @@ export default function Header() {
                 <span className="font-bold sm:inline-block">AgriAdopt</span>
               </Link>
               <nav className="flex items-center gap-2">
-                 <Button variant="outline" onClick={handleLogout}>
-                   <LogOut className="mr-2" /> Logout
-                 </Button>
+                {!isLoading && user && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                        <Avatar className="h-9 w-9">
+                          <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
+                          <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-56" align="end" forceMount>
+                      <DropdownMenuLabel className="font-normal">
+                        <div className="flex flex-col space-y-1">
+                          <p className="text-sm font-medium leading-none">My Account</p>
+                          <p className="text-xs leading-none text-muted-foreground">
+                            {user.email}
+                          </p>
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                         <Link href={getDashboardHref()}>Dashboard</Link>
+                      </DropdownMenuItem>
+                       <DropdownMenuItem asChild>
+                         <Link href="/profile">Profile</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Log out</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </nav>
             </div>
           </header>
@@ -114,14 +164,38 @@ export default function Header() {
         <div className="flex flex-1 items-center justify-end">
           <nav className="flex items-center gap-2">
             {!isLoading && user ? (
-              <>
-                 <Link href="/dashboard" className={cn(buttonVariants({ variant: "ghost" }))}>
-                   Dashboard
-                 </Link>
-                 <Button variant="outline" onClick={handleLogout}>
-                   <LogOut className="mr-2" /> Logout
-                 </Button>
-              </>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="secondary" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                       <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
+                       <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                   <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">My Account</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                   <DropdownMenuItem asChild>
+                     <Link href={getDashboardHref()}>Dashboard</Link>
+                  </DropdownMenuItem>
+                   <DropdownMenuItem asChild>
+                     <Link href="/profile">Profile</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : !isLoading ? (
                <>
                 <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }))}>

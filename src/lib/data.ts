@@ -1,6 +1,17 @@
 import { db } from './firebase';
 import { collection, getDocs, query, where, getDoc, doc, addDoc } from 'firebase/firestore';
 
+export type User = {
+    id: string;
+    uid: string;
+    name: string;
+    email: string;
+    role: 'farmer' | 'adopter' | 'admin';
+    location?: string;
+    story?: string;
+    createdAt: any;
+}
+
 export type Farmer = {
   id: string;
   name: string;
@@ -90,7 +101,7 @@ export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
   }
 }
 
-
+export const getUserById = async (id: string): Promise<User | null> => fetchDocumentById<User>('users', id);
 export const getFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
 export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
 export const getFarmerById = async (id: string): Promise<Farmer | null> => fetchDocumentById<Farmer>('farmers', id);
