@@ -47,4 +47,3 @@ const Map = ({ farmers }: MapProps) => {
 };
 
 export default Map;
-
