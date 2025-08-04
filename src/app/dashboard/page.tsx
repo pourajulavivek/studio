@@ -24,8 +24,10 @@ export default async function DashboardPage() {
       .filter(result => result.status === 'fulfilled' && result.value)
       .map(result => (result as PromiseFulfilledResult<any>).value);
 
+    // Find the first rejected promise to display a specific error
     const firstError = results.find(result => result.status === 'rejected') as PromiseRejectedResult | undefined;
     if (firstError) {
+        // We throw the reason to be caught by the catch block
         throw firstError.reason;
     }
 
@@ -49,7 +51,7 @@ export default async function DashboardPage() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Connection Error</AlertTitle>
             <AlertDescription>
-               Could not connect to the database. This might be because:
+               Could not load dashboard data. This might be because:
                 <ul className="list-disc pl-5 mt-2">
                     {connectionError.includes("Firestore API is not enabled") && (
                          <li>
@@ -136,7 +138,7 @@ export default async function DashboardPage() {
                 <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 flex-grow">
-                {sponsoredCrops.map(crop => crop && (
+                {sponsoredCrops && sponsoredCrops.map(crop => crop && (
                     <div key={crop.id} className="flex items-center gap-4">
                         <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
                         <div>
@@ -145,8 +147,11 @@ export default async function DashboardPage() {
                         </div>
                     </div>
                 ))}
-                 {sponsoredCrops.length === 0 && !connectionError && (
+                 {(!sponsoredCrops || sponsoredCrops.length === 0) && !connectionError && (
                     <p className="text-sm text-muted-foreground">You haven't adopted any crops yet.</p>
+                )}
+                 {connectionError && (
+                    <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>
                 )}
             </CardContent>
             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
