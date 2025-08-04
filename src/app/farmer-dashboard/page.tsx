@@ -30,10 +30,12 @@ export default function FarmerDashboardPage() {
     async function loadData() {
       try {
         const farmerData = await getFarmerById(FARMER_ID);
-        setFarmer(farmerData);
         if (farmerData) {
+          setFarmer(farmerData);
           const cropsData = await getCropsByFarmer(FARMER_ID);
           setCrops(cropsData);
+        } else {
+          setFarmer(null); // Explicitly set to null if not found
         }
       } catch (error) {
         console.error("Failed to load farmer data:", error);

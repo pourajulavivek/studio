@@ -13,7 +13,7 @@ const sponsoredCropIds = ['102', '301'];
 export default async function DashboardPage() {
   const sponsoredCrops = await Promise.all(
       sponsoredCropIds.map(id => getCropById(id))
-  ).then(crops => crops.filter(Boolean));
+  ).then(crops => crops.filter(c => c !== null));
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
