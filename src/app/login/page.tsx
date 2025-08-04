@@ -11,6 +11,7 @@ import { Leaf, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { getUserById } from '@/lib/data';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,16 +28,17 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
+      // Fetch user profile from Firestore to get their role
+      const userProfile = await getUserById(user.uid);
+
       toast({
         title: 'Login Successful!',
         description: "Welcome back! Redirecting to your dashboard...",
       });
-
-      // Simple role-based redirect for prototype
-      // In a real app, you might use custom claims or a roles collection in Firestore
-      if (user.email?.toLowerCase().includes('farmer')) {
+      
+      if (userProfile?.role === 'farmer') {
         router.push('/farmer-dashboard');
-      } else if (user.email?.toLowerCase().includes('admin')) {
+      } else if (userProfile?.role === 'admin') {
         router.push('/admin');
       } else {
         router.push('/dashboard');
@@ -47,6 +49,8 @@ export default function LoginPage() {
       let description = 'An unexpected error occurred. Please try again.';
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
           description = 'Invalid email or password. Please check your credentials and try again.';
+      } else if (error.message.includes('Firestore')) {
+          description = 'Could not retrieve user role. Please check your connection or contact support.';
       } else {
           description = error.message;
       }

@@ -102,7 +102,7 @@ export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
   }
 }
 
-export const getUserById = async (id: string): Promise<User | null> => fetchDocumentById<User>('users', id);
+export const getUserById = (id: string) => fetchDocumentById<User>('users', id);
 export const getFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
 export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
 export const getFarmerById = async (id: string): Promise<Farmer | null> => fetchDocumentById<Farmer>('farmers', id);
