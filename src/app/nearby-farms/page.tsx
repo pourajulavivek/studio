@@ -41,7 +41,7 @@ const mockFarms = [
 ];
 
 // Dynamically import the map component to ensure it's client-side only.
-const DynamicMap = dynamic(() => import('@/components/map'), { 
+const Map = dynamic(() => import('@/components/map'), { 
     loading: () => <Skeleton className="h-full w-full" />,
     ssr: false 
 });
@@ -149,7 +149,7 @@ export default function NearbyFarmsPage() {
        {/* Map Placeholder */}
       <div className="mt-16">
           <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-              {isClient ? <DynamicMap farmers={mockFarms}/> : <Skeleton className="h-full w-full" />}
+              {isClient ? <Map farmers={mockFarms}/> : <Skeleton className="h-full w-full" />}
           </div>
       </div>
 
