@@ -49,16 +49,35 @@ export default async function DashboardPage() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Connection Error</AlertTitle>
             <AlertDescription>
-              {connectionError} Please visit{' '}
-              <a 
-                href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold underline"
-              >
-                this link to enable the Firestore API
-              </a>
-              {' '}and then refresh the page.
+               {connectionError.includes("Firestore API is not enabled") ? (
+                <>
+                  {connectionError} Please visit{' '}
+                  <a 
+                    href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                  >
+                    this link to enable the Firestore API
+                  </a>
+                  {' '}and then refresh the page.
+                </>
+              ) : connectionError.includes("database not found") ? (
+                 <>
+                  {connectionError} Please visit{' '}
+                  <a 
+                    href="https://console.firebase.google.com/project/agriadopt-c711f/firestore"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                  >
+                    this link to create a Firestore database
+                  </a>
+                  {' '}and then refresh the page.
+                </>
+              ) : (
+                connectionError
+              )}
             </AlertDescription>
         </Alert>
       )}

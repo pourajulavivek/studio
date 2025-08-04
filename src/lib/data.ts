@@ -27,18 +27,28 @@ export type Crop = {
   estimatedHarvestDate: string;
 };
 
+// Generic error handler for Firestore
+function handleFirestoreError(error: any, context: string): Error {
+    console.error(`Firestore error in ${context}:`, error);
+    if (error instanceof Error) {
+        if (error.message.includes('permission-denied') || error.message.includes('PERMISSION_DENIED')) {
+            return new Error('Firestore API is not enabled. Please enable it in the Google Cloud console.');
+        }
+        if (error.message.includes('not-found') || error.message.includes('NOT_FOUND')) {
+            return new Error('Firestore database not found. Please create a database in the Firebase console.');
+        }
+    }
+    return new Error(`Failed to fetch data for ${context}.`);
+}
+
+
 // Generic fetch function with improved error handling
 async function fetchCollection<T>(collectionName: string): Promise<T[]> {
     try {
         const querySnapshot = await getDocs(collection(db, collectionName));
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
     } catch (error) {
-        console.error(`Error fetching ${collectionName}:`, error);
-        // Re-throw the error to be caught by the calling component
-        if (error instanceof Error && error.message.includes('permission-denied') || error.message.includes('PERMISSION_DENIED')) {
-             throw new Error('Firestore API is not enabled. Please enable it in the Google Cloud console.');
-        }
-        throw new Error(`Failed to fetch data from ${collectionName}.`);
+        throw handleFirestoreError(error, collectionName);
     }
 }
 
@@ -54,11 +64,7 @@ async function fetchDocumentById<T>(collectionName: string, id: string): Promise
             return null;
         }
     } catch (error) {
-        console.error(`Error fetching document ${id} from ${collectionName}:`, error);
-        if (error instanceof Error && error.message.includes('permission-denied') || error.message.includes('PERMISSION_DENIED')) {
-             throw new Error('Firestore API is not enabled. Please enable it in the Google Cloud console.');
-        }
-        throw new Error(`Failed to fetch document ${id} from ${collectionName}.`);
+        throw handleFirestoreError(error, `document ${id} from ${collectionName}`);
     }
 }
 
@@ -68,11 +74,7 @@ async function fetchCropsByFarmer(farmerId: string): Promise<Crop[]> {
         const querySnapshot = await getDocs(q);
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Crop));
     } catch (error) {
-        console.error(`Error fetching crops for farmer ${farmerId}:`, error);
-        if (error instanceof Error && error.message.includes('permission-denied') || error.message.includes('PERMISSION_DENIED')) {
-             throw new Error('Firestore API is not enabled. Please enable it in the Google Cloud console.');
-        }
-        throw new Error(`Failed to fetch crops for farmer ${farmerId}.`);
+         throw handleFirestoreError(error, `crops for farmer ${farmerId}`);
     }
 };
 
