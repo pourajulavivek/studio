@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useMemo } from 'react';
+import { Map } from '@/components/map';
 
 const mockFarms = [
     {
@@ -39,11 +40,14 @@ const mockFarms = [
     }
 ];
 
-export default function NearbyFarmsPage() {
-  const Map = useMemo(() => dynamic(() => import('@/components/map'), { 
+// Dynamically import the map component to ensure it's client-side only.
+const DynamicMap = dynamic(() => import('@/components/map'), { 
     loading: () => <p>A map is loading...</p>,
     ssr: false 
-  }), []);
+});
+
+
+export default function NearbyFarmsPage() {
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
@@ -119,7 +123,7 @@ export default function NearbyFarmsPage() {
        {/* Map Placeholder */}
       <div className="mt-16">
           <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-              <Map farmers={mockFarms}/>
+              <DynamicMap farmers={mockFarms}/>
           </div>
       </div>
 
