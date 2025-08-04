@@ -43,17 +43,20 @@ function handleFirestoreError(error: any, context: string): Error {
     console.error(`Firestore error in ${context}:`, error);
     const message = error instanceof Error ? error.message : String(error);
 
-    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED')) {
+    // Specific check for Firestore API not enabled
+    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED') || message.includes("firestore.googleapis.com")) {
         return new Error('Firestore API is not enabled.');
     }
+    // Specific check for database not found
     if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
         return new Error('Firestore database not found.');
     }
+    // Catch-all for other connection issues, often presenting as "offline"
     if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
         return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection and ensure the Firestore API is enabled and a database has been created.');
     }
     
-    return new Error(`An unknown error occurred while fetching data for ${context}.`);
+    return new Error(`An unknown error occurred while fetching data for ${context}. Details: ${message}`);
 }
 
 
@@ -63,7 +66,7 @@ async function fetchCollection<T>(collectionName: string): Promise<T[]> {
         const querySnapshot = await getDocs(collection(db, collectionName));
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
     } catch (error) {
-        throw handleFirestoreError(error, collectionName);
+        throw handleFirestoreError(error, `collection '${collectionName}'`);
     }
 }
 
@@ -79,7 +82,7 @@ async function fetchDocumentById<T>(collectionName: string, id: string): Promise
             return null;
         }
     } catch (error) {
-        throw handleFirestoreError(error, `document ${id} from ${collectionName}`);
+        throw handleFirestoreError(error, `document '${id}' from '${collectionName}'`);
     }
 }
 
@@ -89,7 +92,7 @@ async function fetchCropsByFarmer(farmerId: string): Promise<Crop[]> {
         const querySnapshot = await getDocs(q);
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Crop));
     } catch (error) {
-         throw handleFirestoreError(error, `crops for farmer ${farmerId}`);
+         throw handleFirestoreError(error, `crops for farmer '${farmerId}'`);
     }
 };
 

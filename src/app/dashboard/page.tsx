@@ -23,10 +23,8 @@ export default async function DashboardPage() {
       .filter(result => result.status === 'fulfilled' && result.value)
       .map(result => (result as PromiseFulfilledResult<any>).value);
 
-    // Find the first rejected promise to display a specific error
     const firstError = results.find(result => result.status === 'rejected') as PromiseRejectedResult | undefined;
     if (firstError) {
-        // We throw the reason to be caught by the catch block
         throw firstError.reason;
     }
 
