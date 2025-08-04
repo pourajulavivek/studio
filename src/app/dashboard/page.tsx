@@ -49,35 +49,39 @@ export default async function DashboardPage() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Connection Error</AlertTitle>
             <AlertDescription>
-               {connectionError.includes("Firestore API is not enabled") ? (
-                <>
-                  {connectionError} Please visit{' '}
-                  <a 
-                    href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold underline"
-                  >
-                    this link to enable the Firestore API
-                  </a>
-                  {' '}and then refresh the page.
-                </>
-              ) : connectionError.includes("database not found") ? (
-                 <>
-                  {connectionError} Please visit{' '}
-                  <a 
-                    href="https://console.firebase.google.com/project/agriadopt-c711f/firestore"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold underline"
-                  >
-                    this link to create a Firestore database
-                  </a>
-                  {' '}and then refresh the page.
-                </>
-              ) : (
-                connectionError
-              )}
+               Could not connect to the database. This might be because:
+                <ul className="list-disc pl-5 mt-2">
+                    {connectionError.includes("Firestore API is not enabled") && (
+                         <li>
+                          The Firestore API is not enabled. Please enable it{' '}
+                          <a 
+                            href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold underline"
+                          >
+                            here
+                          </a>.
+                        </li>
+                    )}
+                    {connectionError.includes("database not found") && (
+                        <li>
+                          A Firestore database has not been created. Please create one{' '}
+                           <a 
+                            href="https://console.firebase.google.com/project/agriadopt-c711f/firestore"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold underline"
+                          >
+                            here
+                          </a>.
+                        </li>
+                    )}
+                     <li>
+                      Your device is offline or has an unstable connection.
+                    </li>
+                </ul>
+                 <p className="mt-2 text-xs">Full error: {connectionError}</p>
             </AlertDescription>
         </Alert>
       )}

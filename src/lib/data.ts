@@ -41,17 +41,18 @@ export type Crop = {
 // Generic error handler for Firestore
 function handleFirestoreError(error: any, context: string): Error {
     console.error(`Firestore error in ${context}:`, error);
-    if (error instanceof Error) {
-        if (error.message.includes('permission-denied') || error.message.includes('PERMISSION_DENIED')) {
-            return new Error('Firestore API is not enabled. Please enable it in the Google Cloud console.');
-        }
-        if (error.message.includes('not-found') || error.message.includes('NOT_FOUND')) {
-            return new Error('Firestore database not found. Please create a database in the Firebase console.');
-        }
-        if (error.message.includes('offline')) {
-            return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection and ensure the Firestore API is enabled and a database has been created.');
-        }
+    const message = error instanceof Error ? error.message : String(error);
+
+    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED')) {
+        return new Error('Firestore API is not enabled.');
     }
+    if (message.includes('not-found') || message.includes('NOT_FOUND')) {
+        return new Error('Firestore database not found.');
+    }
+    if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
+        return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection and ensure the Firestore API is enabled and a database has been created.');
+    }
+    
     return new Error(`An unknown error occurred while fetching data for ${context}.`);
 }
 
