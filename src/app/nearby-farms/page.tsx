@@ -40,11 +40,11 @@ const mockFarms = [
     }
 ];
 
-// Dynamically import the map component to ensure it's client-side only.
 const Map = dynamic(() => import('@/components/map'), { 
     loading: () => <Skeleton className="h-full w-full rounded-xl" />,
     ssr: false 
 });
+
 
 function FiltersSkeleton() {
     return (
