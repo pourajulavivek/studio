@@ -12,6 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { FarmerDashboardSkeleton } from './dashboard-skeleton'; // Import skeleton
+import { Checkbox } from '@/components/ui/checkbox';
 
 // For this prototype, we'll hardcode the farmer's ID to simulate a logged-in experience
 const FARMER_ID = '1';
@@ -134,9 +135,15 @@ export default function FarmerDashboardPage() {
                     <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
                     <Input id="quantity" type="text" placeholder="e.g., 500 kg" />
                 </div>
-                <div className="md:col-span-2 space-y-2">
+                <div className="space-y-2">
                     <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
                     <Input id="harvestDate" type="text" placeholder="e.g., December 5, 2024" />
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox id="readyForSale" />
+                  <Label htmlFor="readyForSale" className="font-normal">
+                    Ready for sale
+                  </Label>
                 </div>
                 <div className="md:col-span-2 space-y-2">
                     <Label>Crop Image</Label>
