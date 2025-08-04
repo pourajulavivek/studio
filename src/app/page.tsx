@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from "next/link";
 import Image from "next/image";
 import { Sprout, Users, TrendingUp, Handshake, Leaf, Mail } from "lucide-react";
@@ -8,10 +10,64 @@ import { Input } from "@/components/ui/input";
 import { getFarmers } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Suspense } from "react";
+import { useEffect, useState, type FC } from "react";
+import type { Farmer } from "@/lib/data";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
-async function FeaturedFarmers() {
-  const farmers = await getFarmers();
+const FeaturedFarmers: FC = () => {
+  const [farmers, setFarmers] = useState<Farmer[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchFarmers = async () => {
+      try {
+        const farmersData = await getFarmers();
+        setFarmers(farmersData);
+      } catch (err) {
+        if (err instanceof Error) {
+            setError(err.message);
+        } else {
+            setError("An unknown error occurred.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFarmers();
+  }, []);
+
+  if (isLoading) {
+    return <FeaturedFarmersSkeleton />;
+  }
+
+  if (error) {
+    return (
+        <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Connection Error</AlertTitle>
+            <AlertDescription>
+              {error} Please visit{' '}
+              <a 
+                href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline"
+              >
+                this link to enable the Firestore API
+              </a>
+              {' '}and then refresh the page.
+            </AlertDescription>
+        </Alert>
+    );
+  }
+
+  if (farmers.length === 0) {
+      return <p className="text-center text-muted-foreground">No featured farmers found.</p>
+  }
+
   return (
     <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {farmers.slice(0, 3).map((farmer) => (
@@ -40,6 +96,13 @@ function FeaturedFarmersSkeleton() {
 
 
 export default function Home() {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
+
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
@@ -149,9 +212,7 @@ export default function Home() {
               <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Meet Our Farmers</h2>
               <p className="mt-4 text-muted-foreground md:text-lg">The heart and soul of our platform. Read their stories and discover the crops they cultivate with passion.</p>
             </div>
-            <Suspense fallback={<FeaturedFarmersSkeleton />}>
-                <FeaturedFarmers />
-            </Suspense>
+            {isClient ? <FeaturedFarmers /> : <FeaturedFarmersSkeleton />}
              <div className="mt-12 text-center">
                  <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
                     Meet All Farmers & View Crops
@@ -196,16 +257,15 @@ export default function Home() {
               <p className="mt-4 text-lg leading-8 text-muted-foreground">
                 Subscribe to our newsletter for the latest updates, farmer stories, and new crop listings.
               </p>
-              <form className="mt-6 flex max-w-md gap-x-4 mx-auto">
+              {isClient && <form className="mt-6 flex max-w-md gap-x-4 mx-auto">
                 <Input type="email" placeholder="Enter your email" required className="min-w-0 flex-auto"/>
                 <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground">
                   Subscribe
                 </Button>
-              </form>
+              </form>}
             </div>
           </div>
         </section>
-
       </main>
     </div>
   );
