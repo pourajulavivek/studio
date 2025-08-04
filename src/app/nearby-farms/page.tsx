@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const mockFarms = [
     {
@@ -41,9 +42,27 @@ const mockFarms = [
 
 // Dynamically import the map component to ensure it's client-side only.
 const DynamicMap = dynamic(() => import('@/components/map'), { 
-    loading: () => <p>A map is loading...</p>,
+    loading: () => <Skeleton className="h-full w-full" />,
     ssr: false 
 });
+
+function FiltersSkeleton() {
+    return (
+        <Card className="rounded-xl shadow-lg p-6 mb-12">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
+                <div className="space-y-2">
+                    <Skeleton className="h-5 w-48" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                    <Skeleton className="h-5 w-32" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <Skeleton className="h-11 w-full md:w-auto" />
+            </div>
+        </Card>
+    );
+}
 
 
 export default function NearbyFarmsPage() {
@@ -64,34 +83,36 @@ export default function NearbyFarmsPage() {
       </div>
       
       {/* Filter Section */}
-      <Card className="rounded-xl shadow-lg p-6 mb-12">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
-            <div className="space-y-2">
-                <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
-                <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
+      {!isClient ? <FiltersSkeleton /> : (
+        <Card className="rounded-xl shadow-lg p-6 mb-12">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
+                <div className="space-y-2">
+                    <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
+                    <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="state">Select Your State</Label>
+                    <Select name="state">
+                        <SelectTrigger id="state">
+                            <SelectValue placeholder="Select a state" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="andhra">Andhra Pradesh</SelectItem>
+                            <SelectItem value="telangana">Telangana</SelectItem>
+                            <SelectItem value="karnataka">Karnataka</SelectItem>
+                            <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
+                            <SelectItem value="maharashtra">Maharashtra</SelectItem>
+                            <SelectItem value="westbengal">West Bengal</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <Button size="lg" className="w-full md:w-auto">
+                    <Search className="mr-2"/>
+                    Search Nearby Farms
+                </Button>
             </div>
-            <div className="space-y-2">
-                <Label htmlFor="state">Select Your State</Label>
-                 <Select name="state">
-                    <SelectTrigger id="state">
-                        <SelectValue placeholder="Select a state" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="andhra">Andhra Pradesh</SelectItem>
-                        <SelectItem value="telangana">Telangana</SelectItem>
-                        <SelectItem value="karnataka">Karnataka</SelectItem>
-                        <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
-                        <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                        <SelectItem value="westbengal">West Bengal</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            <Button size="lg" className="w-full md:w-auto">
-                <Search className="mr-2"/>
-                Search Nearby Farms
-            </Button>
-        </div>
-      </Card>
+        </Card>
+      )}
       
       {/* Results Display Section */}
       <div className="space-y-8">
@@ -128,7 +149,7 @@ export default function NearbyFarmsPage() {
        {/* Map Placeholder */}
       <div className="mt-16">
           <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-              {isClient && <DynamicMap farmers={mockFarms}/>}
+              {isClient ? <DynamicMap farmers={mockFarms}/> : <Skeleton className="h-full w-full" />}
           </div>
       </div>
 
