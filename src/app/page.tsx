@@ -1,3 +1,6 @@
+
+'use client';
+
 import Link from "next/link";
 import Image from "next/image";
 import { Sprout, Users, TrendingUp, Handshake, Leaf, Mail } from "lucide-react";
