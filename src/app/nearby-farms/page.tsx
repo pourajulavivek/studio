@@ -11,7 +11,6 @@ import { Badge } from '@/components/ui/badge';
 import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import dynamic from 'next/dynamic';
-import { useState, useEffect } from 'react';
 
 const MapComponent = dynamic(() => import('@/components/map-component'), {
     ssr: false,
@@ -47,12 +46,6 @@ const mockFarms = [
 
 
 export default function NearbyFarmsPage() {
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
     return (
         <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
             <div className="text-center mb-12">
@@ -62,102 +55,75 @@ export default function NearbyFarmsPage() {
                 </p>
             </div>
             
-            {!isClient ? (
-                // Skeleton Loader for initial render and server-side
-                <div>
-                    <Card className="rounded-xl shadow-lg p-6 mb-12">
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
-                            <div className="space-y-2">
-                                <Skeleton className="h-5 w-48" />
-                                <Skeleton className="h-10 w-full" />
-                            </div>
-                            <div className="space-y-2">
-                                <Skeleton className="h-5 w-32" />
-                                <Skeleton className="h-10 w-full" />
-                            </div>
-                            <Skeleton className="h-12 w-full md:w-auto" />
-                        </div>
-                    </Card>
-                    <div className="mt-16">
-                        <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-                           <Skeleton className="h-full w-full rounded-xl" />
-                        </div>
+            {/* Filter Section */}
+            <Card className="rounded-xl shadow-lg p-6 mb-12">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
+                    <div className="space-y-2">
+                        <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
+                        <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
                     </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="state">Select Your State</Label>
+                        <Select name="state">
+                            <SelectTrigger id="state">
+                                <SelectValue placeholder="Select a state" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="andhra">Andhra Pradesh</SelectItem>
+                                <SelectItem value="telangana">Telangana</SelectItem>
+                                <SelectItem value="karnataka">Karnataka</SelectItem>
+                                <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
+                                <SelectItem value="maharashtra">Maharashtra</SelectItem>
+                                <SelectItem value="westbengal">West Bengal</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <Button size="lg" className="w-full md:w-auto">
+                        <Search className="mr-2"/>
+                        Search Nearby Farms
+                    </Button>
                 </div>
-            ) : (
-                // Actual components rendered only on the client
-                <>
-                    {/* Filter Section */}
-                    <Card className="rounded-xl shadow-lg p-6 mb-12">
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
-                            <div className="space-y-2">
-                                <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
-                                <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="state">Select Your State</Label>
-                                <Select name="state">
-                                    <SelectTrigger id="state">
-                                        <SelectValue placeholder="Select a state" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="andhra">Andhra Pradesh</SelectItem>
-                                        <SelectItem value="telangana">Telangana</SelectItem>
-                                        <SelectItem value="karnataka">Karnataka</SelectItem>
-                                        <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
-                                        <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                                        <SelectItem value="westbengal">West Bengal</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <Button size="lg" className="w-full md:w-auto">
-                                <Search className="mr-2"/>
-                                Search Nearby Farms
-                            </Button>
-                        </div>
-                    </Card>
-                    
-                    
-                    {/* Results Display Section */}
-                    <div className="space-y-8">
-                        <h2 className="text-2xl font-semibold text-center">Showing Farms Near You</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {mockFarms.map(farm => (
-                                <Card key={farm.id} className="rounded-xl shadow-md overflow-hidden transition-all hover:shadow-xl">
-                                    <CardHeader>
-                                        <CardTitle>{farm.name}</CardTitle>
-                                        <div className="flex items-center text-sm text-muted-foreground gap-1.5">
-                                            <MapPin className="w-4 h-4"/>
-                                            {farm.address}
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <div className="font-semibold text-primary">{farm.distance}</div>
-                                        <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2"><Sprout className="w-4 h-4 text-accent"/>Crops Grown</h4>
-                                            <div className="flex flex-wrap gap-2">
-                                                {farm.crops.map(crop => (
-                                                    <Badge key={crop} variant="secondary">{crop}</Badge>
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <Button asChild className="w-full mt-2">
-                                            <Link href={`/farmers/${farm.id}`}>View Farm</Link>
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            ))}
-                        </div>
-                    </div>
+            </Card>
+            
+            
+            {/* Results Display Section */}
+            <div className="space-y-8">
+                <h2 className="text-2xl font-semibold text-center">Showing Farms Near You</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {mockFarms.map(farm => (
+                        <Card key={farm.id} className="rounded-xl shadow-md overflow-hidden transition-all hover:shadow-xl">
+                            <CardHeader>
+                                <CardTitle>{farm.name}</CardTitle>
+                                <div className="flex items-center text-sm text-muted-foreground gap-1.5">
+                                    <MapPin className="w-4 h-4"/>
+                                    {farm.address}
+                                </div>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="font-semibold text-primary">{farm.distance}</div>
+                                <div>
+                                    <h4 className="font-medium mb-2 flex items-center gap-2"><Sprout className="w-4 h-4 text-accent"/>Crops Grown</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {farm.crops.map(crop => (
+                                            <Badge key={crop} variant="secondary">{crop}</Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                                <Button asChild className="w-full mt-2">
+                                    <Link href={`/farmers/${farm.id}`}>View Farm</Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
 
-                    {/* Map Placeholder */}
-                    <div className="mt-16">
-                        <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-                            <MapComponent farmers={mockFarms} />
-                        </div>
-                    </div>
-                </>
-            )}
+            {/* Map Placeholder */}
+            <div className="mt-16">
+                <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
+                    <MapComponent farmers={mockFarms} />
+                </div>
+            </div>
 
             {/* Navigation */}
             <div className="mt-16 text-center">
