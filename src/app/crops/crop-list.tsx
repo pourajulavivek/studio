@@ -51,6 +51,7 @@ export default function CropList({ allCrops }: CropListProps) {
   const [selectedRegion, setSelectedRegion] = useState('All');
   const [sortBy, setSortBy] = useState('default');
   const [showOrganicOnly, setShowOrganicOnly] = useState(false);
+  const [showNearbyOnly, setShowNearbyOnly] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -72,7 +73,8 @@ export default function CropList({ allCrops }: CropListProps) {
       const matchesType = selectedType === 'All' || crop.type === selectedType;
       const matchesRegion = selectedRegion === 'All' || crop.region === selectedRegion;
       const matchesOrganic = !showOrganicOnly || crop.isOrganic;
-      return matchesSearch && matchesType && matchesRegion && matchesOrganic;
+      const matchesNearby = !showNearbyOnly || crop.distance <= 20;
+      return matchesSearch && matchesType && matchesRegion && matchesOrganic && matchesNearby;
     });
 
     switch (sortBy) {
@@ -94,7 +96,7 @@ export default function CropList({ allCrops }: CropListProps) {
     }
 
     return processedCrops;
-  }, [cropsWithFarmerData, searchTerm, selectedType, selectedRegion, sortBy, showOrganicOnly]);
+  }, [cropsWithFarmerData, searchTerm, selectedType, selectedRegion, sortBy, showOrganicOnly, showNearbyOnly]);
 
   if (!isClient) {
       return (
@@ -156,9 +158,15 @@ export default function CropList({ allCrops }: CropListProps) {
         </Select>
       </div>
 
-       <div className="mb-8 flex items-center space-x-2">
-          <Checkbox id="organic" checked={showOrganicOnly} onCheckedChange={(checked) => setShowOrganicOnly(!!checked)} />
-          <Label htmlFor="organic" className="font-medium">Show Organic Only</Label>
+       <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="flex items-center space-x-2">
+              <Checkbox id="organic" checked={showOrganicOnly} onCheckedChange={(checked) => setShowOrganicOnly(!!checked)} />
+              <Label htmlFor="organic" className="font-medium cursor-pointer">Show Organic Only</Label>
+          </div>
+          <div className="flex items-center space-x-2">
+              <Checkbox id="nearby" checked={showNearbyOnly} onCheckedChange={(checked) => setShowNearbyOnly(!!checked)} />
+              <Label htmlFor="nearby" className="font-medium cursor-pointer">Show Nearby Only (20km)</Label>
+          </div>
         </div>
 
 
