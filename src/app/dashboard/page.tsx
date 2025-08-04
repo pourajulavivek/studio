@@ -1,8 +1,7 @@
 
-
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle } from "lucide-react";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin } from "lucide-react";
 import { getCropById } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
@@ -119,15 +118,17 @@ export default async function DashboardPage() {
             <p className="text-xs text-muted-foreground">Lakshmi P. & Ananya S.</p>
           </CardContent>
         </Card>
-        <Card className="rounded-xl shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Impact Rating</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">4.9/5</div>
-            <p className="text-xs text-muted-foreground">Based on community feedback</p>
-          </CardContent>
+         <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
+            <Link href="/nearby-farms">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Find Nearby Farmers</CardTitle>
+                    <MapPin className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">Search Local</div>
+                    <p className="text-xs text-muted-foreground">Discover and support farms in your area.</p>
+                </CardContent>
+            </Link>
         </Card>
       </div>
 
@@ -155,7 +156,7 @@ export default async function DashboardPage() {
                 )}
             </CardContent>
             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
-                 <p className="text-sm text-muted-foreground">Want to support more farms near you?</p>
+                 <p className="text-sm text-muted-foreground">Want to support more farms?</p>
                  <Button asChild className="w-full">
                      <Link href="/crops">
                         <Search className="mr-2"/>
@@ -170,6 +171,13 @@ export default async function DashboardPage() {
                 <CardDescription>Recent messages and progress reports from the field.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+                 <div className="flex gap-4">
+                    <Star className="w-5 h-5 text-yellow-500 mt-1"/>
+                    <div>
+                        <p className="font-semibold text-sm">Impact Rating</p>
+                        <p className="text-sm text-muted-foreground">Your support has a 4.9/5 community impact rating. Keep it up!</p>
+                    </div>
+                </div>
                 <div className="flex gap-4">
                     <MessageSquare className="w-5 h-5 text-primary mt-1"/>
                     <div>
