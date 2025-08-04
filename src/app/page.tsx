@@ -9,8 +9,19 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { farmers } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    return null; // Or a loading skeleton
+  }
+
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
