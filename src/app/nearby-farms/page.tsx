@@ -10,13 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import dynamic from 'next/dynamic';
 import { useState, useEffect } from 'react';
-
-const MapComponent = dynamic(() => import('@/components/map-component'), {
-    ssr: false,
-    loading: () => <Skeleton className="h-full w-full rounded-xl" />,
-});
 
 const mockFarms = [
     {
@@ -85,10 +79,6 @@ function NearbyFarmsSkeleton() {
                         </Card>
                     ))}
                 </div>
-            </div>
-
-            <div className="mt-16">
-                 <Skeleton className="mx-auto h-[500px] max-w-4xl rounded-xl" />
             </div>
         </>
     );
@@ -172,13 +162,6 @@ export default function NearbyFarmsPage() {
                                     </CardContent>
                                 </Card>
                             ))}
-                        </div>
-                    </div>
-
-                    {/* Map Placeholder */}
-                    <div className="mt-16">
-                        <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-                            <MapComponent farmers={mockFarms} />
                         </div>
                     </div>
                 </>
