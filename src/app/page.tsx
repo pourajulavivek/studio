@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { getFarmers } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState, type FC } from "react";
+import { useEffect, useState, type FC, Suspense } from "react";
 import type { Farmer } from "@/lib/data";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
@@ -231,7 +232,9 @@ export default function Home() {
               <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Meet Our Farmers</h2>
               <p className="mt-4 text-muted-foreground md:text-lg">The heart and soul of our platform. Read their stories and discover the crops they cultivate with passion.</p>
             </div>
-            {isClient ? <FeaturedFarmers /> : <FeaturedFarmersSkeleton />}
+            <Suspense fallback={<FeaturedFarmersSkeleton />}>
+                <FeaturedFarmers />
+            </Suspense>
              <div className="mt-12 text-center">
                  <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
                     Meet All Farmers & View Crops
