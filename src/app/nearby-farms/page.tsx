@@ -20,7 +20,7 @@ const mockFarms = [
         distance: '5.4 km away',
         crops: ['Organic Turmeric', 'Paddy'],
         id: '1',
-        coords: [22.309425, 72.136230] as [number, number],
+        coords: [18.77, 78.1] as [number, number],
     },
     {
         name: 'Sita Devi',
@@ -28,7 +28,7 @@ const mockFarms = [
         distance: '12.1 km away',
         crops: ['Arabica Coffee', 'Black Pepper'],
         id: '2',
-        coords: [22.4, 72.2] as [number, number],
+        coords: [13.31, 75.77] as [number, number],
     },
     {
         name: 'Arjun Reddy',
@@ -36,7 +36,7 @@ const mockFarms = [
         distance: '18.9 km away',
         crops: ['Groundnut', 'Sweet Orange'],
         id: '3',
-        coords: [22.25, 72.1] as [number, number],
+        coords: [14.68, 77.6] as [number, number],
     }
 ];
 
