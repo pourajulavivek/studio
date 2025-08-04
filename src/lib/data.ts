@@ -37,8 +37,11 @@ function handleFirestoreError(error: any, context: string): Error {
         if (error.message.includes('not-found') || error.message.includes('NOT_FOUND')) {
             return new Error('Firestore database not found. Please create a database in the Firebase console.');
         }
+        if (error.message.includes('offline')) {
+            return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection and ensure the Firestore API is enabled and a database has been created.');
+        }
     }
-    return new Error(`Failed to fetch data for ${context}.`);
+    return new Error(`An unknown error occurred while fetching data for ${context}.`);
 }
 
 
