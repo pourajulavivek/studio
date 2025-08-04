@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,31 +46,7 @@ const mockFarms = [
 ];
 
 
-function FiltersSkeleton() {
-    return (
-        <Card className="rounded-xl shadow-lg p-6 mb-12">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
-                <div className="space-y-2">
-                    <Skeleton className="h-5 w-48" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
-                 <div className="space-y-2">
-                    <Skeleton className="h-5 w-36" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
-                 <Skeleton className="h-11 w-full md:w-auto" />
-            </div>
-        </Card>
-    );
-}
-
 export default function NearbyFarmsPage() {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
       <div className="text-center mb-12">
@@ -82,38 +57,34 @@ export default function NearbyFarmsPage() {
       </div>
       
       {/* Filter Section */}
-      {isClient ? (
-          <Card className="rounded-xl shadow-lg p-6 mb-12">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
-                <div className="space-y-2">
-                    <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
-                    <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="state">Select Your State</Label>
-                    <Select name="state">
-                        <SelectTrigger id="state">
-                            <SelectValue placeholder="Select a state" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="andhra">Andhra Pradesh</SelectItem>
-                            <SelectItem value="telangana">Telangana</SelectItem>
-                            <SelectItem value="karnataka">Karnataka</SelectItem>
-                            <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
-                            <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                            <SelectItem value="westbengal">West Bengal</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <Button size="lg" className="w-full md:w-auto">
-                    <Search className="mr-2"/>
-                    Search Nearby Farms
-                </Button>
+      <Card className="rounded-xl shadow-lg p-6 mb-12">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
+            <div className="space-y-2">
+                <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
+                <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
             </div>
-        </Card>
-      ) : (
-          <FiltersSkeleton />
-      )}
+            <div className="space-y-2">
+                <Label htmlFor="state">Select Your State</Label>
+                <Select name="state">
+                    <SelectTrigger id="state">
+                        <SelectValue placeholder="Select a state" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="andhra">Andhra Pradesh</SelectItem>
+                        <SelectItem value="telangana">Telangana</SelectItem>
+                        <SelectItem value="karnataka">Karnataka</SelectItem>
+                        <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
+                        <SelectItem value="maharashtra">Maharashtra</SelectItem>
+                        <SelectItem value="westbengal">West Bengal</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <Button size="lg" className="w-full md:w-auto">
+                <Search className="mr-2"/>
+                Search Nearby Farms
+            </Button>
+        </div>
+    </Card>
       
       
       {/* Results Display Section */}
@@ -151,7 +122,7 @@ export default function NearbyFarmsPage() {
        {/* Map Placeholder */}
       <div className="mt-16">
           <div className="mx-auto h-[500px] max-w-4xl rounded-xl border-2 border-dashed p-4">
-              {isClient ? <MapComponent farmers={mockFarms} /> : <Skeleton className="h-full w-full rounded-xl" />}
+              <MapComponent farmers={mockFarms} />
           </div>
       </div>
 
