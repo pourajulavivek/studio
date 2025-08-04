@@ -1,8 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare } from "lucide-react";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search } from "lucide-react";
 import { getCropById } from "@/lib/data";
 import Image from 'next/image';
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Separator } from "@/components/ui/separator";
 
 const sponsoredCropIds = ['102', '301'];
 const sponsoredCrops = sponsoredCropIds.map(id => getCropById(id)).filter(Boolean);
@@ -58,12 +62,12 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1 rounded-xl shadow-md">
+        <Card className="lg:col-span-1 rounded-xl shadow-md flex flex-col">
             <CardHeader>
                 <CardTitle>My Adopted Crops</CardTitle>
                 <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 flex-grow">
                 {sponsoredCrops.map(crop => crop && (
                     <div key={crop.id} className="flex items-center gap-4">
                         <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
@@ -74,6 +78,15 @@ export default function DashboardPage() {
                     </div>
                 ))}
             </CardContent>
+            <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
+                 <p className="text-sm text-muted-foreground">Want to support more farms near you?</p>
+                 <Button asChild className="w-full">
+                     <Link href="/nearby-farms">
+                        <Search className="mr-2"/>
+                        Search Nearby Farms
+                     </Link>
+                 </Button>
+            </CardFooter>
         </Card>
         <Card className="lg:col-span-2 rounded-xl shadow-md">
             <CardHeader>
