@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Crop } from '@/lib/data';
+import type { Crop, Farmer } from '@/lib/data';
+import { farmers as allFarmers } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 type CropListProps = {
   allCrops: Crop[];
@@ -14,9 +17,26 @@ type CropListProps = {
 const cropTypes = ['All', 'Vegetable', 'Fruit', 'Grain'];
 const regions = ['All', 'Asia', 'Africa', 'Americas', 'Europe'];
 
+// Haversine formula to calculate distance between two lat/lon points
+const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+};
+
+// Mock user location (e.g., center of Delhi)
+const USER_LOCATION = { lat: 28.6139, lon: 77.2090 };
+
 function FiltersSkeleton() {
     return (
-        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-4">
+            <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
@@ -29,19 +49,52 @@ export default function CropList({ allCrops }: CropListProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('All');
   const [selectedRegion, setSelectedRegion] = useState('All');
+  const [sortBy, setSortBy] = useState('default');
+  const [showOrganicOnly, setShowOrganicOnly] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const filteredCrops = useMemo(() => {
-    return allCrops.filter((crop) => {
+  const cropsWithFarmerData = useMemo(() => {
+    return allCrops.map(crop => {
+      const farmer = allFarmers.find(f => f.id === crop.farmerId);
+      const distance = farmer?.locationCoords 
+        ? getDistance(USER_LOCATION.lat, USER_LOCATION.lon, farmer.locationCoords.lat, farmer.locationCoords.lon)
+        : Infinity;
+      return { ...crop, farmer, distance };
+    });
+  }, [allCrops]);
+
+  const filteredAndSortedCrops = useMemo(() => {
+    let processedCrops = cropsWithFarmerData.filter((crop) => {
       const matchesSearch = crop.name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesType = selectedType === 'All' || crop.type === selectedType;
       const matchesRegion = selectedRegion === 'All' || crop.region === selectedRegion;
-      return matchesSearch && matchesType && matchesRegion;
+      const matchesOrganic = !showOrganicOnly || crop.isOrganic;
+      return matchesSearch && matchesType && matchesRegion && matchesOrganic;
     });
-  }, [allCrops, searchTerm, selectedType, selectedRegion]);
+
+    switch (sortBy) {
+        case 'nearest':
+            processedCrops.sort((a, b) => a.distance - b.distance);
+            break;
+        case 'harvest_date':
+            processedCrops.sort((a, b) => new Date(a.estimatedHarvestDate).getTime() - new Date(b.estimatedHarvestDate).getTime());
+            break;
+        case 'price_asc':
+            processedCrops.sort((a, b) => a.adoptionGoal - b.adoptionGoal);
+            break;
+        case 'price_desc':
+            processedCrops.sort((a, b) => b.adoptionGoal - a.adoptionGoal);
+            break;
+        default:
+            // Default sort or no sort
+            break;
+    }
+
+    return processedCrops;
+  }, [cropsWithFarmerData, searchTerm, selectedType, selectedRegion, sortBy, showOrganicOnly]);
 
   if (!isClient) {
       return (
@@ -58,13 +111,12 @@ export default function CropList({ allCrops }: CropListProps) {
 
   return (
     <div>
-      <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Input
           type="text"
           placeholder="Search for crops..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="md:col-span-1"
         />
         <Select value={selectedType} onValueChange={setSelectedType}>
           <SelectTrigger>
@@ -90,11 +142,29 @@ export default function CropList({ allCrops }: CropListProps) {
             ))}
           </SelectContent>
         </Select>
+         <Select value={sortBy} onValueChange={setSortBy}>
+          <SelectTrigger>
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default">Default</SelectItem>
+            <SelectItem value="nearest">Nearest</SelectItem>
+            <SelectItem value="harvest_date">Harvest Date</SelectItem>
+            <SelectItem value="price_asc">Price: Low to High</SelectItem>
+            <SelectItem value="price_desc">Price: High to Low</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      {filteredCrops.length > 0 ? (
+       <div className="mb-8 flex items-center space-x-2">
+          <Checkbox id="organic" checked={showOrganicOnly} onCheckedChange={(checked) => setShowOrganicOnly(!!checked)} />
+          <Label htmlFor="organic" className="font-medium">Show Organic Only</Label>
+        </div>
+
+
+      {filteredAndSortedCrops.length > 0 ? (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredCrops.map((crop) => (
+          {filteredAndSortedCrops.map((crop) => (
             <CropCard key={crop.id} crop={crop} />
           ))}
         </div>

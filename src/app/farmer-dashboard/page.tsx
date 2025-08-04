@@ -46,6 +46,7 @@ export default function FarmerDashboardPage() {
         adoptionGoal: Number(formData.get('adoptionGoal')),
         adoptionRaised: 0,
         estimatedHarvestDate: formData.get('harvestDate') as string,
+        isOrganic: formData.get('isOrganic') === 'on',
     };
     
     setCrops(prevCrops => [newCrop, ...prevCrops]);
@@ -187,13 +188,21 @@ export default function FarmerDashboardPage() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
-                    <Input id="harvestDate" name="harvestDate" type="text" placeholder="e.g., December 5, 2024" required/>
+                    <Input id="harvestDate" name="harvestDate" type="date" required/>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="readyForSale" name="readyForSale" />
-                  <Label htmlFor="readyForSale" className="font-normal">
-                    Ready for sale
-                  </Label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="readyForSale" name="readyForSale" />
+                    <Label htmlFor="readyForSale" className="font-normal">
+                      Ready for sale
+                    </Label>
+                  </div>
+                   <div className="flex items-center space-x-2">
+                    <Checkbox id="isOrganic" name="isOrganic" />
+                    <Label htmlFor="isOrganic" className="font-normal">
+                      Is Organic
+                    </Label>
+                  </div>
                 </div>
                 <div className="md:col-span-2 space-y-2">
                     <Label>Crop Image</Label>

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { CalendarDays, Leaf, MapPin, Target, Video, Image as ImageIcon } from 'lucide-react';
+import { CalendarDays, Leaf, MapPin, Target, Video, Image as ImageIcon, CheckCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { BackButton } from '@/components/back-button';
 
@@ -36,7 +36,15 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
         <div className="md:col-span-3">
           <div className="space-y-6">
             <div>
-                <Badge variant="secondary" className="mb-2">{crop.type}</Badge>
+                <div className="flex items-center gap-2 mb-2">
+                    <Badge variant="secondary">{crop.type}</Badge>
+                    {crop.isOrganic && (
+                         <Badge variant="outline" className="flex items-center gap-1">
+                            <CheckCircle className="h-3 w-3 text-primary"/>
+                            Organic
+                        </Badge>
+                    )}
+                </div>
                 <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl text-primary">{crop.name}</h1>
             </div>
 
@@ -126,7 +134,7 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                                 <CalendarDays className="h-5 w-5 text-muted-foreground"/>
                                 <div>
                                     <p className="font-semibold">Est. Harvest</p>
-                                    <p className="text-muted-foreground">{crop.estimatedHarvestDate}</p>
+                                    <p className="text-muted-foreground">{new Date(crop.estimatedHarvestDate).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">

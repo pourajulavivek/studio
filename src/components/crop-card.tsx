@@ -4,8 +4,9 @@ import type { Crop } from "@/lib/data";
 import { farmers } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Leaf, CalendarDays } from "lucide-react";
+import { Leaf, CalendarDays, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 type CropCardProps = {
   crop: Crop;
@@ -17,7 +18,7 @@ export function CropCard({ crop }: CropCardProps) {
 
   return (
     <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
-      <CardHeader className="p-0">
+      <CardHeader className="p-0 relative">
         <Link href={`/crops/${crop.id}`}>
           <Image
             src={crop.imageUrl}
@@ -28,6 +29,12 @@ export function CropCard({ crop }: CropCardProps) {
             data-ai-hint={`${crop.type} plant`}
           />
         </Link>
+        {crop.isOrganic && (
+            <Badge variant="secondary" className="absolute top-2 right-2 flex items-center gap-1">
+                <CheckCircle className="h-3 w-3 text-primary"/>
+                Organic
+            </Badge>
+        )}
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="mb-2 text-xl">{crop.name}</CardTitle>
@@ -39,7 +46,7 @@ export function CropCard({ crop }: CropCardProps) {
         </p>
         <div className="mt-3 flex items-center text-sm text-muted-foreground">
           <CalendarDays className="mr-1.5 h-4 w-4" />
-          <span>Est. Harvest: {crop.estimatedHarvestDate}</span>
+          <span>Est. Harvest: {new Date(crop.estimatedHarvestDate).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
         </div>
         <div className="mt-4">
           <div className="flex justify-between text-sm text-muted-foreground mb-1">
