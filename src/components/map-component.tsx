@@ -1,17 +1,15 @@
-
 'use client';
 
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { useEffect } from 'react';
+import { useEffect, memo } from 'react';
 
 // leaflet-default-icon-path is not configured properly, so we have to set the icon path manually
 // see: https://github.com/PaulLeCam/react-leaflet/issues/453
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
-
 
 type MapProps = {
     farmers: {
@@ -24,12 +22,16 @@ type MapProps = {
 const MapComponent = ({ farmers }: MapProps) => {
     useEffect(() => {
         // This effect runs only once on mount to configure the default icon
-        delete (L.Icon.Default.prototype as any)._getIconUrl;
-        L.Icon.Default.mergeOptions({
-            iconRetinaUrl: iconRetinaUrl.src,
-            iconUrl: iconUrl.src,
-            shadowUrl: shadowUrl.src,
-        });
+        // It's safe to run this multiple times, but we only need it once.
+        const LDefaultIcon = L.Icon.Default.prototype as any;
+        if (LDefaultIcon._getIconUrl) {
+            delete LDefaultIcon._getIconUrl;
+            L.Icon.Default.mergeOptions({
+                iconRetinaUrl: iconRetinaUrl.src,
+                iconUrl: iconUrl.src,
+                shadowUrl: shadowUrl.src,
+            });
+        }
     }, []);
 
     const defaultPosition: [number, number] = [20.5937, 78.9629]; // Centered on India
@@ -51,4 +53,6 @@ const MapComponent = ({ farmers }: MapProps) => {
     );
 };
 
-export default MapComponent;
+// Wrap component in React.memo to prevent re-renders when parent state changes.
+// This is the key to preventing the "Map container is already initialized" error.
+export default memo(MapComponent);
