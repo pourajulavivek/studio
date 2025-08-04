@@ -1,7 +1,7 @@
 // @ts-nocheck
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore, initializeFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
+import { getAuth, type Auth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -12,13 +12,28 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+let app: FirebaseApp;
+let auth: Auth;
+let db: Firestore;
 
-// Initialize Cloud Firestore and get a reference to the service
-// By default, Firestore enables offline persistence.
-const db = getFirestore(app);
+if (getApps().length === 0) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApp();
+}
 
-const auth = getAuth(app);
+auth = getAuth(app);
+
+try {
+  // By default, Firestore enables offline persistence.
+  db = initializeFirestore(app, {
+    // This empty config object is sufficient for default behavior.
+    // Explicitly enabling persistence can be done here if needed.
+  });
+} catch (e) {
+  console.error("Error initializing Firestore:", e);
+  // Fallback to getFirestore if initializeFirestore fails (e.g., already initialized)
+  db = getFirestore(app);
+}
 
 export { app, db, auth };
