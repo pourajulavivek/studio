@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { collection, getDocs, query, where, getDoc, doc, addDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc } from 'firebase/firestore';
 
 export type User = {
     id: string;
@@ -10,6 +10,7 @@ export type User = {
     location?: string;
     story?: string;
     createdAt: any;
+    imageUrl?: string;
 }
 
 export type Farmer = {
@@ -102,6 +103,15 @@ export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
     return { id: docRef.id, ...cropData };
   } catch (error) {
     throw handleFirestoreError(error, 'adding a new crop');
+  }
+}
+
+export async function updateUser(userId: string, data: Partial<User>): Promise<void> {
+  try {
+    const userRef = doc(db, 'users', userId);
+    await updateDoc(userRef, data);
+  } catch (error) {
+    throw handleFirestoreError(error, `updating user '${userId}'`);
   }
 }
 

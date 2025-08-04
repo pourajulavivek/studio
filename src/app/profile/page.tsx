@@ -1,17 +1,19 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
-import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import { getUserById, type User } from '@/lib/data';
+import { useEffect, useState, useRef } from 'react';
+import { onAuthStateChanged, updateProfile, type User as AuthUser } from 'firebase/auth';
+import { auth, storage } from '@/lib/firebase';
+import { getUserById, updateUser, type User } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Mail, User as UserIcon, Calendar, MapPin, BookText } from 'lucide-react';
+import { Mail, User as UserIcon, Calendar, MapPin, BookText, Camera, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 function ProfileSkeleton() {
   return (
@@ -48,7 +50,10 @@ export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -75,6 +80,51 @@ export default function ProfilePage() {
 
     return () => unsubscribe();
   }, []);
+  
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (!event.target.files || event.target.files.length === 0 || !authUser) {
+          return;
+      }
+      
+      const file = event.target.files[0];
+      const storageRef = ref(storage, `profile-pictures/${authUser.uid}`);
+      
+      setIsUploading(true);
+
+      try {
+          // Upload file
+          await uploadBytes(storageRef, file);
+
+          // Get download URL
+          const downloadURL = await getDownloadURL(storageRef);
+
+          // Update Firebase Auth profile
+          await updateProfile(authUser, { photoURL: downloadURL });
+          
+          // Update Firestore user document
+          await updateUser(authUser.uid, { imageUrl: downloadURL });
+
+          // Update local state to re-render immediately
+          setAuthUser({ ...authUser, photoURL: downloadURL });
+          setUser(prev => prev ? { ...prev, imageUrl: downloadURL } : null);
+
+          toast({
+              title: 'Success!',
+              description: 'Your profile photo has been updated.',
+          });
+
+      } catch (error) {
+          console.error("Error uploading photo:", error);
+          toast({
+              title: 'Upload Failed',
+              description: 'Could not update your profile photo. Please try again.',
+              variant: 'destructive',
+          });
+      } finally {
+          setIsUploading(false);
+      }
+  };
+
 
   if (isLoading) {
     return <ProfileSkeleton />;
@@ -111,10 +161,29 @@ export default function ProfilePage() {
         </div>
       <Card className="rounded-xl shadow-lg">
         <CardHeader className="items-center text-center p-6 bg-secondary/20">
-          <Avatar className="h-24 w-24 border-4 border-background shadow-md">
-            <AvatarImage src={authUser.photoURL ?? ''} alt={user.name} />
-            <AvatarFallback className="text-3xl">{user.name?.[0].toUpperCase()}</AvatarFallback>
-          </Avatar>
+          <div className="relative">
+            <Avatar className="h-24 w-24 border-4 border-background shadow-md">
+              <AvatarImage src={user.imageUrl || authUser.photoURL || ''} alt={user.name} />
+              <AvatarFallback className="text-3xl">{user.name?.[0].toUpperCase()}</AvatarFallback>
+            </Avatar>
+             <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleFileChange} 
+                className="hidden"
+                accept="image/png, image/jpeg"
+                disabled={isUploading}
+            />
+            <Button 
+                variant="outline" 
+                size="icon" 
+                className="absolute bottom-0 right-0 rounded-full h-8 w-8 bg-background"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+            >
+              {isUploading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Camera className="h-4 w-4"/>}
+            </Button>
+          </div>
           <div className="mt-4">
             <CardTitle className="text-3xl">{user.name}</CardTitle>
             <CardDescription className="flex items-center justify-center gap-2 mt-2">
@@ -160,7 +229,7 @@ export default function ProfilePage() {
             <Button variant="outline" asChild>
                 <Link href={getDashboardHref()}>Back to Dashboard</Link>
             </Button>
-             <Button>Edit Profile</Button>
+             <Button disabled>Edit Profile</Button>
         </CardFooter>
       </Card>
     </div>
