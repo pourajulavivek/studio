@@ -73,6 +73,10 @@ export function FarmerDashboardSkeleton() {
                     <Skeleton className="h-5 w-48" />
                     <Skeleton className="h-10 w-full" />
                 </div>
+                <div className="space-y-2">
+                    <Skeleton className="h-5 w-24" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
                 <div className="md:col-span-2 space-y-2">
                     <Skeleton className="h-5 w-24" />
                     <Skeleton className="h-48 w-full" />

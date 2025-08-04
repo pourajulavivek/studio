@@ -1,3 +1,4 @@
+
 'use client'; // Convert to client component
 
 import { useState, useEffect } from 'react'; // Import hooks
@@ -129,7 +130,11 @@ export default function FarmerDashboardPage() {
                     <Label htmlFor="adoptionGoal">Adoption Goal ($)</Label>
                     <Input id="adoptionGoal" type="number" placeholder="e.g., 1500" />
                 </div>
-                <div className="space-y-2">
+                 <div className="space-y-2">
+                    <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
+                    <Input id="quantity" type="text" placeholder="e.g., 500 kg" />
+                </div>
+                <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
                     <Input id="harvestDate" type="text" placeholder="e.g., December 5, 2024" />
                 </div>
