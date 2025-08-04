@@ -1,19 +1,56 @@
 
+
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search } from "lucide-react";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle } from "lucide-react";
 import { getCropById } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const sponsoredCropIds = ['102', '301'];
 
 export default async function DashboardPage() {
-  const sponsoredCrops = await Promise.all(
-      sponsoredCropIds.map(id => getCropById(id))
-  ).then(crops => crops.filter(c => c !== null));
+  let sponsoredCrops;
+  let connectionError: string | null = null;
+  
+  try {
+    sponsoredCrops = await Promise.all(
+        sponsoredCropIds.map(id => getCropById(id))
+    ).then(crops => crops.filter(c => c !== null));
+  } catch (err) {
+    if (err instanceof Error) {
+        connectionError = err.message;
+    } else {
+        connectionError = "An unknown error occurred while fetching dashboard data.";
+    }
+    sponsoredCrops = [];
+  }
+
+  if (connectionError) {
+    return (
+      <div className="container mx-auto p-8">
+         <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Connection Error</AlertTitle>
+            <AlertDescription>
+              {connectionError} Please visit{' '}
+              <a 
+                href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline"
+              >
+                this link to enable the Firestore API
+              </a>
+              {' '}and then refresh the page.
+            </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
