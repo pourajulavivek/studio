@@ -7,38 +7,50 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Leaf } from 'lucide-react';
+import { Leaf, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsLoading(true);
     
-    // In a real app, you would authenticate the user here.
-    // For this prototype, we'll simulate login based on email.
-    if (email.toLowerCase().includes('farmer')) {
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
       toast({
-        title: 'Login Successful!',
-        description: "Welcome back, farmer! Redirecting to your dashboard...",
-      });
-      router.push('/farmer-dashboard');
-    } else if (email.toLowerCase().includes('adopter')) {
-       toast({
         title: 'Login Successful!',
         description: "Welcome back! Redirecting to your dashboard...",
       });
-      router.push('/dashboard');
-    } else {
+
+      // Simple role-based redirect for prototype
+      // In a real app, you might use custom claims or a roles collection in Firestore
+      if (user.email?.toLowerCase().includes('farmer')) {
+        router.push('/farmer-dashboard');
+      } else if (user.email?.toLowerCase().includes('admin')) {
+        router.push('/admin');
+      } else {
+        router.push('/dashboard');
+      }
+
+    } catch (error: any) {
+      console.error('Login error:', error);
       toast({
         title: 'Login Failed',
-        description: 'Invalid credentials. Please try again.',
+        description: error.message || 'Invalid credentials. Please try again.',
         variant: 'destructive',
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -62,8 +74,7 @@ export default function LoginPage() {
             <CardHeader>
                 <CardTitle>Welcome Back!</CardTitle>
                 <CardDescription>
-                  Enter your credentials to access your dashboard. <br/>
-                  (Try 'farmer@test.com' or 'adopter@test.com')
+                  Enter your credentials to access your dashboard.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -79,6 +90,7 @@ export default function LoginPage() {
                         placeholder="you@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
+                        disabled={isLoading}
                         />
                     </div>
                     <div className="space-y-2">
@@ -99,11 +111,13 @@ export default function LoginPage() {
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        disabled={isLoading}
                         />
                     </div>
                     <div>
-                        <Button type="submit" className="w-full">
-                        Sign in
+                        <Button type="submit" className="w-full" disabled={isLoading}>
+                          {isLoading && <Loader2 className="animate-spin mr-2"/>}
+                          Sign in
                         </Button>
                     </div>
                 </form>

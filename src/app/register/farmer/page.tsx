@@ -6,20 +6,75 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Leaf } from 'lucide-react';
+import { Leaf, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+
 
 export default function FarmerRegistrationPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    toast({
-      title: 'Application Submitted!',
-      description: 'Thank you for registering. Your application is under review.',
-    });
+    setIsLoading(true);
+
+    if (password !== confirmPassword) {
+        toast({
+            title: 'Error',
+            description: 'Passwords do not match.',
+            variant: 'destructive',
+        });
+        setIsLoading(false);
+        return;
+    }
+    
+    const formData = new FormData(event.currentTarget);
+    const fullName = formData.get('fullName') as string;
+    const email = formData.get('email') as string;
+    const location = formData.get('location') as string;
+    const story = formData.get('story') as string;
+
+
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Store farmer details and role in Firestore
+        await setDoc(doc(db, "users", user.uid), {
+            uid: user.uid,
+            email: user.email,
+            name: fullName,
+            location,
+            story,
+            role: 'farmer',
+            createdAt: new Date(),
+        });
+        
+        toast({
+          title: 'Application Submitted!',
+          description: 'Thank you for registering. Your farmer account is created. Please log in.',
+        });
+        router.push('/login');
+
+    } catch (error: any) {
+        toast({
+            title: 'Registration Failed',
+            description: error.message || 'Could not create account.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -47,34 +102,35 @@ export default function FarmerRegistrationPage() {
                     <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
                         <div className="space-y-2">
                             <Label htmlFor="fullName">Full Name</Label>
-                            <Input id="fullName" name="fullName" type="text" required placeholder="John Kiptoo" />
+                            <Input id="fullName" name="fullName" type="text" required placeholder="John Kiptoo" disabled={isLoading} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email address</Label>
-                            <Input id="email" name="email" type="email" required placeholder="you@example.com" />
+                            <Input id="email" name="email" type="email" required placeholder="farmer@example.com" disabled={isLoading} />
                         </div>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="location">Farm Location</Label>
-                        <Input id="location" name="location" type="text" required placeholder="Rift Valley, Kenya" />
+                        <Input id="location" name="location" type="text" required placeholder="Rift Valley, Kenya" disabled={isLoading} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="story">Your Story</Label>
-                        <Textarea id="story" name="story" required placeholder="Tell us about your farm, your practices, and your goals..." />
+                        <Textarea id="story" name="story" required placeholder="Tell us about your farm, your practices, and your goals..." disabled={isLoading} />
                     </div>
                      <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
                         <div className="space-y-2">
                         <Label htmlFor="password">Password</Label>
-                            <Input id="password" name="password" type="password" required placeholder="••••••••" />
+                            <Input id="password" name="password" type="password" required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
                         </div>
                         <div className="space-y-2">
                         <Label htmlFor="confirm-password">Confirm Password</Label>
-                            <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" />
+                            <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={isLoading} />
                         </div>
                     </div>
                     <div>
-                        <Button type="submit" className="w-full">
-                        Submit Application
+                        <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading && <Loader2 className="animate-spin mr-2"/>}
+                            Submit Application
                         </Button>
                     </div>
                 </form>

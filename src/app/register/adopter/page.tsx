@@ -5,20 +5,70 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Leaf } from 'lucide-react';
+import { Leaf, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+
 
 export default function AdopterRegistrationPage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    toast({
-      title: 'Registration Successful!',
-      description: 'Your adopter account has been created.',
-    });
+    setIsLoading(true);
+
+    if (password !== confirmPassword) {
+        toast({
+            title: 'Error',
+            description: 'Passwords do not match.',
+            variant: 'destructive',
+        });
+        setIsLoading(false);
+        return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const fullName = formData.get('fullName') as string;
+    const email = formData.get('email') as string;
+
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Optionally, store adopter role in Firestore
+        await setDoc(doc(db, "users", user.uid), {
+            uid: user.uid,
+            email: user.email,
+            name: fullName,
+            role: 'adopter',
+            createdAt: new Date(),
+        });
+        
+        toast({
+          title: 'Registration Successful!',
+          description: 'Your adopter account has been created. Please log in.',
+        });
+        router.push('/login');
+
+    } catch (error: any) {
+        toast({
+            title: 'Registration Failed',
+            description: error.message || 'Could not create account.',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -45,23 +95,24 @@ export default function AdopterRegistrationPage() {
                 <form className="space-y-6" onSubmit={handleSubmit}>
                     <div className="space-y-2">
                         <Label htmlFor="fullName">Full Name</Label>
-                        <Input id="fullName" name="fullName" type="text" required placeholder="Jane Doe" />
+                        <Input id="fullName" name="fullName" type="text" required placeholder="Jane Doe" disabled={isLoading} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="email">Email address</Label>
-                        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
+                        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="adopter@example.com" disabled={isLoading}/>
                     </div>
                     <div className="space-y-2">
                        <Label htmlFor="password">Password</Label>
-                        <Input id="password" name="password" type="password" required placeholder="••••••••" />
+                        <Input id="password" name="password" type="password" required placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} disabled={isLoading}/>
                     </div>
                      <div className="space-y-2">
                        <Label htmlFor="confirm-password">Confirm Password</Label>
-                        <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" />
+                        <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} disabled={isLoading}/>
                     </div>
                     <div>
-                        <Button type="submit" className="w-full">
-                        Create Account
+                        <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading && <Loader2 className="animate-spin mr-2"/>}
+                            Create Account
                         </Button>
                     </div>
                 </form>

@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
-import { usePathname } from "next/navigation";
-import { MapPin } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { MapPin, LogOut } from "lucide-react";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+
 
 const navLinks = [
   { href: "/crops", label: "Explore Crops" },
@@ -17,6 +22,35 @@ const navLinks = [
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/');
+    } catch (error) {
+      toast({
+        title: "Logout Failed",
+        description: "There was an error logging you out.",
+        variant: "destructive"
+      });
+    }
+  }
 
   const isAuthPage = pathname === '/login' || pathname === '/register' || pathname.startsWith('/register/');
 
@@ -42,11 +76,10 @@ export default function Header() {
                 <Icons.Logo className="h-6 w-6 text-primary" />
                 <span className="font-bold sm:inline-block">AgriAdopt</span>
               </Link>
-
               <nav className="flex items-center gap-2">
-                 <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
-                  Logout
-                </Link>
+                 <Button variant="outline" onClick={handleLogout}>
+                   <LogOut className="mr-2" /> Logout
+                 </Button>
               </nav>
             </div>
           </header>
@@ -80,12 +113,25 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end">
           <nav className="flex items-center gap-2">
-            <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }))}>
-              Login
-            </Link>
-             <Link href="/register" className={cn(buttonVariants({ variant: "default" }))}>
-              Sign Up
-            </Link>
+            {!isLoading && user ? (
+              <>
+                 <Link href="/dashboard" className={cn(buttonVariants({ variant: "ghost" }))}>
+                   Dashboard
+                 </Link>
+                 <Button variant="outline" onClick={handleLogout}>
+                   <LogOut className="mr-2" /> Logout
+                 </Button>
+              </>
+            ) : !isLoading ? (
+               <>
+                <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }))}>
+                  Login
+                </Link>
+                <Link href="/register" className={cn(buttonVariants({ variant: "default" }))}>
+                  Sign Up
+                </Link>
+               </>
+            ) : null}
           </nav>
         </div>
       </div>
