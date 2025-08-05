@@ -1,6 +1,7 @@
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getFarmerById, getCropsByFarmer } from '@/lib/data';
+import { getUserById, getCropsByFarmer } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,13 +15,13 @@ type FarmerPageProps = {
 };
 
 export default async function FarmerPage({ params }: FarmerPageProps) {
-  const farmer = await getFarmerById(params.id);
+  const farmer = await getUserById(params.id);
   
-  if (!farmer) {
+  if (!farmer || farmer.role !== 'farmer') {
     notFound();
   }
 
-  const crops = await getCropsByFarmer(farmer.id);
+  const crops = await getCropsByFarmer(farmer.uid);
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
@@ -32,7 +33,7 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
           <Card className="overflow-hidden rounded-xl shadow-lg">
             <CardHeader className="p-0">
               <Image
-                src={farmer.imageUrl}
+                src={farmer.imageUrl || 'https://placehold.co/400x400.png'}
                 alt={`Photo of ${farmer.name}`}
                 width={400}
                 height={400}
@@ -63,7 +64,7 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
                         <CardTitle className="text-xl">Farming Practices</CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
-                        <p className="text-foreground/80">{farmer.farmingPractices}</p>
+                        <p className="text-foreground/80">{farmer.farmingPractices || 'Information not provided.'}</p>
                     </CardContent>
                 </Card>
                 <Card className="rounded-xl p-6 shadow-md">
@@ -72,11 +73,15 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
                         <CardTitle className="text-xl">Current Needs</CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
-                        <div className="flex flex-wrap gap-2">
-                        {farmer.needs.map(need => (
-                            <Badge key={need} variant="secondary">{need}</Badge>
-                        ))}
-                        </div>
+                       {farmer.needs && farmer.needs.length > 0 ? (
+                            <div className="flex flex-wrap gap-2">
+                            {farmer.needs.map(need => (
+                                <Badge key={need} variant="secondary">{need}</Badge>
+                            ))}
+                            </div>
+                        ) : (
+                             <p className="text-foreground/80">Information not provided.</p>
+                        )}
                     </CardContent>
                 </Card>
             </div>
