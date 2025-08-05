@@ -25,6 +25,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getUserById, type User } from "@/lib/data";
 import { LanguageContext } from "@/context/language-context";
+import { ThemeToggle } from "../theme-toggle";
 
 
 const navLinks = [
@@ -115,6 +116,7 @@ export default function Header() {
                 <span className="font-bold sm:inline-block">AgriAdopt</span>
               </Link>
               <nav className="flex items-center gap-2">
+                <ThemeToggle />
                 {!isLoading && authUser && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -216,6 +218,8 @@ export default function Header() {
                     </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
+            
+            <ThemeToggle />
 
             {!isLoading && authUser ? (
               <DropdownMenu>
