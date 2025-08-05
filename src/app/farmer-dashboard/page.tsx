@@ -35,6 +35,7 @@ export default function FarmerDashboardPage() {
   const [crops, setCrops] = useState<Crop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPostingUpdate, setIsPostingUpdate] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -117,6 +118,42 @@ export default function FarmerDashboardPage() {
        if (fileInputRefs.current[cropId]) {
         fileInputRefs.current[cropId].value = '';
       }
+  };
+  
+  // SIMULATED: Post update action
+  const handlePostUpdate = async (cropId: string) => {
+    const updateData = updateState[cropId];
+    if (!updateData || (!updateData.text && !updateData.file)) {
+      toast({ title: 'Nothing to post', description: 'Please write a message or attach a file.', variant: 'destructive'});
+      return;
+    }
+
+    setIsPostingUpdate(cropId);
+
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    console.log(`Simulating post for crop ${cropId}:`);
+    console.log(`Text: ${updateData.text}`);
+    if (updateData.file) {
+      console.log(`File: ${updateData.file.name}, Size: ${updateData.file.size} bytes`);
+    }
+
+    setIsPostingUpdate(null);
+    
+    // Reset the form for that specific crop
+    setUpdateState(prev => ({
+      ...prev,
+      [cropId]: { text: '', file: null },
+    }));
+     if (fileInputRefs.current[cropId]) {
+        fileInputRefs.current[cropId].value = '';
+      }
+    
+    toast({
+      title: 'Update Posted!',
+      description: 'Your supporters have been notified of your progress.',
+    });
   };
 
 
@@ -220,7 +257,8 @@ export default function FarmerDashboardPage() {
               const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
               const adopters = Math.floor(crop.adoptionRaised / 2000); // Dummy calculation for adopters
               const currentUpdateState = updateState[crop.id] || { text: '', file: null };
-              const canPost = currentUpdateState.text.trim() !== '' || currentUpdateState.file !== null;
+              const isPosting = isPostingUpdate === crop.id;
+              const canPost = (currentUpdateState.text.trim() !== '' || currentUpdateState.file !== null) && !isPosting;
 
               return (
                 <Card key={crop.id} className="rounded-xl shadow-md">
@@ -261,6 +299,7 @@ export default function FarmerDashboardPage() {
                         className="mt-2"
                         value={currentUpdateState.text}
                         onChange={(e) => handleUpdateTextChange(crop.id, e.target.value)}
+                        disabled={isPosting}
                       />
                        <input 
                         type="file" 
@@ -269,6 +308,7 @@ export default function FarmerDashboardPage() {
                         onChange={(e) => handleFileChange(crop.id, e)}
                         className="hidden" 
                         accept="image/*"
+                        disabled={isPosting}
                       />
                       {currentUpdateState.file && (
                         <div className="mt-2 flex items-center justify-between rounded-md border bg-secondary p-2 text-sm">
@@ -276,7 +316,7 @@ export default function FarmerDashboardPage() {
                             <Paperclip className="h-4 w-4" />
                             <span className="truncate">{currentUpdateState.file.name}</span>
                           </div>
-                          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveFile(crop.id)}>
+                          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveFile(crop.id)} disabled={isPosting}>
                             <X className="h-4 w-4" />
                           </Button>
                         </div>
@@ -286,10 +326,14 @@ export default function FarmerDashboardPage() {
                             variant="outline" 
                             className="w-full sm:w-auto"
                             onClick={() => fileInputRefs.current[crop.id]?.click()}
+                            disabled={isPosting}
                           >
                               <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo/Video
                           </Button>
-                          <Button className="w-full sm:w-auto" disabled={!canPost}>Post Update</Button>
+                          <Button className="w-full sm:w-auto" disabled={!canPost} onClick={() => handlePostUpdate(crop.id)}>
+                            {isPosting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                            {isPosting ? 'Posting...' : 'Post Update'}
+                          </Button>
                       </div>
                     </div>
                   </CardContent>
@@ -421,5 +465,7 @@ export default function FarmerDashboardPage() {
     </div>
   );
 }
+
+    
 
     
