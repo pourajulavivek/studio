@@ -1,4 +1,5 @@
 
+
 'use client'; 
 
 import { useState, useEffect, type FormEvent } from 'react';
@@ -9,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
-import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon, Loader2, Wand2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { FarmerDashboardSkeleton } from './dashboard-skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -18,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
+import { handleSuggestPrice } from './ai-actions';
 
 
 export default function FarmerDashboardPage() {
@@ -28,6 +30,12 @@ export default function FarmerDashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+
+  // State for AI Price Suggestion
+  const [cropNameToSuggest, setCropNameToSuggest] = useState('');
+  const [quantityToSuggest, setQuantityToSuggest] = useState('');
+  const [isSuggestingPrice, setIsSuggestingPrice] = useState(false);
+  const [suggestedPrice, setSuggestedPrice] = useState<number | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -95,6 +103,9 @@ export default function FarmerDashboardPage() {
             description: `${newCrop.name} is now available for adoption.`,
         });
         event.currentTarget.reset();
+        setSuggestedPrice(null);
+        setCropNameToSuggest('');
+        setQuantityToSuggest('');
     } catch (error) {
          toast({
             title: 'Error',
@@ -104,6 +115,26 @@ export default function FarmerDashboardPage() {
     } finally {
         setIsSubmitting(false);
     }
+  };
+
+  const onSuggestPrice = async () => {
+    if (!farmer?.location || !cropNameToSuggest || !quantityToSuggest) {
+        toast({ title: 'Missing Information', description: 'Please enter Crop Name and Quantity first.', variant: 'destructive' });
+        return;
+    }
+    setIsSuggestingPrice(true);
+    setSuggestedPrice(null);
+
+    const result = await handleSuggestPrice(cropNameToSuggest, quantityToSuggest, farmer.location);
+
+    if (result.error) {
+        toast({ title: 'Suggestion Error', description: result.message, variant: 'destructive' });
+    } else {
+        setSuggestedPrice(result.suggestedPrice ?? null);
+        toast({ title: 'Price Suggested!', description: 'The AI has suggested a price for your crop.' });
+    }
+
+    setIsSuggestingPrice(false);
   };
 
   if (isLoading) {
@@ -205,7 +236,7 @@ export default function FarmerDashboardPage() {
             <form onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="cropName">Crop Name</Label>
-                    <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required disabled={isSubmitting}/>
+                    <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required disabled={isSubmitting} value={cropNameToSuggest} onChange={(e) => setCropNameToSuggest(e.target.value)}/>
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="cropType">Crop Type</Label>
@@ -232,18 +263,36 @@ export default function FarmerDashboardPage() {
                         </SelectContent>
                     </Select>
                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
+                    <Input id="quantity" name="quantity" type="text" placeholder="e.g., 500 kg" disabled={isSubmitting} value={quantityToSuggest} onChange={(e) => setQuantityToSuggest(e.target.value)}/>
+                </div>
                 <div className="md:col-span-2 space-y-2">
                     <Label htmlFor="description">Description</Label>
                     <Textarea id="description" name="description" placeholder="Tell sponsors about this crop..." required disabled={isSubmitting}/>
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="adoptionGoal">Adoption Goal (₹)</Label>
-                    <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required disabled={isSubmitting}/>
+                
+                {/* AI Price Suggestion */}
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div className="md:col-span-1">
+                        <Label htmlFor="suggestedPrice">AI Suggested Price (₹)</Label>
+                        <div className="relative">
+                            <Input id="suggestedPrice" name="suggestedPrice" type="number" placeholder="Click 'Suggest'" readOnly value={suggestedPrice ?? ''}/>
+                             {isSuggestingPrice && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-muted-foreground"/>}
+                        </div>
+                    </div>
+                    <div className="md:col-span-1">
+                        <Button type="button" variant="outline" className="w-full" onClick={onSuggestPrice} disabled={isSuggestingPrice || !cropNameToSuggest || !quantityToSuggest}>
+                            <Wand2 className="mr-2 h-4 w-4"/>
+                            Suggest Price
+                        </Button>
+                    </div>
+                    <div className="md:col-span-1">
+                        <Label htmlFor="adoptionGoal">Your Adoption Goal (₹)</Label>
+                        <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required disabled={isSubmitting}/>
+                    </div>
                 </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
-                    <Input id="quantity" name="quantity" type="text" placeholder="e.g., 500 kg" disabled={isSubmitting}/>
-                </div>
+
                 <div className="space-y-2">
                     <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
                     <Input id="harvestDate" name="harvestDate" type="date" required disabled={isSubmitting}/>
@@ -294,3 +343,4 @@ export default function FarmerDashboardPage() {
     </div>
   );
 }
+
