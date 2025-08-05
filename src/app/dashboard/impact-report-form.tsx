@@ -43,9 +43,9 @@ function ReportFormSkeleton() {
           <CardTitle>
              <Skeleton className="h-7 w-48" />
           </CardTitle>
-          <CardDescription>
+          <div className="text-sm text-muted-foreground pt-1.5">
             <Skeleton className="h-4 w-full mt-2" />
-          </CardDescription>
+          </div>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -81,7 +81,7 @@ function ReportFormSkeleton() {
       <Card className="rounded-xl shadow-lg">
           <CardHeader>
               <CardTitle><Skeleton className="h-7 w-48" /></CardTitle>
-              <CardDescription><Skeleton className="h-4 w-full" /></CardDescription>
+              <div className="text-sm text-muted-foreground pt-1.5"><Skeleton className="h-4 w-full" /></div>
           </CardHeader>
           <CardContent>
              <div className="flex items-center justify-center h-48 border-2 border-dashed rounded-lg bg-secondary/20">
