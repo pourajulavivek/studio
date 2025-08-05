@@ -18,6 +18,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 
 const mockInvoices = [
