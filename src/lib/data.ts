@@ -52,7 +52,7 @@ function handleFirestoreError(error: any, context: string): Error {
         switch (error.code) {
             case 'permission-denied':
             case 'unauthenticated':
-                message = `permission-denied: Your Firestore security rules are blocking this request. Context: ${context}.`;
+                message = `permission-denied: Your Firestore security rules are blocking this request. Please check your rules for ${context}.`;
                 break;
             case 'not-found':
                 message = `database not found: The required Firestore database does not exist. Context: ${context}.`;
