@@ -1,3 +1,4 @@
+
 import { db } from './firebase';
 import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc } from 'firebase/firestore';
 
@@ -142,9 +143,17 @@ export async function updateUser(userId: string, data: Partial<User>): Promise<v
 }
 
 export const getUserById = (id: string) => fetchDocumentById<User>('users', id);
-export const getFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
+export const getFarmers = async (): Promise<Farmer[]> => {
+    try {
+        const q = query(collection(db, 'users'), where('role', '==', 'farmer'));
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as Farmer));
+    } catch (error) {
+        throw handleFirestoreError(error, "fetching farmers from 'users' collection");
+    }
+}
 export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
-export const getFarmerById = async (id: string): Promise<Farmer | null> => fetchDocumentById<Farmer>('farmers', id);
+export const getFarmerById = (id: string) => fetchDocumentById<User>('users', id);
 export const getCropById = async (id: string): Promise<Crop | null> => fetchDocumentById<Crop>('crops', id);
 export { getCropsByFarmer };
 export const getAllFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
