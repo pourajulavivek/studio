@@ -8,37 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Search, Sprout, ArrowLeft, LocateFixed, Loader2 } from 'lucide-react';
+import { MapPin, Search, Sprout, ArrowLeft, LocateFixed, Loader2, AlertCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-
-const mockFarms = [
-    {
-        name: 'Ramesh Naik',
-        address: 'Kothapalli, Nizamabad, Telangana',
-        distance: '5.4 km away',
-        crops: ['Organic Turmeric', 'Paddy'],
-        id: '1',
-        coords: [18.77, 78.1] as [number, number],
-    },
-    {
-        name: 'Sita Devi',
-        address: 'Chikkamagaluru, Karnataka',
-        distance: '12.1 km away',
-        crops: ['Arabica Coffee', 'Black Pepper'],
-        id: '2',
-        coords: [13.31, 75.77] as [number, number],
-    },
-    {
-        name: 'Arjun Reddy',
-        address: 'Anantapur, Andhra Pradesh',
-        distance: '18.9 km away',
-        crops: ['Groundnut', 'Sweet Orange'],
-        id: '3',
-        coords: [14.68, 77.6] as [number, number],
-    }
-];
+import { getFarmers, type Farmer } from '@/lib/data';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function NearbyFarmsSkeleton() {
     return (
@@ -86,12 +61,30 @@ function NearbyFarmsSkeleton() {
 }
 
 export default function NearbyFarmsPage() {
-    const [isClient, setIsClient] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [farmers, setFarmers] = useState<Farmer[]>([]);
+    const [error, setError] = useState<string | null>(null);
     const [isLocating, setIsLocating] = useState(false);
     const { toast } = useToast();
 
     useEffect(() => {
-        setIsClient(true);
+        async function loadFarms() {
+            setIsLoading(true);
+            setError(null);
+            try {
+                const farmersData = await getFarmers();
+                setFarmers(farmersData);
+            } catch (err) {
+                if (err instanceof Error) {
+                    setError(err.message);
+                } else {
+                    setError("An unknown error occurred while fetching farmers.");
+                }
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        loadFarms();
     }, []);
 
     const handleUseLocation = () => {
@@ -129,6 +122,102 @@ export default function NearbyFarmsPage() {
             setIsLocating(false);
         }
     };
+    
+    const renderContent = () => {
+        if (isLoading) {
+            return <NearbyFarmsSkeleton />;
+        }
+        
+        if (error) {
+            return (
+                <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Error Loading Farmers</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            );
+        }
+        
+        return (
+            <>
+                {/* Filter Section */}
+                <Card className="rounded-xl shadow-lg p-6 mb-12">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-4 items-end">
+                        <div className="space-y-2 md:col-span-2">
+                            <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
+                            <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="state">Select Your State</Label>
+                            <Select name="state">
+                                <SelectTrigger id="state">
+                                    <SelectValue placeholder="Select a state" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="andhra">Andhra Pradesh</SelectItem>
+                                    <SelectItem value="telangana">Telangana</SelectItem>
+                                    <SelectItem value="karnataka">Karnataka</SelectItem>
+                                    <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
+                                    <SelectItem value="maharashtra">Maharashtra</SelectItem>
+                                    <SelectItem value="westbengal">West Bengal</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="flex gap-2">
+                            <Button size="lg" className="w-full">
+                                <Search className="mr-2"/>
+                                Search
+                            </Button>
+                            <Button size="lg" variant="outline" onClick={handleUseLocation} disabled={isLocating} className="px-3">
+                                {isLocating ? <Loader2 className="animate-spin" /> : <LocateFixed />}
+                            </Button>
+                        </div>
+                    </div>
+                </Card>
+                
+                
+                {/* Results Display Section */}
+                <div className="space-y-8">
+                     {farmers.length > 0 ? (
+                        <>
+                            <h2 className="text-2xl font-semibold text-center">Showing Farms Near You</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {farmers.map(farm => (
+                                    <Card key={farm.id} className="rounded-xl shadow-md overflow-hidden transition-all hover:shadow-xl">
+                                        <CardHeader>
+                                            <CardTitle>{farm.name}</CardTitle>
+                                            <div className="flex items-center text-sm text-muted-foreground gap-1.5">
+                                                <MapPin className="w-4 h-4"/>
+                                                {farm.location}
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="space-y-4">
+                                            <div>
+                                                <h4 className="font-medium mb-2 flex items-center gap-2"><Sprout className="w-4 h-4 text-accent"/>Crops Grown</h4>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {(farm.crops && farm.crops.length > 0) ? farm.crops.map(crop => (
+                                                        <Badge key={crop} variant="secondary">{crop}</Badge>
+                                                    )) : <p className="text-xs text-muted-foreground">No crops listed yet.</p>}
+                                                </div>
+                                            </div>
+                                            <Button asChild className="w-full mt-2">
+                                                <Link href={`/farmers/${farm.id}`}>View Farm</Link>
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+                                ))}
+                            </div>
+                        </>
+                    ) : (
+                        <div className="text-center py-16">
+                            <p className="text-lg text-muted-foreground">No farmers found. Be the first to register!</p>
+                        </div>
+                    )}
+                </div>
+            </>
+        );
+    }
+
 
     return (
         <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
@@ -139,77 +228,7 @@ export default function NearbyFarmsPage() {
                 </p>
             </div>
             
-            {!isClient ? <NearbyFarmsSkeleton /> : (
-                <>
-                    {/* Filter Section */}
-                    <Card className="rounded-xl shadow-lg p-6 mb-12">
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-4 items-end">
-                            <div className="space-y-2 md:col-span-2">
-                                <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
-                                <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="state">Select Your State</Label>
-                                <Select name="state">
-                                    <SelectTrigger id="state">
-                                        <SelectValue placeholder="Select a state" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="andhra">Andhra Pradesh</SelectItem>
-                                        <SelectItem value="telangana">Telangana</SelectItem>
-                                        <SelectItem value="karnataka">Karnataka</SelectItem>
-                                        <SelectItem value="tamilnadu">Tamil Nadu</SelectItem>
-                                        <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                                        <SelectItem value="westbengal">West Bengal</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="flex gap-2">
-                                <Button size="lg" className="w-full">
-                                    <Search className="mr-2"/>
-                                    Search
-                                </Button>
-                                <Button size="lg" variant="outline" onClick={handleUseLocation} disabled={isLocating} className="px-3">
-                                    {isLocating ? <Loader2 className="animate-spin" /> : <LocateFixed />}
-                                </Button>
-                            </div>
-                        </div>
-                    </Card>
-                    
-                    
-                    {/* Results Display Section */}
-                    <div className="space-y-8">
-                        <h2 className="text-2xl font-semibold text-center">Showing Farms Near You</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {mockFarms.map(farm => (
-                                <Card key={farm.id} className="rounded-xl shadow-md overflow-hidden transition-all hover:shadow-xl">
-                                    <CardHeader>
-                                        <CardTitle>{farm.name}</CardTitle>
-                                        <div className="flex items-center text-sm text-muted-foreground gap-1.5">
-                                            <MapPin className="w-4 h-4"/>
-                                            {farm.address}
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <div className="font-semibold text-primary">{farm.distance}</div>
-                                        <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2"><Sprout className="w-4 h-4 text-accent"/>Crops Grown</h4>
-                                            <div className="flex flex-wrap gap-2">
-                                                {farm.crops.map(crop => (
-                                                    <Badge key={crop} variant="secondary">{crop}</Badge>
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <Button asChild className="w-full mt-2">
-                                            <Link href={`/farmers/${farm.id}`}>View Farm</Link>
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            ))}
-                        </div>
-                    </div>
-                </>
-            )}
+            {renderContent()}
 
             {/* Navigation */}
             <div className="mt-16 text-center">
