@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { CalendarDays, Leaf, MapPin, Target, Video, Image as ImageIcon, CheckCircle } from 'lucide-react';
+import { CalendarDays, Leaf, MapPin, Target, MessageCircle, CheckCircle } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { BackButton } from '@/components/back-button';
 
@@ -70,22 +70,31 @@ export default async function CropDetailsPage({ params }: CropDetailsPageProps) 
 
             <Card className="rounded-xl shadow-md">
                 <CardHeader>
-                    <CardTitle>Real-Time Growth Updates</CardTitle>
-                    <CardDescription>See the latest progress from the field.</CardDescription>
+                    <CardTitle>Latest Update from {farmer?.name}</CardTitle>
+                    <CardDescription>See the most recent progress from the field.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-4">
-                        <p className="text-muted-foreground">The first updates from {farmer?.name} will appear here soon!</p>
-                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                           <Image src="https://placehold.co/200x200.png" alt="update thumbnail" width={200} height={200} className="rounded-lg object-cover aspect-square" data-ai-hint="sprout soil"/>
-                           <Image src="https://placehold.co/200x200.png" alt="update thumbnail" width={200} height={200} className="rounded-lg object-cover aspect-square" data-ai-hint="small plant"/>
-                           <div className="flex items-center justify-center rounded-lg border-2 border-dashed bg-secondary/20 aspect-square">
-                                <Video className="w-8 h-8 text-muted-foreground" />
+                    <div className="flex flex-col sm:flex-row gap-6">
+                       <Image 
+                        src="https://placehold.co/400x300.png" 
+                        alt="Farmer's update photo" 
+                        width={400} 
+                        height={300} 
+                        className="rounded-lg object-cover sm:w-1/2"
+                        data-ai-hint="plant rows field"
+                        />
+                       <div className="space-y-4 sm:w-1/2">
+                           <div className="flex items-start gap-3">
+                               <MessageCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0"/>
+                               <div>
+                                   <p className="font-semibold">A message from the farmer:</p>
+                                   <blockquote className="mt-1 text-sm text-muted-foreground italic border-l-2 pl-3">
+                                    "The new drip irrigation you helped fund is working wonderfully! The plants are looking healthier than ever. We're expecting a bountiful harvest this season. Thank you for your support!"
+                                   </blockquote>
+                               </div>
                            </div>
-                           <div className="flex items-center justify-center rounded-lg border-2 border-dashed bg-secondary/20 aspect-square">
-                                <ImageIcon className="w-8 h-8 text-muted-foreground" />
-                           </div>
-                        </div>
+                            <p className="text-xs text-muted-foreground">Posted on: {new Date().toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+                       </div>
                     </div>
                 </CardContent>
             </Card>
