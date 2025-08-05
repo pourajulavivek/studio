@@ -36,6 +36,20 @@ function CropListSkeleton() {
   );
 }
 
+function SearchBarSkeleton() {
+    return (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 items-end">
+            <div className="sm:col-span-2">
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="flex gap-2">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-10" />
+            </div>
+        </div>
+    )
+}
+
 export default function NearbyCropsPage() {
   const [allCrops, setAllCrops] = useState<Crop[]>([]);
   const [farmers, setFarmers] = useState<Farmer[]>([]);
@@ -45,6 +59,11 @@ export default function NearbyCropsPage() {
   const [isLocating, setIsLocating] = useState(false);
   const [locationFilteredCrops, setLocationFilteredCrops] = useState<Crop[] | null>(null);
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     async function fetchData() {
@@ -179,26 +198,28 @@ export default function NearbyCropsPage() {
       </div>
 
       <div className="mb-8 p-4 bg-card rounded-lg shadow-md border max-w-2xl mx-auto">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 items-end">
-            <div className="relative sm:col-span-2">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input 
-                    placeholder="Search by city, state, or PIN code..." 
-                    className="pl-10"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
+        {!isClient ? <SearchBarSkeleton /> : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 items-end">
+                <div className="relative sm:col-span-2">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search by city, state, or PIN code..." 
+                        className="pl-10"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+                <div className="flex gap-2">
+                    <Button className="w-full">
+                        <MapPin className="mr-2"/>
+                        Search
+                    </Button>
+                    <Button size="icon" variant="outline" onClick={handleUseLocation} disabled={isLocating} className="px-3">
+                        {isLocating ? <Loader2 className="animate-spin" /> : <LocateFixed />}
+                    </Button>
+                </div>
             </div>
-             <div className="flex gap-2">
-                <Button className="w-full">
-                    <MapPin className="mr-2"/>
-                    Search
-                </Button>
-                 <Button size="icon" variant="outline" onClick={handleUseLocation} disabled={isLocating} className="px-3">
-                    {isLocating ? <Loader2 className="animate-spin" /> : <LocateFixed />}
-                </Button>
-            </div>
-        </div>
+        )}
       </div>
       
        {locationFilteredCrops !== null && (
