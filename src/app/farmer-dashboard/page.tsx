@@ -2,7 +2,7 @@
 'use client'; 
 
 import { useState, useEffect, type FormEvent } from 'react';
-import { getFarmerById, getCropsByFarmer, addCrop, type Crop, type Farmer } from '@/lib/data';
+import { getUserById, getCropsByFarmer, addCrop, type Crop, type User } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,7 +22,7 @@ import { useRouter } from 'next/navigation';
 
 export default function FarmerDashboardPage() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [farmer, setFarmer] = useState<Farmer | null>(null);
+  const [farmer, setFarmer] = useState<User | null>(null);
   const [crops, setCrops] = useState<Crop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,13 +34,17 @@ export default function FarmerDashboardPage() {
       if (user) {
         setAuthUser(user);
         try {
-          const farmerData = await getFarmerById(user.uid);
-          if (farmerData) {
-            setFarmer(farmerData);
+          const userData = await getUserById(user.uid);
+          // A user is a "farmer" if they have a user profile AND their role is 'farmer'
+          if (userData && userData.role === 'farmer') {
+            setFarmer(userData);
             const cropsData = await getCropsByFarmer(user.uid);
             setCrops(cropsData);
           } else {
-            setFarmer(null); // Farmer profile doesn't exist in 'farmers' collection
+            // If they are logged in but not a farmer, redirect them
+            toast({ title: 'Access Denied', description: 'You are not registered as a farmer.', variant: 'destructive'});
+            router.push('/dashboard');
+            return;
           }
         } catch (error) {
           console.error("Failed to load farmer data:", error);
@@ -53,7 +57,7 @@ export default function FarmerDashboardPage() {
           setIsLoading(false);
         }
       } else {
-        // No user is signed in.
+        // No user is signed in, redirect to login.
         router.push('/login');
       }
     });
@@ -63,8 +67,8 @@ export default function FarmerDashboardPage() {
 
   const handleAddNewCrop = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!authUser) {
-        toast({ title: 'Not Authenticated', description: 'You must be logged in to add a crop.', variant: 'destructive' });
+    if (!authUser || !farmer) {
+        toast({ title: 'Not Authenticated', description: 'You must be logged in as a farmer to add a crop.', variant: 'destructive' });
         return;
     }
     setIsSubmitting(true);
@@ -73,7 +77,7 @@ export default function FarmerDashboardPage() {
     const cropData: Omit<Crop, 'id'> = {
         name: formData.get('cropName') as string,
         type: (formData.get('cropType') as string || 'Vegetable') as Crop['type'],
-        region: 'Asia', // Default region
+        region: farmer.location || 'Unknown', // Use farmer's location as region
         farmerId: authUser.uid,
         imageUrl: 'https://placehold.co/600x400.png', // Default image
         description: formData.get('description') as string,
@@ -107,9 +111,11 @@ export default function FarmerDashboardPage() {
   }
 
   if (!farmer) {
+    // This state is hit if the user is not found, or is not a farmer.
+    // The useEffect hook handles redirection, so we can show a simple message or loader here.
     return (
       <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
-        <p>Farmer not found or failed to load. Your user profile might not be set up as a farmer.</p>
+        <p>Loading farmer details or redirecting...</p>
       </div>
     );
   }
