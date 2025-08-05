@@ -8,9 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Search, Sprout, ArrowLeft } from 'lucide-react';
+import { MapPin, Search, Sprout, ArrowLeft, LocateFixed, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const mockFarms = [
     {
@@ -86,10 +87,48 @@ function NearbyFarmsSkeleton() {
 
 export default function NearbyFarmsPage() {
     const [isClient, setIsClient] = useState(false);
+    const [isLocating, setIsLocating] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         setIsClient(true);
     }, []);
+
+    const handleUseLocation = () => {
+        setIsLocating(true);
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    toast({
+                        title: "Location Found!",
+                        description: `Searching for farms near your coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
+                    });
+                    // Here you would typically trigger a search with these coordinates
+                    setIsLocating(false);
+                },
+                (error) => {
+                    let message = "Could not retrieve your location.";
+                    if (error.code === error.PERMISSION_DENIED) {
+                        message = "Location access denied. Please enable it in your browser settings.";
+                    }
+                    toast({
+                        title: "Error",
+                        description: message,
+                        variant: "destructive",
+                    });
+                    setIsLocating(false);
+                }
+            );
+        } else {
+            toast({
+                title: "Error",
+                description: "Geolocation is not supported by your browser.",
+                variant: "destructive",
+            });
+            setIsLocating(false);
+        }
+    };
 
     return (
         <div className="container mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-12">
@@ -104,8 +143,8 @@ export default function NearbyFarmsPage() {
                 <>
                     {/* Filter Section */}
                     <Card className="rounded-xl shadow-lg p-6 mb-12">
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-end">
-                            <div className="space-y-2">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-4 items-end">
+                            <div className="space-y-2 md:col-span-2">
                                 <Label htmlFor="pincode">Enter Your PIN Code or City</Label>
                                 <Input id="pincode" placeholder="e.g., 500081 or Hyderabad" />
                             </div>
@@ -125,10 +164,15 @@ export default function NearbyFarmsPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Button size="lg" className="w-full md:w-auto">
-                                <Search className="mr-2"/>
-                                Search Nearby Farms
-                            </Button>
+                            <div className="flex gap-2">
+                                <Button size="lg" className="w-full">
+                                    <Search className="mr-2"/>
+                                    Search
+                                </Button>
+                                <Button size="lg" variant="outline" onClick={handleUseLocation} disabled={isLocating} className="px-3">
+                                    {isLocating ? <Loader2 className="animate-spin" /> : <LocateFixed />}
+                                </Button>
+                            </div>
                         </div>
                     </Card>
                     
