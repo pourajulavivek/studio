@@ -158,9 +158,9 @@ export default async function DashboardPage() {
             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
                  <p className="text-sm text-muted-foreground">Want to support more farms?</p>
                  <Button asChild className="w-full">
-                     <Link href="/crops">
-                        <Search className="mr-2"/>
-                        Browse All Crops
+                     <Link href="/nearby-farms">
+                        <MapPin className="mr-2"/>
+                        Find Nearby Farmers
                      </Link>
                  </Button>
             </CardFooter>
