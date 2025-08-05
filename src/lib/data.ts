@@ -21,6 +21,8 @@ export type User = {
     gstNumber?: string;
     companyType?: string;
     isVerified?: boolean;
+    monthlyOrderStats?: { month: string; totalOrders: number; totalVolume: number }[];
+    preferredSuppliers?: { id: string; name: string; location: string }[];
     // Farmer specific fields
     crops?: string[];
 }
