@@ -11,11 +11,56 @@ import { Leaf, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function RegistrationFormSkeleton() {
+    return (
+        <Card className="rounded-xl shadow-lg">
+            <CardHeader>
+                <CardTitle>Business Details</CardTitle>
+                <CardDescription>Your application will be reviewed for verification.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-2">
+                    <Skeleton className="h-5 w-32" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                         <Skeleton className="h-5 w-24" />
+                         <Skeleton className="h-10 w-full" />
+                    </div>
+                     <div className="space-y-2">
+                         <Skeleton className="h-5 w-24" />
+                         <Skeleton className="h-10 w-full" />
+                    </div>
+                </div>
+                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                         <Skeleton className="h-5 w-24" />
+                         <Skeleton className="h-10 w-full" />
+                    </div>
+                     <div className="space-y-2">
+                         <Skeleton className="h-5 w-32" />
+                         <Skeleton className="h-10 w-full" />
+                    </div>
+                </div>
+                <div>
+                     <Skeleton className="h-11 w-full" />
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 
 export default function BulkBuyerRegistrationPage() {
@@ -24,6 +69,11 @@ export default function BulkBuyerRegistrationPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -95,61 +145,64 @@ export default function BulkBuyerRegistrationPage() {
                 Join our network to source produce directly from farms.
             </p>
         </div>
-        <Card className="rounded-xl shadow-lg">
-            <CardHeader>
-                <CardTitle>Business Details</CardTitle>
-                <CardDescription>Your application will be reviewed for verification.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <form className="space-y-6" onSubmit={handleSubmit}>
-                    <div className="space-y-2">
-                        <Label htmlFor="businessName">Business Name</Label>
-                        <Input id="businessName" name="businessName" type="text" required placeholder="Example Fresh Produce Inc." disabled={isLoading} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Official Email Address</Label>
-                        <Input id="email" name="email" type="email" required placeholder="procurement@example.com" disabled={isLoading} />
-                    </div>
-                     <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+        
+        {!isClient ? <RegistrationFormSkeleton /> : (
+            <Card className="rounded-xl shadow-lg">
+                <CardHeader>
+                    <CardTitle>Business Details</CardTitle>
+                    <CardDescription>Your application will be reviewed for verification.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <form className="space-y-6" onSubmit={handleSubmit}>
                         <div className="space-y-2">
-                            <Label htmlFor="gstNumber">GST Number</Label>
-                            <Input id="gstNumber" name="gstNumber" type="text" required placeholder="Your business GSTIN" disabled={isLoading} />
+                            <Label htmlFor="businessName">Business Name</Label>
+                            <Input id="businessName" name="businessName" type="text" required placeholder="Example Fresh Produce Inc." disabled={isLoading} />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="companyType">Company Type</Label>
-                            <Select name="companyType" required disabled={isLoading}>
-                                <SelectTrigger id="companyType">
-                                    <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Exporter">Exporter</SelectItem>
-                                    <SelectItem value="Wholesaler">Wholesaler</SelectItem>
-                                    <SelectItem value="Retailer">Retailer</SelectItem>
-                                    <SelectItem value="Food Processor">Food Processor</SelectItem>
-                                    <SelectItem value="Other">Other</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <Label htmlFor="email">Official Email Address</Label>
+                            <Input id="email" name="email" type="email" required placeholder="procurement@example.com" disabled={isLoading} />
                         </div>
-                    </div>
-                     <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                        <Label htmlFor="password">Password</Label>
-                            <Input id="password" name="password" type="password" required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
+                        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="gstNumber">GST Number</Label>
+                                <Input id="gstNumber" name="gstNumber" type="text" required placeholder="Your business GSTIN" disabled={isLoading} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="companyType">Company Type</Label>
+                                <Select name="companyType" required disabled={isLoading}>
+                                    <SelectTrigger id="companyType">
+                                        <SelectValue placeholder="Select type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Exporter">Exporter</SelectItem>
+                                        <SelectItem value="Wholesaler">Wholesaler</SelectItem>
+                                        <SelectItem value="Retailer">Retailer</SelectItem>
+                                        <SelectItem value="Food Processor">Food Processor</SelectItem>
+                                        <SelectItem value="Other">Other</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                        <div className="space-y-2">
-                        <Label htmlFor="confirm-password">Confirm Password</Label>
-                            <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={isLoading} />
+                        <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                                <Input id="password" name="password" type="password" required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
+                            </div>
+                            <div className="space-y-2">
+                            <Label htmlFor="confirm-password">Confirm Password</Label>
+                                <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={isLoading} />
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <Button type="submit" className="w-full" disabled={isLoading}>
-                            {isLoading && <Loader2 className="animate-spin mr-2"/>}
-                            Submit for Verification
-                        </Button>
-                    </div>
-                </form>
-            </CardContent>
-        </Card>
+                        <div>
+                            <Button type="submit" className="w-full" disabled={isLoading}>
+                                {isLoading && <Loader2 className="animate-spin mr-2"/>}
+                                Submit for Verification
+                            </Button>
+                        </div>
+                    </form>
+                </CardContent>
+            </Card>
+        )}
       </div>
     </div>
   );
