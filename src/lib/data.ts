@@ -50,13 +50,13 @@ function handleFirestoreError(error: any, context: string): Error {
     }
     
     if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED')) {
-        return new Error('Firestore permission denied. Please check your security rules in the Firebase console.');
+        return new Error('permission-denied');
     }
     if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
-        return new Error('Firestore database not found. Please create one in the Firebase console.');
+        return new Error('database not found');
     }
     if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
-        return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection.');
+        return new Error('offline');
     }
     
     return new Error(`Error with ${context}: ${message}`);

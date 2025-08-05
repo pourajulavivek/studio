@@ -156,7 +156,7 @@ export default function CropsPage() {
                     <ul className="list-disc pl-5 mt-2">
                          {error.includes("permission-denied") && (
                              <li>
-                              Your Firestore security rules are blocking access. Please check them in the{' '}
+                              Your Firestore security rules are blocking access. Please update them in the{' '}
                               <a
                                 href={`https://console.firebase.google.com/project/agriadopt-c711f/firestore/rules`}
                                 target="_blank"
@@ -172,9 +172,11 @@ export default function CropsPage() {
                             Your device is offline or has an unstable connection.
                             </li>
                         )}
-                        <li>
-                        The Firestore API may not be enabled or a database hasn't been created.
-                        </li>
+                        {error.includes("database not found") && (
+                            <li>
+                            The Firestore API may not be enabled or a database hasn't been created.
+                            </li>
+                        )}
                     </ul>
                     <p className="mt-2 text-xs">Full error: {error}</p>
                 </AlertDescription>

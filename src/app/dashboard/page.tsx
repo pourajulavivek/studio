@@ -50,16 +50,16 @@ export default async function DashboardPage() {
             <AlertDescription>
                Could not load dashboard data. This might be because:
                 <ul className="list-disc pl-5 mt-2">
-                    {connectionError.includes("Firestore API is not enabled") && (
+                    {connectionError.includes("permission-denied") && (
                          <li>
-                          The Firestore API is not enabled. Please enable it{' '}
+                          Your Firestore security rules are blocking access. Please update them in the{' '}
                           <a 
-                            href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
+                            href="https://console.firebase.google.com/project/agriadopt-c711f/firestore/rules"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="font-semibold underline"
                           >
-                            here
+                            Firebase Console
                           </a>.
                         </li>
                     )}
