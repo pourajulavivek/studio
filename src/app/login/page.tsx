@@ -47,7 +47,10 @@ export default function LoginPage() {
     } catch (error: any) {
       console.error('Login error:', error);
       let description = 'An unexpected error occurred. Please try again.';
-      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+      // Specific check for invalid credentials
+      if (error.code === 'auth/invalid-credential') {
+          description = 'The email or password you entered is incorrect. Please check your credentials and try again.';
+      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
           description = 'Invalid email or password. Please check your credentials and try again.';
       } else if (error.message.includes('Firestore')) {
           description = 'Could not retrieve user role. Please check your connection or contact support.';
