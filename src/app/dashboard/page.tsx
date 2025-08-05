@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon, Download } from "lucide-react";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon, Download, Trash2 } from "lucide-react";
 import { getCropById, type Crop } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
@@ -14,20 +14,26 @@ import { Recommendations } from "./recommendations";
 import { useEffect, useState } from "react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
+import { useToast } from "@/hooks/use-toast";
 
 
-const sponsoredCropIds = ['102', '301'];
+// Default sponsored crop IDs, used if nothing is in localStorage
+const defaultSponsoredCropIds = ['102', '301'];
 
 export default function DashboardPage() {
   const [sponsoredCrops, setSponsoredCrops] = useState<Crop[]>([]);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     async function fetchSponsoredCrops() {
       setIsLoading(true);
       try {
-        const cropsPromises = sponsoredCropIds.map(id => getCropById(id));
+        // Use localStorage to get the list of sponsored crops, falling back to default
+        const sponsoredCropIds = JSON.parse(localStorage.getItem('sponsoredCropIds') || JSON.stringify(defaultSponsoredCropIds));
+
+        const cropsPromises = sponsoredCropIds.map((id: string) => getCropById(id));
         const results = await Promise.allSettled(cropsPromises);
         
         const fulfilledCrops = results
@@ -97,11 +103,24 @@ export default function DashboardPage() {
 
     doc.save(`adoption-invoice-${crop.id}.pdf`);
   };
+  
+  const handleClearAdoptions = () => {
+    localStorage.removeItem('sponsoredCropIds');
+    setSponsoredCrops([]);
+    toast({
+        title: "Cleared Adoptions",
+        description: "Your list of adopted crops has been reset.",
+    });
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
         <h1 className="text-3xl font-bold tracking-tight text-primary">Adopter Dashboard</h1>
+        <Button variant="destructive" size="sm" onClick={handleClearAdoptions}>
+          <Trash2 className="mr-2 h-4 w-4"/>
+          Clear My Adoptions (for testing)
+        </Button>
       </div>
       
        {connectionError && (
@@ -175,8 +194,8 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2</div>
-            <p className="text-xs text-muted-foreground">Lakshmi P. & Ananya S.</p>
+            <div className="text-2xl font-bold">{sponsoredCrops.length}</div>
+            <p className="text-xs text-muted-foreground">Across various regions</p>
           </CardContent>
         </Card>
          <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
@@ -217,7 +236,7 @@ export default function DashboardPage() {
                     <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 flex-grow">
-                    {sponsoredCrops && sponsoredCrops.map(crop => crop && (
+                    {isLoading ? <p>Loading your crops...</p> : sponsoredCrops && sponsoredCrops.length > 0 ? sponsoredCrops.map(crop => crop && (
                         <div key={crop.id} className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-4">
                             <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
@@ -231,9 +250,8 @@ export default function DashboardPage() {
                               Invoice
                           </Button>
                         </div>
-                    ))}
-                     {(!sponsoredCrops || sponsoredCrops.length === 0) && !connectionError && (
-                        <p className="text-sm text-muted-foreground">You haven't adopted any crops yet.</p>
+                    )) : !connectionError && (
+                        <p className="text-sm text-muted-foreground">You haven't adopted any crops yet. Time to make a difference!</p>
                     )}
                      {connectionError && (
                         <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>

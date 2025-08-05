@@ -1,5 +1,8 @@
+
+'use client';
+
 import Image from 'next/image';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { notFound } from 'next/navigation';
 import { getCropById, getFarmerById } from '@/lib/data';
 import { Button } from '@/components/ui/button';
@@ -10,6 +13,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
 import { CheckCircle, HandCoins, Truck, Gift } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import type { Crop, User } from '@/lib/data';
 
 type AdoptPageProps = {
   params: {
@@ -17,12 +23,54 @@ type AdoptPageProps = {
   };
 };
 
-export default async function AdoptPage({ params }: AdoptPageProps) {
-  const crop = await getCropById(params.id);
-  if (!crop) {
-    notFound();
+export default function AdoptPage({ params }: AdoptPageProps) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [crop, setCrop] = useState<Crop | null>(null);
+  const [farmer, setFarmer] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  
+  useEffect(() => {
+    async function fetchData() {
+      setIsLoading(true);
+      const cropData = await getCropById(params.id);
+      if (!cropData) {
+        notFound();
+        return;
+      }
+      const farmerData = await getFarmerById(cropData.farmerId);
+      setCrop(cropData);
+      setFarmer(farmerData);
+      setIsLoading(false);
+    }
+    fetchData();
+  }, [params.id]);
+  
+  const handleCompleteAdoption = () => {
+    if (!crop) return;
+    
+    // Use localStorage to simulate adding a crop to the user's sponsored list
+    const existingIds = JSON.parse(localStorage.getItem('sponsoredCropIds') || '["102", "301"]');
+    if (!existingIds.includes(crop.id)) {
+      existingIds.push(crop.id);
+    }
+    localStorage.setItem('sponsoredCropIds', JSON.stringify(existingIds));
+
+    toast({
+      title: 'Adoption Complete!',
+      description: `Thank you for adopting ${crop.name}. You are making a real difference.`,
+    });
+    
+    router.push('/dashboard');
+  };
+
+  if (isLoading || !crop) {
+    return (
+      <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+        <p>Loading...</p>
+      </div>
+    );
   }
-  const farmer = await getFarmerById(crop.farmerId);
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
@@ -156,10 +204,8 @@ export default async function AdoptPage({ params }: AdoptPageProps) {
                      </div>
                 </CardContent>
                 <div className="p-6 pt-0">
-                    <Button asChild size="lg" className="w-full">
-                        <Link href="/dashboard">
-                            <CheckCircle className="mr-2"/> Complete Adoption
-                        </Link>
+                    <Button size="lg" className="w-full" onClick={handleCompleteAdoption}>
+                        <CheckCircle className="mr-2"/> Complete Adoption
                     </Button>
                 </div>
             </Card>
