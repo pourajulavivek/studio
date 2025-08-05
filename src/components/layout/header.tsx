@@ -215,6 +215,7 @@ export default function Header() {
                     <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>
                         <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
                         <DropdownMenuRadioItem value="hi">हिंदी (Hindi)</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="te">తెలుగు (Telugu)</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
