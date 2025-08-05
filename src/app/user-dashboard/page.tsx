@@ -18,7 +18,7 @@ const navigationLinks = [
     description: 'Support a farmer by adopting their crops for a season.',
   },
   {
-    href: '/crops',
+    href: '/nearby-farms',
     icon: <Map className="h-8 w-8 text-primary" />,
     title: 'Nearby Farms',
     description: 'Discover and connect with farms in your local area.',
