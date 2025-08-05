@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -48,10 +49,8 @@ export default function LoginPage() {
       console.error('Login error:', error);
       let description = 'An unexpected error occurred. Please try again.';
       // Specific check for invalid credentials
-      if (error.code === 'auth/invalid-credential') {
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
           description = 'The email or password you entered is incorrect. Please check your credentials and try again.';
-      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-          description = 'Invalid email or password. Please check your credentials and try again.';
       } else if (error.message.includes('Firestore')) {
           description = 'Could not retrieve user role. Please check your connection or contact support.';
       }
