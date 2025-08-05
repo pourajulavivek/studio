@@ -2,7 +2,7 @@
 
 'use client'; 
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent, type ChangeEvent, useRef } from 'react';
 import { getUserById, getCropsByFarmer, addCrop, type Crop, type User } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
-import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon, Loader2, Wand2 } from 'lucide-react';
+import { Users, DollarSign, PlusCircle, UploadCloud, Image as ImageIcon, Loader2, Wand2, Paperclip, X } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { FarmerDashboardSkeleton } from './dashboard-skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -21,6 +21,13 @@ import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { handleSuggestPrice } from './ai-actions';
 
+
+type UpdateState = {
+  [cropId: string]: {
+    text: string;
+    file: File | null;
+  };
+};
 
 export default function FarmerDashboardPage() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
@@ -37,6 +44,10 @@ export default function FarmerDashboardPage() {
   const [isSuggestingPrice, setIsSuggestingPrice] = useState(false);
   const [suggestedPrice, setSuggestedPrice] = useState<number | null>(null);
 
+  // State for updates
+  const [updateState, setUpdateState] = useState<UpdateState>({});
+  const fileInputRefs = useRef<{[cropId: string]: HTMLInputElement}>({});
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -48,6 +59,14 @@ export default function FarmerDashboardPage() {
             setFarmer(userData);
             const cropsData = await getCropsByFarmer(user.uid);
             setCrops(cropsData);
+            
+            // Initialize update state for each crop
+            const initialUpdateState: UpdateState = {};
+            cropsData.forEach(crop => {
+              initialUpdateState[crop.id] = { text: '', file: null };
+            });
+            setUpdateState(initialUpdateState);
+
           } else {
             // If they are logged in but not a farmer, redirect them
             toast({ title: 'Access Denied', description: 'You are not registered as a farmer.', variant: 'destructive'});
@@ -72,6 +91,34 @@ export default function FarmerDashboardPage() {
 
     return () => unsubscribe();
   }, [router, toast]);
+
+  const handleUpdateTextChange = (cropId: string, text: string) => {
+    setUpdateState(prev => ({
+      ...prev,
+      [cropId]: { ...prev[cropId], text },
+    }));
+  };
+
+  const handleFileChange = (cropId: string, event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setUpdateState(prev => ({
+        ...prev,
+        [cropId]: { ...prev[cropId], file },
+      }));
+    }
+  };
+  
+  const handleRemoveFile = (cropId: string) => {
+      setUpdateState(prev => ({
+        ...prev,
+        [cropId]: { ...prev[cropId], file: null },
+      }));
+       if (fileInputRefs.current[cropId]) {
+        fileInputRefs.current[cropId].value = '';
+      }
+  };
+
 
   const handleAddNewCrop = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -172,6 +219,8 @@ export default function FarmerDashboardPage() {
             {crops.map((crop) => {
               const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
               const adopters = Math.floor(crop.adoptionRaised / 2000); // Dummy calculation for adopters
+              const currentUpdateState = updateState[crop.id] || { text: '', file: null };
+              const canPost = currentUpdateState.text.trim() !== '' || currentUpdateState.file !== null;
 
               return (
                 <Card key={crop.id} className="rounded-xl shadow-md">
@@ -206,12 +255,41 @@ export default function FarmerDashboardPage() {
                     <Separator />
                     <div>
                       <Label htmlFor={`update-${crop.id}`} className="font-semibold">Post an Update</Label>
-                      <Textarea id={`update-${crop.id}`} placeholder={`Share news about your ${crop.name}...`} className="mt-2" />
+                       <Textarea 
+                        id={`update-${crop.id}`} 
+                        placeholder={`Share news about your ${crop.name}...`} 
+                        className="mt-2"
+                        value={currentUpdateState.text}
+                        onChange={(e) => handleUpdateTextChange(crop.id, e.target.value)}
+                      />
+                       <input 
+                        type="file" 
+                        id={`file-${crop.id}`}
+                        ref={el => { if (el) fileInputRefs.current[crop.id] = el; }}
+                        onChange={(e) => handleFileChange(crop.id, e)}
+                        className="hidden" 
+                        accept="image/*"
+                      />
+                      {currentUpdateState.file && (
+                        <div className="mt-2 flex items-center justify-between rounded-md border bg-secondary p-2 text-sm">
+                          <div className="flex items-center gap-2 truncate">
+                            <Paperclip className="h-4 w-4" />
+                            <span className="truncate">{currentUpdateState.file.name}</span>
+                          </div>
+                          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveFile(crop.id)}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
                       <div className="mt-2 flex flex-col sm:flex-row gap-4 justify-between items-center">
-                          <Button variant="outline" className="w-full sm:w-auto">
+                          <Button 
+                            variant="outline" 
+                            className="w-full sm:w-auto"
+                            onClick={() => fileInputRefs.current[crop.id]?.click()}
+                          >
                               <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo/Video
                           </Button>
-                          <Button className="w-full sm:w-auto">Post Update</Button>
+                          <Button className="w-full sm:w-auto" disabled={!canPost}>Post Update</Button>
                       </div>
                     </div>
                   </CardContent>
@@ -344,3 +422,4 @@ export default function FarmerDashboardPage() {
   );
 }
 
+    
