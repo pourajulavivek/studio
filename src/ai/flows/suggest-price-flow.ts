@@ -33,13 +33,13 @@ const prompt = ai.definePrompt({
   output: {schema: SuggestPriceOutputSchema},
   prompt: `You are an expert agricultural market analyst specializing in the Indian market. Based on the crop details below, suggest a fair total adoption goal price in Indian Rupees (₹).
 
-Consider factors like crop type, market demand, seasonality, and regional price variations. The output should be a single number representing the total price for the given quantity.
+Consider factors like crop type, market demand, seasonality, and regional price variations. Your response must be in the specified JSON format.
 
 Crop Name: {{{cropName}}}
 Quantity: {{{quantity}}}
 Location: {{{location}}}
 
-Provide only the numerical value for the suggested price.`,
+Return a JSON object with a single key "suggestedPrice" containing the numerical value.`,
 });
 
 const suggestPriceFlow = ai.defineFlow(
