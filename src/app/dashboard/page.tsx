@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Recommendations } from "./recommendations";
 
 const sponsoredCropIds = ['102', '301'];
 
@@ -130,6 +131,10 @@ export default async function DashboardPage() {
                 </CardContent>
             </Link>
         </Card>
+      </div>
+
+      <div className="pt-4">
+        <Recommendations adoptedCrops={sponsoredCrops} />
       </div>
 
       <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
