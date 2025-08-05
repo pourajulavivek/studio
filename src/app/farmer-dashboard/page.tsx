@@ -223,10 +223,15 @@ export default function FarmerDashboardPage() {
   };
 
   const onSuggestPrice = async () => {
-    if (!farmer?.location || !cropNameToSuggest || !quantityToSuggest) {
-        toast({ title: 'Missing Information', description: 'Please enter Crop Name and Quantity first.', variant: 'destructive' });
+    if (!farmer?.location) {
+        toast({ title: 'Missing Location', description: 'Your location is missing from your profile. The AI needs this to suggest a price.', variant: 'destructive' });
         return;
     }
+    if (!cropNameToSuggest || !quantityToSuggest) {
+        toast({ title: 'Missing Information', description: 'Please enter a Crop Name and Quantity before suggesting a price.', variant: 'destructive' });
+        return;
+    }
+    
     setIsSuggestingPrice(true);
     setSuggestedPrice(null);
 
@@ -425,7 +430,7 @@ export default function FarmerDashboardPage() {
                         </div>
                     </div>
                     <div className="md:col-span-1">
-                        <Button type="button" variant="outline" className="w-full" onClick={onSuggestPrice} disabled={isSuggestingPrice || !cropNameToSuggest || !quantityToSuggest}>
+                        <Button type="button" variant="outline" className="w-full" onClick={onSuggestPrice} disabled={isSubmitting || isSuggestingPrice || !cropNameToSuggest || !quantityToSuggest}>
                             <Wand2 className="mr-2 h-4 w-4"/>
                             Suggest Price
                         </Button>
@@ -490,3 +495,4 @@ export default function FarmerDashboardPage() {
     
 
     
+
