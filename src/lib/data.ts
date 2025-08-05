@@ -131,6 +131,6 @@ export const getFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>
 export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
 export const getFarmerById = async (id: string): Promise<Farmer | null> => fetchDocumentById<Farmer>('farmers', id);
 export const getCropById = async (id: string): Promise<Crop | null> => fetchDocumentById<Crop>('crops', id);
-export const getCropsByFarmer = async (farmerId: string): Promise<Crop[]> => fetchCropsByFarmer(farmerId);
+export { getCropsByFarmer };
 export const getAllFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
 export const getAllCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
