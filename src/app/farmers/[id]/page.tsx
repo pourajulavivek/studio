@@ -1,12 +1,13 @@
 
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getUserById, getCropsByFarmer } from '@/lib/data';
+import { getUserById, getCropsByFarmer, type User, type Crop } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { MapPin, Leaf, Target } from 'lucide-react';
+import { MapPin, Leaf, Target, AlertCircle } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type FarmerPageProps = {
   params: {
@@ -15,13 +16,48 @@ type FarmerPageProps = {
 };
 
 export default async function FarmerPage({ params }: FarmerPageProps) {
-  const farmer = await getUserById(params.id);
-  
-  if (!farmer || farmer.role !== 'farmer') {
-    notFound();
-  }
+  let farmer: User | null = null;
+  let crops: Crop[] = [];
+  let error: string | null = null;
 
-  const crops = await getCropsByFarmer(farmer.uid);
+  try {
+    farmer = await getUserById(params.id);
+    
+    if (farmer && farmer.role === 'farmer') {
+      crops = await getCropsByFarmer(farmer.uid);
+    } else {
+      // If user is not found or is not a farmer, trigger a 404
+      notFound();
+    }
+  } catch (e) {
+    if (e instanceof Error) {
+      error = e.message;
+    } else {
+      error = "An unknown error occurred while loading the farmer's profile.";
+    }
+    // Set farmer to null to ensure we show an error state
+    farmer = null;
+  }
+  
+  if (error || !farmer) {
+    return (
+       <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
+        <div className="mb-8">
+          <BackButton />
+        </div>
+        <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error Loading Profile</AlertTitle>
+            <AlertDescription>
+                Could not load this farmer's profile. This might be due to a connection issue or a configuration problem.
+                <p className="mt-2 text-xs">
+                  <strong>Details:</strong> {error || "The farmer could not be found."}
+                </p>
+            </AlertDescription>
+        </Alert>
+      </div>
+    )
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">

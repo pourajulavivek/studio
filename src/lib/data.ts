@@ -52,7 +52,7 @@ function handleFirestoreError(error: any, context: string): Error {
         switch (error.code) {
             case 'permission-denied':
             case 'unauthenticated':
-                message = `permission-denied: Your Firestore security rules are blocking this request. Please check your rules for ${context}.`;
+                message = `permission-denied: Your Firestore security rules are blocking this request. This is the most common error. Please check your rules in the Firebase console for the action: ${context}.`;
                 break;
             case 'not-found':
                 message = `database not found: The required Firestore database does not exist. Context: ${context}.`;
@@ -83,7 +83,7 @@ async function fetchCollection<T>(collectionName: string): Promise<T[]> {
         const querySnapshot = await getDocs(collection(db, collectionName));
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
     } catch (error) {
-        throw handleFirestoreError(error, `fetching collection '${collectionName}'`);
+        throw handleFirestoreError(error, `fetching (listing) collection '${collectionName}'`);
     }
 }
 
@@ -99,7 +99,7 @@ async function fetchDocumentById<T>(collectionName: string, id: string): Promise
             return null;
         }
     } catch (error) {
-        throw handleFirestoreError(error, `fetching document '${id}' from '${collectionName}'`);
+        throw handleFirestoreError(error, `fetching (getting) document '${id}' from '${collectionName}'`);
     }
 }
 
@@ -115,8 +115,6 @@ async function getCropsByFarmer(farmerId: string): Promise<Crop[]> {
 
 export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
   try {
-    // Before adding the document, ensure the farmerId is the same as the authenticated user.
-    // This check should ideally be in security rules, but can be a safeguard here.
     const docRef = await addDoc(collection(db, 'crops'), cropData);
     return { id: docRef.id, ...cropData };
   } catch (error) {
@@ -149,7 +147,7 @@ export const getFarmers = async (): Promise<Farmer[]> => {
         const querySnapshot = await getDocs(q);
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as Farmer));
     } catch (error) {
-        throw handleFirestoreError(error, "fetching farmers from 'users' collection");
+        throw handleFirestoreError(error, "querying farmers from 'users' collection");
     }
 }
 export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
