@@ -174,7 +174,15 @@ export default function CropsPage() {
                         )}
                         {error.includes("database not found") && (
                             <li>
-                            The Firestore API may not be enabled or a database hasn't been created.
+                            The Firestore API may not be enabled or a database hasn't been created. Please create one{' '}
+                           <a 
+                            href="https://console.firebase.google.com/project/agriadopt-c711f/firestore"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold underline"
+                          >
+                            here
+                          </a>.
                             </li>
                         )}
                     </ul>

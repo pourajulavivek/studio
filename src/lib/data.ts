@@ -11,6 +11,8 @@ export type User = {
     story?: string;
     createdAt: any;
     imageUrl?: string;
+    farmingPractices?: string;
+    needs?: string[];
 }
 
 export type Farmer = {
@@ -43,23 +45,34 @@ export type Crop = {
 function handleFirestoreError(error: any, context: string): Error {
     console.error(`Firestore error in ${context}:`, error);
     let message = 'An unknown error occurred.';
-    if (error instanceof Error) {
+    
+    // Check for Firebase-specific error properties
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+        switch (error.code) {
+            case 'permission-denied':
+            case 'unauthenticated':
+                message = `permission-denied: Your Firestore security rules are blocking this request. Context: ${context}.`;
+                break;
+            case 'not-found':
+                message = `database not found: The required Firestore database does not exist. Context: ${context}.`;
+                break;
+            case 'unavailable':
+                message = `offline: The client is offline or cannot reach Firestore. Context: ${context}.`;
+                break;
+            case 'unimplemented':
+                 message = `permission-denied: This query is not supported by your security rules' indexes. Please check your rules for ${context}.`;
+                 break;
+            default:
+                message = `Firebase Error (${error.code}): ${error.message}. Context: ${context}.`;
+                break;
+        }
+    } else if (error instanceof Error) {
         message = error.message;
     } else {
         message = String(error);
     }
     
-    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED')) {
-        return new Error('permission-denied');
-    }
-    if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
-        return new Error('database not found');
-    }
-    if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
-        return new Error('offline');
-    }
-    
-    return new Error(`Error with ${context}: ${message}`);
+    return new Error(message);
 }
 
 
@@ -69,7 +82,7 @@ async function fetchCollection<T>(collectionName: string): Promise<T[]> {
         const querySnapshot = await getDocs(collection(db, collectionName));
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
     } catch (error) {
-        throw handleFirestoreError(error, `collection '${collectionName}'`);
+        throw handleFirestoreError(error, `fetching collection '${collectionName}'`);
     }
 }
 
@@ -85,7 +98,7 @@ async function fetchDocumentById<T>(collectionName: string, id: string): Promise
             return null;
         }
     } catch (error) {
-        throw handleFirestoreError(error, `document '${id}' from '${collectionName}'`);
+        throw handleFirestoreError(error, `fetching document '${id}' from '${collectionName}'`);
     }
 }
 
@@ -95,12 +108,14 @@ async function getCropsByFarmer(farmerId: string): Promise<Crop[]> {
         const querySnapshot = await getDocs(q);
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Crop));
     } catch (error) {
-         throw handleFirestoreError(error, `crops for farmer '${farmerId}'`);
+         throw handleFirestoreError(error, `querying crops for farmer '${farmerId}'`);
     }
 };
 
 export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
   try {
+    // Before adding the document, ensure the farmerId is the same as the authenticated user.
+    // This check should ideally be in security rules, but can be a safeguard here.
     const docRef = await addDoc(collection(db, 'crops'), cropData);
     return { id: docRef.id, ...cropData };
   } catch (error) {

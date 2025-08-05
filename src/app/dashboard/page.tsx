@@ -76,9 +76,11 @@ export default async function DashboardPage() {
                           </a>.
                         </li>
                     )}
-                     <li>
-                      Your device is offline or has an unstable connection.
-                    </li>
+                     {connectionError.includes("offline") && (
+                        <li>
+                        Your device is offline or has an unstable connection.
+                        </li>
+                    )}
                 </ul>
                  <p className="mt-2 text-xs">Full error: {connectionError}</p>
             </AlertDescription>
