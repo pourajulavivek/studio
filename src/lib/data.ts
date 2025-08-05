@@ -89,7 +89,7 @@ async function fetchDocumentById<T>(collectionName: string, id: string): Promise
     }
 }
 
-async function fetchCropsByFarmer(farmerId: string): Promise<Crop[]> {
+async function getCropsByFarmer(farmerId: string): Promise<Crop[]> {
      try {
         const q = query(collection(db, 'crops'), where('farmerId', '==', farmerId));
         const querySnapshot = await getDocs(q);
