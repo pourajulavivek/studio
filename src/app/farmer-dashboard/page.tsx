@@ -15,45 +15,58 @@ import { FarmerDashboardSkeleton } from './dashboard-skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 
-
-// For this prototype, we'll hardcode the farmer's ID to simulate a logged-in experience
-const FARMER_ID = '1';
 
 export default function FarmerDashboardPage() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [farmer, setFarmer] = useState<Farmer | null>(null);
   const [crops, setCrops] = useState<Crop[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const farmerData = await getFarmerById(FARMER_ID);
-        if (farmerData) {
-          setFarmer(farmerData);
-          const cropsData = await getCropsByFarmer(FARMER_ID);
-          setCrops(cropsData);
-        } else {
-          setFarmer(null); // Explicitly set to null if not found
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setAuthUser(user);
+        try {
+          const farmerData = await getFarmerById(user.uid);
+          if (farmerData) {
+            setFarmer(farmerData);
+            const cropsData = await getCropsByFarmer(user.uid);
+            setCrops(cropsData);
+          } else {
+            setFarmer(null); // Farmer profile doesn't exist in 'farmers' collection
+          }
+        } catch (error) {
+          console.error("Failed to load farmer data:", error);
+          toast({
+            title: "Error",
+            description: "Could not load your dashboard data.",
+            variant: "destructive"
+          });
+        } finally {
+          setIsLoading(false);
         }
-      } catch (error) {
-        console.error("Failed to load farmer data:", error);
-        toast({
-          title: "Error",
-          description: "Could not load your dashboard data.",
-          variant: "destructive"
-        });
-      } finally {
-        setIsLoading(false);
+      } else {
+        // No user is signed in.
+        router.push('/login');
       }
-    }
-    loadData();
-  }, [toast]);
+    });
+
+    return () => unsubscribe();
+  }, [router, toast]);
 
   const handleAddNewCrop = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!authUser) {
+        toast({ title: 'Not Authenticated', description: 'You must be logged in to add a crop.', variant: 'destructive' });
+        return;
+    }
     setIsSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
@@ -61,7 +74,7 @@ export default function FarmerDashboardPage() {
         name: formData.get('cropName') as string,
         type: (formData.get('cropType') as string || 'Vegetable') as Crop['type'],
         region: 'Asia', // Default region
-        farmerId: FARMER_ID,
+        farmerId: authUser.uid,
         imageUrl: 'https://placehold.co/600x400.png', // Default image
         description: formData.get('description') as string,
         adoptionGoal: Number(formData.get('adoptionGoal')),
@@ -96,7 +109,7 @@ export default function FarmerDashboardPage() {
   if (!farmer) {
     return (
       <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
-        <p>Farmer not found or failed to load.</p>
+        <p>Farmer not found or failed to load. Your user profile might not be set up as a farmer.</p>
       </div>
     );
   }
@@ -117,57 +130,66 @@ export default function FarmerDashboardPage() {
       {/* Your Crops Section */}
       <div>
         <h2 className="text-2xl font-semibold mb-6">Your Active Crops</h2>
-        <div className="grid gap-8 md:grid-cols-2">
-          {crops.map((crop) => {
-            const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
-            const adopters = Math.floor(crop.adoptionRaised / 2000); // Dummy calculation for adopters
+        {crops.length > 0 ? (
+          <div className="grid gap-8 md:grid-cols-2">
+            {crops.map((crop) => {
+              const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
+              const adopters = Math.floor(crop.adoptionRaised / 2000); // Dummy calculation for adopters
 
-            return (
-              <Card key={crop.id} className="rounded-xl shadow-md">
-                <CardHeader>
-                  <CardTitle>{crop.name}</CardTitle>
-                  <CardDescription>Listed on AgriAdopt</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="flex items-center gap-2">
-                      <Users className="h-5 w-5 text-muted-foreground" />
-                      <div>
-                        <p className="font-semibold">{adopters} Adopters</p>
-                        <p className="text-muted-foreground">Estimated supporters</p>
+              return (
+                <Card key={crop.id} className="rounded-xl shadow-md">
+                  <CardHeader>
+                    <CardTitle>{crop.name}</CardTitle>
+                    <CardDescription>Listed on AgriAdopt</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Users className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                          <p className="font-semibold">{adopters} Adopters</p>
+                          <p className="text-muted-foreground">Estimated supporters</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                          <p className="font-semibold">₹{crop.adoptionRaised.toLocaleString()}</p>
+                          <p className="text-muted-foreground">Funds raised</p>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-muted-foreground" />
-                      <div>
-                        <p className="font-semibold">₹{crop.adoptionRaised.toLocaleString()}</p>
-                        <p className="text-muted-foreground">Funds raised</p>
+                    <div>
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="font-semibold text-primary">Funding Progress</span>
+                        <span>{progress.toFixed(0)}%</span>
+                      </div>
+                      <Progress value={progress} className="h-2" />
+                    </div>
+                    <Separator />
+                    <div>
+                      <Label htmlFor={`update-${crop.id}`} className="font-semibold">Post an Update</Label>
+                      <Textarea id={`update-${crop.id}`} placeholder={`Share news about your ${crop.name}...`} className="mt-2" />
+                      <div className="mt-2 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                          <Button variant="outline" className="w-full sm:w-auto">
+                              <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo/Video
+                          </Button>
+                          <Button className="w-full sm:w-auto">Post Update</Button>
                       </div>
                     </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="font-semibold text-primary">Funding Progress</span>
-                      <span>{progress.toFixed(0)}%</span>
-                    </div>
-                    <Progress value={progress} className="h-2" />
-                  </div>
-                  <Separator />
-                  <div>
-                    <Label htmlFor={`update-${crop.id}`} className="font-semibold">Post an Update</Label>
-                    <Textarea id={`update-${crop.id}`} placeholder={`Share news about your ${crop.name}...`} className="mt-2" />
-                    <div className="mt-2 flex flex-col sm:flex-row gap-4 justify-between items-center">
-                        <Button variant="outline" className="w-full sm:w-auto">
-                            <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo/Video
-                        </Button>
-                        <Button className="w-full sm:w-auto">Post Update</Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <Card className="rounded-xl shadow-md text-center py-12">
+              <CardContent>
+                  <h3 className="text-xl font-semibold">No active crops yet</h3>
+                  <p className="text-muted-foreground mt-2">Use the form below to list your first crop for adoption!</p>
+              </CardContent>
+          </Card>
+        )}
       </div>
       
       {/* Add New Crop Section */}
