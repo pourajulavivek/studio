@@ -73,6 +73,8 @@ export default function LoginPage() {
         router.push('/farmer-dashboard');
       } else if (userProfile?.role === 'admin') {
         router.push('/admin');
+      } else if (userProfile?.role === 'bulkBuyer') {
+        router.push('/bulk-buyer-dashboard');
       } else {
         router.push('/dashboard');
       }

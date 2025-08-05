@@ -79,11 +79,13 @@ export default function Header() {
         return '/farmer-dashboard';
     } else if (userProfile?.role === 'admin') {
         return '/admin';
+    } else if (userProfile?.role === 'bulkBuyer') {
+        return '/bulk-buyer-dashboard';
     }
     return '/dashboard';
   }
 
-  const isAuthPage = pathname === '/login' || pathname === '/register' || pathname.startsWith('/register/');
+  const isAuthPage = pathname === '/login' || pathname.startsWith('/register/');
 
   if (isAuthPage) {
     return (
@@ -99,7 +101,7 @@ export default function Header() {
   }
 
   // A different header for dashboard pages
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/farmer-dashboard') || pathname.startsWith('/admin') || pathname.startsWith('/profile') || pathname.startsWith('/user-dashboard')) {
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/farmer-dashboard') || pathname.startsWith('/admin') || pathname.startsWith('/profile') || pathname.startsWith('/user-dashboard') || pathname.startsWith('/bulk-buyer-dashboard')) {
       return (
          <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-16 max-w-screen-2xl items-center justify-between">

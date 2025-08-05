@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Leaf, User, HeartHandshake } from 'lucide-react';
+import { Leaf, User, HeartHandshake, Building } from 'lucide-react';
 
 export default function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-2xl space-y-8">
+      <div className="w-full max-w-4xl space-y-8">
         <div className="text-center">
             <Leaf className="mx-auto h-12 w-auto text-primary"/>
             <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-primary">
@@ -16,7 +16,7 @@ export default function RegisterPage() {
                 How would you like to get involved?
             </p>
         </div>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <Card className="rounded-xl shadow-lg text-center">
                 <CardHeader>
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -47,6 +47,23 @@ export default function RegisterPage() {
                     </CardDescription>
                     <Button asChild variant="outline" className="mt-6 w-full">
                         <Link href="/register/farmer">Register as a Farmer</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+
+            <Card className="rounded-xl shadow-lg text-center">
+                <CardHeader>
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                        <Building className="h-6 w-6" />
+                    </div>
+                    <CardTitle className="mt-4">Join as a Bulk Buyer</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <CardDescription>
+                        Register your business to purchase produce in bulk directly from our network of verified farmers.
+                    </CardDescription>
+                    <Button asChild variant="secondary" className="mt-6 w-full">
+                        <Link href="/register/bulk-buyer">Register as a Buyer</Link>
                     </Button>
                 </CardContent>
             </Card>

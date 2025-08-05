@@ -7,7 +7,7 @@ export type User = {
     uid: string;
     name: string;
     email: string;
-    role: 'farmer' | 'adopter' | 'admin';
+    role: 'farmer' | 'adopter' | 'admin' | 'bulkBuyer';
     location?: string;
     latitude?: number;
     longitude?: number;
@@ -16,6 +16,11 @@ export type User = {
     imageUrl?: string;
     farmingPractices?: string;
     needs?: string[];
+    // Bulk Buyer specific fields
+    businessName?: string;
+    gstNumber?: string;
+    companyType?: string;
+    isVerified?: boolean;
 }
 
 export type Crop = {
