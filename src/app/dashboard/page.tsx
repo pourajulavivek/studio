@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin } from "lucide-react";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon } from "lucide-react";
 import { getCropById } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
@@ -125,7 +125,7 @@ export default async function DashboardPage() {
                     <MapPin className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">Search Local</div>
+                    <div className="text-2xl font-bold">Search Crops</div>
                     <p className="text-xs text-muted-foreground">Discover and support crops in your area.</p>
                 </CardContent>
             </Link>
@@ -133,38 +133,52 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1 rounded-xl shadow-md flex flex-col">
-            <CardHeader>
-                <CardTitle>My Adopted Crops</CardTitle>
-                <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 flex-grow">
-                {sponsoredCrops && sponsoredCrops.map(crop => crop && (
-                    <div key={crop.id} className="flex items-center gap-4">
-                        <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
-                        <div>
-                            <p className="font-semibold">{crop.name}</p>
-                            <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
+        <div className="lg:col-span-1 space-y-8">
+            <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
+                <Link href="/nearby-farms">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Find Nearby Farms</CardTitle>
+                        <MapIcon className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">Search Farms</div>
+                        <p className="text-xs text-muted-foreground">Explore a directory of all our partner farms.</p>
+                    </CardContent>
+                </Link>
+            </Card>
+            <Card className="flex flex-col rounded-xl shadow-md">
+                <CardHeader>
+                    <CardTitle>My Adopted Crops</CardTitle>
+                    <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 flex-grow">
+                    {sponsoredCrops && sponsoredCrops.map(crop => crop && (
+                        <div key={crop.id} className="flex items-center gap-4">
+                            <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
+                            <div>
+                                <p className="font-semibold">{crop.name}</p>
+                                <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
+                            </div>
                         </div>
-                    </div>
-                ))}
-                 {(!sponsoredCrops || sponsoredCrops.length === 0) && !connectionError && (
-                    <p className="text-sm text-muted-foreground">You haven't adopted any crops yet.</p>
-                )}
-                 {connectionError && (
-                    <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>
-                )}
-            </CardContent>
-            <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
-                 <p className="text-sm text-muted-foreground">Want to support more farms?</p>
-                 <Button asChild className="w-full">
-                     <Link href="/crops">
-                        <Search className="mr-2"/>
-                        Explore All Crops
-                     </Link>
-                 </Button>
-            </CardFooter>
-        </Card>
+                    ))}
+                     {(!sponsoredCrops || sponsoredCrops.length === 0) && !connectionError && (
+                        <p className="text-sm text-muted-foreground">You haven't adopted any crops yet.</p>
+                    )}
+                     {connectionError && (
+                        <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>
+                    )}
+                </CardContent>
+                <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
+                     <p className="text-sm text-muted-foreground">Want to support more farms?</p>
+                     <Button asChild className="w-full">
+                         <Link href="/crops">
+                            <Search className="mr-2"/>
+                            Explore All Crops
+                         </Link>
+                     </Button>
+                </CardFooter>
+            </Card>
+        </div>
         <Card className="lg:col-span-2 rounded-xl shadow-md">
             <CardHeader>
                 <CardTitle>Updates from Farmers</CardTitle>
