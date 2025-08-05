@@ -9,6 +9,8 @@ export type User = {
     email: string;
     role: 'farmer' | 'adopter' | 'admin';
     location?: string;
+    latitude?: number;
+    longitude?: number;
     story?: string;
     createdAt: any;
     imageUrl?: string;
