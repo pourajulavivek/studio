@@ -49,6 +49,8 @@ export default function FarmerDashboardPage() {
   // State for updates
   const [updateState, setUpdateState] = useState<UpdateState>({});
   const fileInputRefs = useRef<{[cropId: string]: HTMLInputElement}>({});
+  const newCropFormRef = useRef<HTMLFormElement>(null);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -187,36 +189,53 @@ export default function FarmerDashboardPage() {
     setIsSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
-    const cropData: Omit<Crop, 'id'> = {
-        name: formData.get('cropName') as string,
-        type: (formData.get('cropType') as string || 'Vegetable') as Crop['type'],
-        region: farmer.location || 'Unknown', // Use farmer's location as region
-        farmerId: authUser.uid,
-        imageUrl: 'https://placehold.co/600x400.png', // Default image
-        description: formData.get('description') as string,
-        adoptionGoal: Number(formData.get('adoptionGoal')),
-        adoptionRaised: 0,
-        estimatedHarvestDate: formData.get('harvestDate') as string,
-        isOrganic: formData.get('isOrganic') === 'on',
-    };
-    
+    const imageFile = formData.get('cropImage') as File;
+    let imageUrl = 'https://placehold.co/600x400.png'; // Default placeholder
+
     try {
-        const newCrop = await addCrop(cropData);
-        setCrops(prevCrops => [newCrop, ...prevCrops]);
-        toast({
-            title: 'Crop Listed!',
-            description: `${newCrop.name} is now available for adoption.`,
-        });
-        event.currentTarget.reset();
-        setSuggestedPrice(null);
-        setCropNameToSuggest('');
-        setQuantityToSuggest('');
+      // Step 1: Upload image if one is provided
+      if (imageFile && imageFile.size > 0) {
+        const filePath = `crops/${authUser.uid}-${Date.now()}-${imageFile.name}`;
+        const storageRef = ref(storage, filePath);
+        await uploadBytes(storageRef, imageFile);
+        imageUrl = await getDownloadURL(storageRef);
+      }
+
+      // Step 2: Prepare crop data for Firestore
+      const cropData: Omit<Crop, 'id'> = {
+          name: formData.get('cropName') as string,
+          type: (formData.get('cropType') as string || 'Vegetable') as Crop['type'],
+          region: farmer.location || 'Unknown', // Use farmer's location as region
+          farmerId: authUser.uid,
+          imageUrl: imageUrl, // Use uploaded image URL or placeholder
+          description: formData.get('description') as string,
+          adoptionGoal: Number(formData.get('adoptionGoal')),
+          adoptionRaised: 0,
+          estimatedHarvestDate: formData.get('harvestDate') as string,
+          isOrganic: formData.get('isOrganic') === 'on',
+      };
+
+      // Step 3: Add crop data to Firestore
+      const newCrop = await addCrop(cropData);
+      
+      // Step 4: Update UI and state
+      setCrops(prevCrops => [newCrop, ...prevCrops]);
+      toast({
+          title: 'Crop Listed!',
+          description: `${newCrop.name} is now available for adoption.`,
+      });
+      newCropFormRef.current?.reset();
+      setSuggestedPrice(null);
+      setCropNameToSuggest('');
+      setQuantityToSuggest('');
+
     } catch (error) {
          toast({
             title: 'Error',
             description: 'Could not list your crop. Please try again.',
             variant: 'destructive',
         });
+        console.error("Error adding new crop:", error);
     } finally {
         setIsSubmitting(false);
     }
@@ -381,7 +400,7 @@ export default function FarmerDashboardPage() {
       <div>
         <h2 className="text-2xl font-semibold mb-6">Upload a New Crop for Adoption</h2>
         <Card className="rounded-xl shadow-lg p-4 sm:p-6">
-            <form onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
+            <form ref={newCropFormRef} onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="cropName">Crop Name</Label>
                     <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required disabled={isSubmitting} value={cropNameToSuggest} onChange={(e) => setCropNameToSuggest(e.target.value)}/>
@@ -495,4 +514,5 @@ export default function FarmerDashboardPage() {
     
 
     
+
 
