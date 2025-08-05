@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -7,9 +8,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { CalendarDays, Leaf, MapPin, Target, MessageCircle, CheckCircle } from 'lucide-react';
+import { CalendarDays, Leaf, MapPin, Target, MessageCircle, CheckCircle, Truck } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { BackButton } from '@/components/back-button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 type CropDetailsPageProps = {
   params: {
@@ -29,6 +31,15 @@ export default async function CropDetailsPage({ params }: CropDetailsPageProps) 
   const latestUpdate: Update | null = updates[0] || null;
 
   const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
+  
+  // Mock pricing tiers for demonstration
+  const mockPricingTiers = [
+      { minQty: 1, maxQty: 49, pricePerKg: 20 },
+      { minQty: 50, maxQty: 99, pricePerKg: 18 },
+      { minQty: 100, pricePerKg: 16 },
+  ];
+  const pricingTiers = crop.pricingTiers || mockPricingTiers;
+
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
@@ -71,6 +82,40 @@ export default async function CropDetailsPage({ params }: CropDetailsPageProps) 
                     <p className="text-foreground/80">{crop.description}</p>
                 </CardContent>
             </Card>
+
+            {/* Bulk Pricing Card */}
+            {pricingTiers && pricingTiers.length > 0 && (
+              <Card className="rounded-xl shadow-md">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Truck className="text-primary"/>
+                        Bulk Pricing
+                    </CardTitle>
+                    <CardDescription>Available for verified bulk buyers.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Quantity (kg)</TableHead>
+                                <TableHead className="text-right">Price per kg</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {pricingTiers.map((tier, index) => (
+                                <TableRow key={index}>
+                                    <TableCell className="font-medium">
+                                        {tier.maxQty ? `${tier.minQty} - ${tier.maxQty}` : `${tier.minQty}+`}
+                                    </TableCell>
+                                    <TableCell className="text-right">₹{tier.pricePerKg.toFixed(2)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+              </Card>
+            )}
+
 
             <Card className="rounded-xl shadow-md">
                 <CardHeader>

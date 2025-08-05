@@ -439,8 +439,8 @@ export default function FarmerDashboardPage() {
                     <Textarea id="description" name="description" placeholder="Tell sponsors about this crop..." required disabled={isSubmitting}/>
                 </div>
                 
-                {/* AI Price Suggestion */}
-                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                {/* Adoption Goal */}
+                 <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <div className="md:col-span-1">
                         <Label htmlFor="suggestedPrice">AI Suggested Price (₹)</Label>
                         <div className="relative">
@@ -457,6 +457,20 @@ export default function FarmerDashboardPage() {
                     <div className="md:col-span-1">
                         <Label htmlFor="adoptionGoal">Your Adoption Goal (₹)</Label>
                         <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required disabled={isSubmitting}/>
+                    </div>
+                </div>
+
+                {/* Bulk Pricing Tiers */}
+                <div className="md:col-span-2 space-y-4">
+                    <Separator />
+                    <div>
+                        <Label className="text-base font-semibold">Bulk Pricing Tiers</Label>
+                        <p className="text-sm text-muted-foreground">Offer different prices for larger quantities. This is optional.</p>
+                    </div>
+                    {/* Placeholder for dynamic pricing tier inputs */}
+                    <div className="p-4 border-2 border-dashed rounded-lg text-center text-muted-foreground">
+                        <p>Bulk pricing tier input fields will be added here.</p>
+                        <p className="text-xs">(e.g., Min Qty, Max Qty, Price/kg)</p>
                     </div>
                 </div>
 
@@ -514,5 +528,6 @@ export default function FarmerDashboardPage() {
     
 
     
+
 
 

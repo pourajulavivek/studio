@@ -23,6 +23,12 @@ export type User = {
     isVerified?: boolean;
 }
 
+export type PricingTier = {
+    minQty: number;
+    maxQty?: number;
+    pricePerKg: number;
+};
+
 export type Crop = {
   id:string;
   name: string;
@@ -35,6 +41,7 @@ export type Crop = {
   adoptionGoal: number; // Represents price for sorting
   adoptionRaised: number;
   estimatedHarvestDate: string;
+  pricingTiers?: PricingTier[];
 };
 
 export type Update = {
