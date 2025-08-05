@@ -3,7 +3,7 @@
 'use client'; 
 
 import { useState, useEffect, type FormEvent, type ChangeEvent, useRef } from 'react';
-import { getUserById, getCropsByFarmer, addCrop, type Crop, type User } from '@/lib/data';
+import { getUserById, getCropsByFarmer, addCrop, addUpdate, type Crop, type User } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,9 +17,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, storage } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { handleSuggestPrice } from './ai-actions';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 
 type UpdateState = {
@@ -120,40 +121,60 @@ export default function FarmerDashboardPage() {
       }
   };
   
-  // SIMULATED: Post update action
   const handlePostUpdate = async (cropId: string) => {
     const updateData = updateState[cropId];
-    if (!updateData || (!updateData.text && !updateData.file)) {
+    if (!authUser || !updateData || (!updateData.text && !updateData.file)) {
       toast({ title: 'Nothing to post', description: 'Please write a message or attach a file.', variant: 'destructive'});
       return;
     }
 
     setIsPostingUpdate(cropId);
+    let imageUrl: string | undefined = undefined;
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    console.log(`Simulating post for crop ${cropId}:`);
-    console.log(`Text: ${updateData.text}`);
-    if (updateData.file) {
-      console.log(`File: ${updateData.file.name}, Size: ${updateData.file.size} bytes`);
-    }
-
-    setIsPostingUpdate(null);
-    
-    // Reset the form for that specific crop
-    setUpdateState(prev => ({
-      ...prev,
-      [cropId]: { text: '', file: null },
-    }));
-     if (fileInputRefs.current[cropId]) {
-        fileInputRefs.current[cropId].value = '';
+    try {
+      // 1. Upload image if it exists
+      if (updateData.file) {
+        const file = updateData.file;
+        const filePath = `updates/${cropId}/${Date.now()}-${file.name}`;
+        const storageRef = ref(storage, filePath);
+        
+        await uploadBytes(storageRef, file);
+        imageUrl = await getDownloadURL(storageRef);
       }
-    
-    toast({
-      title: 'Update Posted!',
-      description: 'Your supporters have been notified of your progress.',
-    });
+
+      // 2. Save update to Firestore
+      await addUpdate({
+        cropId: cropId,
+        farmerId: authUser.uid,
+        text: updateData.text,
+        imageUrl: imageUrl,
+        createdAt: new Date(), // This will be overwritten by server timestamp in `addUpdate`
+      });
+
+      // 3. Reset form and show success
+      setUpdateState(prev => ({
+        ...prev,
+        [cropId]: { text: '', file: null },
+      }));
+       if (fileInputRefs.current[cropId]) {
+          fileInputRefs.current[cropId].value = '';
+        }
+      
+      toast({
+        title: 'Update Posted!',
+        description: 'Your supporters have been notified of your progress.',
+      });
+
+    } catch (error) {
+      console.error("Failed to post update:", error);
+      toast({
+        title: 'Update Failed',
+        description: 'Could not post your update. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsPostingUpdate(null);
+    }
   };
 
 
@@ -328,7 +349,7 @@ export default function FarmerDashboardPage() {
                             onClick={() => fileInputRefs.current[crop.id]?.click()}
                             disabled={isPosting}
                           >
-                              <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo/Video
+                              <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo
                           </Button>
                           <Button className="w-full sm:w-auto" disabled={!canPost} onClick={() => handlePostUpdate(crop.id)}>
                             {isPosting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}

@@ -1,6 +1,6 @@
 
 import { db } from './firebase';
-import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc, orderBy, limit } from 'firebase/firestore';
 
 export type User = {
     id: string;
@@ -31,6 +31,16 @@ export type Crop = {
   adoptionRaised: number;
   estimatedHarvestDate: string;
 };
+
+export type Update = {
+    id: string;
+    cropId: string;
+    farmerId: string;
+    text: string;
+    imageUrl?: string;
+    createdAt: any;
+};
+
 
 // Generic error handler for Firestore
 function handleFirestoreError(error: any, context: string): Error {
@@ -110,6 +120,33 @@ export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
   } catch (error) {
     throw handleFirestoreError(error, 'adding a new crop');
   }
+}
+
+export async function addUpdate(updateData: Omit<Update, 'id'>): Promise<Update> {
+  try {
+    const docRef = await addDoc(collection(db, 'updates'), {
+        ...updateData,
+        createdAt: new Date(),
+    });
+    return { id: docRef.id, ...updateData, createdAt: new Date() };
+  } catch (error) {
+    throw handleFirestoreError(error, 'adding a new update');
+  }
+}
+
+export async function getUpdatesByCrop(cropId: string, options: { limit?: number } = {}): Promise<Update[]> {
+    try {
+        const q = query(
+            collection(db, 'updates'), 
+            where('cropId', '==', cropId), 
+            orderBy('createdAt', 'desc'),
+            ...(options.limit ? [limit(options.limit)] : [])
+        );
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Update));
+    } catch (error) {
+         throw handleFirestoreError(error, `querying updates for crop '${cropId}'`);
+    }
 }
 
 export async function addUser(userData: Omit<User, 'id'>): Promise<User> {

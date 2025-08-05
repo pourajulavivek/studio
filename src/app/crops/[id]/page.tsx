@@ -1,7 +1,8 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getCropById, getFarmerById } from '@/lib/data';
+import { getCropById, getFarmerById, getUpdatesByCrop, type Update } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +25,9 @@ export default async function CropDetailsPage({ params }: CropDetailsPageProps) 
   }
 
   const farmer = await getFarmerById(crop.farmerId);
+  const updates = await getUpdatesByCrop(crop.id, { limit: 1 });
+  const latestUpdate: Update | null = updates[0] || null;
+
   const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
 
   return (
@@ -74,28 +78,34 @@ export default async function CropDetailsPage({ params }: CropDetailsPageProps) 
                     <CardDescription>See the most recent progress from the field.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex flex-col sm:flex-row gap-6">
-                       <Image 
-                        src="https://placehold.co/400x300.png" 
-                        alt="Farmer's update photo" 
-                        width={400} 
-                        height={300} 
-                        className="rounded-lg object-cover sm:w-1/2"
-                        data-ai-hint="plant rows field"
-                        />
-                       <div className="space-y-4 sm:w-1/2">
-                           <div className="flex items-start gap-3">
-                               <MessageCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0"/>
-                               <div>
-                                   <p className="font-semibold">A message from the farmer:</p>
-                                   <blockquote className="mt-1 text-sm text-muted-foreground italic border-l-2 pl-3">
-                                    "The new drip irrigation you helped fund is working wonderfully! The plants are looking healthier than ever. We're expecting a bountiful harvest this season. Thank you for your support!"
-                                   </blockquote>
+                    {latestUpdate ? (
+                        <div className="flex flex-col sm:flex-row gap-6">
+                           {latestUpdate.imageUrl && (
+                             <Image 
+                                src={latestUpdate.imageUrl}
+                                alt="Farmer's update photo" 
+                                width={400} 
+                                height={300} 
+                                className="rounded-lg object-cover sm:w-1/2"
+                                data-ai-hint="plant rows field"
+                              />
+                           )}
+                           <div className="space-y-4 sm:w-1/2">
+                               <div className="flex items-start gap-3">
+                                   <MessageCircle className="w-5 h-5 text-primary mt-1 flex-shrink-0"/>
+                                   <div>
+                                       <p className="font-semibold">A message from the farmer:</p>
+                                       <blockquote className="mt-1 text-sm text-muted-foreground italic border-l-2 pl-3">
+                                        "{latestUpdate.text}"
+                                       </blockquote>
+                                   </div>
                                </div>
+                                <p className="text-xs text-muted-foreground">Posted on: {new Date(latestUpdate.createdAt.seconds * 1000).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
                            </div>
-                            <p className="text-xs text-muted-foreground">Posted on: {new Date().toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
-                       </div>
-                    </div>
+                        </div>
+                    ) : (
+                        <p className="text-muted-foreground">No updates have been posted for this crop yet.</p>
+                    )}
                 </CardContent>
             </Card>
           </div>
