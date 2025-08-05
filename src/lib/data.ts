@@ -49,8 +49,8 @@ function handleFirestoreError(error: any, context: string): Error {
         message = String(error);
     }
     
-    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED') || message.includes("firestore.googleapis.com")) {
-        return new Error('Firestore API is not enabled. Please enable it in the Firebase console.');
+    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED')) {
+        return new Error('Firestore permission denied. Please check your security rules in the Firebase console.');
     }
     if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
         return new Error('Firestore database not found. Please create one in the Firebase console.');
