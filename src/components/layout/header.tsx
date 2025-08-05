@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -6,10 +7,10 @@ import { cn } from "@/lib/utils";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, MapPin } from "lucide-react";
+import { LogOut, MapPin, Languages } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as AuthUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
   DropdownMenu,
@@ -18,9 +19,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getUserById, type User } from "@/lib/data";
+import { LanguageContext } from "@/context/language-context";
 
 
 const navLinks = [
@@ -36,6 +40,7 @@ export default function Header() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [userProfile, setUserProfile] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { language, setLanguage } = useContext(LanguageContext);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentAuthUser) => {
@@ -195,6 +200,23 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end">
           <nav className="flex items-center gap-2">
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Languages className="h-[1.2rem] w-[1.2rem]" />
+                        <span className="sr-only">Change language</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Select Language</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>
+                        <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="hi">हिंदी (Hindi)</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
             {!isLoading && authUser ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

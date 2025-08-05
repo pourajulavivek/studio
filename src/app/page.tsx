@@ -11,10 +11,11 @@ import { Input } from "@/components/ui/input";
 import { getFarmers } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState, type FC, Suspense } from "react";
+import { useEffect, useState, type FC, Suspense, useContext } from "react";
 import type { Farmer } from "@/lib/data";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
+import { LanguageContext, translations } from "@/context/language-context";
 
 const FeaturedFarmers: FC = () => {
   const [farmers, setFarmers] = useState<Farmer[]>([]);
@@ -121,6 +122,9 @@ function FeaturedFarmersSkeleton() {
 
 export default function Home() {
     const [isClient, setIsClient] = useState(false);
+    const { language } = useContext(LanguageContext);
+    const t = translations[language];
+
 
     useEffect(() => {
         setIsClient(true);
@@ -144,17 +148,17 @@ export default function Home() {
           <div className="container relative z-10 mx-auto px-4 md:px-6">
             <div className="max-w-3xl mx-auto">
               <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl drop-shadow-lg">
-                Adopt a Crop, Empower a Farmer
+                {t.heroTitle}
               </h1>
               <p className="mt-6 text-lg leading-8 text-gray-200 drop-shadow-md">
-                Join AgriAdopt to directly support rural farmers. Your sponsorship helps provide essential resources, fostering sustainable agriculture and empowering communities.
+                {t.heroSubtitle}
               </p>
               <div className="mt-10 flex flex-wrap gap-4 justify-center">
                 <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg")}>
-                  Explore Crops <Sprout className="ml-2 h-5 w-5" />
+                  {t.exploreCrops} <Sprout className="ml-2 h-5 w-5" />
                 </Link>
                 <Link href="#how-it-works" className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "shadow-lg")}>
-                  Learn More
+                  {t.learnMore}
                 </Link>
               </div>
             </div>
@@ -165,37 +169,37 @@ export default function Home() {
         <section id="how-it-works" className="w-full py-16 md:py-24 bg-secondary/30">
             <div className="container mx-auto px-4 md:px-6">
                 <div className="text-center max-w-2xl mx-auto mb-12">
-                    <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">How It Works</h2>
-                    <p className="mt-4 text-muted-foreground md:text-lg">A simple path to make a meaningful difference in just four steps.</p>
+                    <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.howItWorksTitle}</h2>
+                    <p className="mt-4 text-muted-foreground md:text-lg">{t.howItWorksSubtitle}</p>
                 </div>
                 <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
                     <div className="text-center">
                         <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
                            <span className="text-2xl font-bold">1</span>
                         </div>
-                        <h3 className="text-xl font-semibold">Choose Your Crop</h3>
-                        <p className="mt-2 text-muted-foreground">Browse our catalog and connect with a farmer’s story.</p>
+                        <h3 className="text-xl font-semibold">{t.step1Title}</h3>
+                        <p className="mt-2 text-muted-foreground">{t.step1Description}</p>
                     </div>
                      <div className="text-center">
                         <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
                            <span className="text-2xl font-bold">2</span>
                         </div>
-                        <h3 className="text-xl font-semibold">Support the Farmer</h3>
-                        <p className="mt-2 text-muted-foreground">Your adoption provides vital resources for the upcoming season.</p>
+                        <h3 className="text-xl font-semibold">{t.step2Title}</h3>
+                        <p className="mt-2 text-muted-foreground">{t.step2Description}</p>
                     </div>
                      <div className="text-center">
                         <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
                            <span className="text-2xl font-bold">3</span>
                         </div>
-                        <h3 className="text-xl font-semibold">Track the Growth</h3>
-                        <p className="mt-2 text-muted-foreground">Receive real-time updates and photos from the field.</p>
+                        <h3 className="text-xl font-semibold">{t.step3Title}</h3>
+                        <p className="mt-2 text-muted-foreground">{t.step3Description}</p>
                     </div>
                      <div className="text-center">
                         <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
                            <span className="text-2xl font-bold">4</span>
                         </div>
-                        <h3 className="text-xl font-semibold">Share the Harvest</h3>
-                        <p className="mt-2 text-muted-foreground">Choose to receive a sample or donate your share to the community.</p>
+                        <h3 className="text-xl font-semibold">{t.step4Title}</h3>
+                        <p className="mt-2 text-muted-foreground">{t.step4Description}</p>
                     </div>
                 </div>
             </div>
@@ -206,24 +210,24 @@ export default function Home() {
         <section id="features" className="w-full py-16 md:py-24">
           <div className="container mx-auto px-4 md:px-6">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Why Choose AgriAdopt?</h2>
-              <p className="mt-4 text-muted-foreground md:text-lg">We bridge the gap between conscientious consumers and hardworking farmers.</p>
+              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.whyChooseTitle}</h2>
+              <p className="mt-4 text-muted-foreground md:text-lg">{t.whyChooseSubtitle}</p>
             </div>
             <div className="grid gap-8 sm:grid-cols-1 md:grid-cols-3">
               <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
                 <div className="mb-4 text-accent"><Handshake size={48} /></div>
-                <h3 className="text-xl font-bold">Direct Support</h3>
-                <p className="mt-2 text-muted-foreground">Your funds go directly to the farmers, providing them with the financial stability to grow and thrive.</p>
+                <h3 className="text-xl font-bold">{t.feature1Title}</h3>
+                <p className="mt-2 text-muted-foreground">{t.feature1Description}</p>
               </div>
               <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
                 <div className="mb-4 text-accent"><TrendingUp size={48} /></div>
-                <h3 className="text-xl font-bold">Transparent Impact</h3>
-                <p className="mt-2 text-muted-foreground">Follow your crop's journey from seed to harvest with updates and see the tangible impact of your support.</p>
+                <h3 className="text-xl font-bold">{t.feature2Title}</h3>
+                <p className="mt-2 text-muted-foreground">{t.feature2Description}</p>
               </div>
               <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
                  <div className="mb-4 text-accent"><Users size={48} /></div>
-                <h3 className="text-xl font-bold">Community Focused</h3>
-                <p className="mt-2 text-muted-foreground">By supporting a farmer, you are helping to strengthen local economies and promote sustainable agriculture.</p>
+                <h3 className="text-xl font-bold">{t.feature3Title}</h3>
+                <p className="mt-2 text-muted-foreground">{t.feature3Description}</p>
               </div>
             </div>
           </div>
@@ -233,15 +237,15 @@ export default function Home() {
         <section className="w-full py-16 md:py-24 bg-secondary/30">
           <div className="container mx-auto px-4 md:px-6">
              <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Meet Our Farmers</h2>
-              <p className="mt-4 text-muted-foreground md:text-lg">The heart and soul of our platform. Read their stories and discover the crops they cultivate with passion.</p>
+              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.meetFarmersTitle}</h2>
+              <p className="mt-4 text-muted-foreground md:text-lg">{t.meetFarmersSubtitle}</p>
             </div>
             <Suspense fallback={<FeaturedFarmersSkeleton />}>
                 <FeaturedFarmers />
             </Suspense>
              <div className="mt-12 text-center">
                  <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
-                    Meet All Farmers & View Crops
+                    {t.meetAllFarmers}
                  </Link>
              </div>
           </div>
@@ -252,12 +256,12 @@ export default function Home() {
             <div className="container mx-auto px-4 md:px-6">
                 <div className="grid gap-8 md:grid-cols-2 md:gap-16 items-center">
                     <div>
-                         <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">Our Mission</h2>
+                         <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.ourMissionTitle}</h2>
                          <p className="mt-4 text-muted-foreground text-lg">
-                            AgriAdopt was founded on a simple idea: to cultivate connections between the people who grow our food and the people who consume it. We believe in a world where every farmer has the resources they need to flourish and every consumer can play a direct role in building a more sustainable and equitable food system.
+                            {t.ourMissionDescription1}
                          </p>
                          <p className="mt-4 text-muted-foreground text-lg">
-                            We are more than a platform; we are a community dedicated to positive change, one crop at a time.
+                            {t.ourMissionDescription2}
                          </p>
                     </div>
                     <div className="overflow-hidden rounded-xl shadow-lg">
@@ -279,14 +283,14 @@ export default function Home() {
           <div className="container">
             <div className="mx-auto max-w-2xl text-center">
               <div className="text-primary mb-4"><Mail size={48} className="mx-auto"/></div>
-              <h2 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">Stay in the Loop</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t.newsletterTitle}</h2>
               <p className="mt-4 text-lg leading-8 text-muted-foreground">
-                Subscribe to our newsletter for the latest updates, farmer stories, and new crop listings.
+                {t.newsletterSubtitle}
               </p>
               {isClient && <form className="mt-6 flex max-w-md gap-x-4 mx-auto">
-                <Input type="email" placeholder="Enter your email" required className="min-w-0 flex-auto"/>
+                <Input type="email" placeholder={t.newsletterPlaceholder} required className="min-w-0 flex-auto"/>
                 <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                  Subscribe
+                  {t.subscribe}
                 </Button>
               </form>}
             </div>
