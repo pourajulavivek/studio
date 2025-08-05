@@ -42,22 +42,24 @@ export type Crop = {
 // Generic error handler for Firestore
 function handleFirestoreError(error: any, context: string): Error {
     console.error(`Firestore error in ${context}:`, error);
-    const message = error instanceof Error ? error.message : String(error);
-
-    // Specific check for Firestore API not enabled
-    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED') || message.includes("firestore.googleapis.com")) {
-        return new Error('Firestore API is not enabled.');
-    }
-    // Specific check for database not found
-    if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
-        return new Error('Firestore database not found.');
-    }
-    // Catch-all for other connection issues, often presenting as "offline"
-    if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
-        return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection and ensure the Firestore API is enabled and a database has been created.');
+    let message = 'An unknown error occurred.';
+    if (error instanceof Error) {
+        message = error.message;
+    } else {
+        message = String(error);
     }
     
-    return new Error(`An unknown error occurred while fetching data for ${context}. Details: ${message}`);
+    if (message.includes('permission-denied') || message.includes('PERMISSION_DENIED') || message.includes("firestore.googleapis.com")) {
+        return new Error('Firestore API is not enabled. Please enable it in the Firebase console.');
+    }
+    if (message.includes('not-found') || message.includes('NOT_FOUND') || message.includes('database not found')) {
+        return new Error('Firestore database not found. Please create one in the Firebase console.');
+    }
+    if (message.includes('offline') || message.includes('Failed to get document because the client is offline')) {
+        return new Error('The application is offline or cannot connect to Firestore. Please check your internet connection.');
+    }
+    
+    return new Error(`Error with ${context}: ${message}`);
 }
 
 
