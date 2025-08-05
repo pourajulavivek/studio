@@ -18,6 +18,8 @@ export type User = {
     needs?: string[];
     // Bulk Buyer specific fields
     businessName?: string;
+    contactPerson?: string;
+    phoneNumber?: string;
     gstNumber?: string;
     companyType?: string;
     isVerified?: boolean;

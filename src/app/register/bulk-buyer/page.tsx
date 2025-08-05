@@ -92,6 +92,8 @@ export default function BulkBuyerRegistrationPage() {
     const formData = new FormData(event.currentTarget);
     const businessName = formData.get('businessName') as string;
     const email = formData.get('email') as string;
+    const contactPerson = formData.get('contactPerson') as string;
+    const phoneNumber = formData.get('phoneNumber') as string;
     const gstNumber = formData.get('gstNumber') as string;
     const companyType = formData.get('companyType') as string;
 
@@ -104,8 +106,10 @@ export default function BulkBuyerRegistrationPage() {
         await setDoc(doc(db, "users", user.uid), {
             uid: user.uid,
             email: user.email,
-            name: businessName, // Use business name as the main name
+            name: contactPerson, // Use contact person as the main name
             businessName,
+            contactPerson,
+            phoneNumber,
             gstNumber,
             companyType,
             role: 'bulkBuyer',
@@ -157,6 +161,16 @@ export default function BulkBuyerRegistrationPage() {
                         <div className="space-y-2">
                             <Label htmlFor="businessName">Business Name</Label>
                             <Input id="businessName" name="businessName" type="text" required placeholder="Example Fresh Produce Inc." disabled={isLoading} />
+                        </div>
+                         <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="contactPerson">Contact Person Name</Label>
+                                <Input id="contactPerson" name="contactPerson" type="text" required placeholder="John Doe" disabled={isLoading} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="phoneNumber">Business Phone Number</Label>
+                                <Input id="phoneNumber" name="phoneNumber" type="tel" required placeholder="+91 98765 43210" disabled={isLoading} />
+                            </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Official Email Address</Label>
