@@ -178,6 +178,8 @@ export default function BulkBuyerRegistrationPage() {
                                         <SelectItem value="Wholesaler">Wholesaler</SelectItem>
                                         <SelectItem value="Retailer">Retailer</SelectItem>
                                         <SelectItem value="Food Processor">Food Processor</SelectItem>
+                                        <SelectItem value="Hotel">Hotel</SelectItem>
+                                        <SelectItem value="Restaurant">Restaurant</SelectItem>
                                         <SelectItem value="Other">Other</SelectItem>
                                     </SelectContent>
                                 </Select>
