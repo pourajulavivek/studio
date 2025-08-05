@@ -1,42 +1,102 @@
 
+'use client';
+
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon } from "lucide-react";
-import { getCropById } from "@/lib/data";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon, Download } from "lucide-react";
+import { getCropById, type Crop } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Recommendations } from "./recommendations";
+import { useEffect, useState } from "react";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+
 
 const sponsoredCropIds = ['102', '301'];
 
-export default async function DashboardPage() {
-  let sponsoredCrops;
-  let connectionError: string | null = null;
-  
-  try {
-    const cropsPromises = sponsoredCropIds.map(id => getCropById(id));
-    const results = await Promise.allSettled(cropsPromises);
+export default function DashboardPage() {
+  const [sponsoredCrops, setSponsoredCrops] = useState<Crop[]>([]);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchSponsoredCrops() {
+      setIsLoading(true);
+      try {
+        const cropsPromises = sponsoredCropIds.map(id => getCropById(id));
+        const results = await Promise.allSettled(cropsPromises);
+        
+        const fulfilledCrops = results
+          .filter(result => result.status === 'fulfilled' && result.value)
+          .map(result => (result as PromiseFulfilledResult<any>).value);
+        setSponsoredCrops(fulfilledCrops);
+
+        const firstError = results.find(result => result.status === 'rejected') as PromiseRejectedResult | undefined;
+        if (firstError) {
+            throw firstError.reason;
+        }
+      } catch (err) {
+        if (err instanceof Error) {
+            setConnectionError(err.message);
+        } else {
+            setConnectionError("An unknown error occurred while fetching dashboard data.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchSponsoredCrops();
+  }, []);
+
+  const handleDownloadInvoice = (crop: Crop) => {
+    const doc = new jsPDF();
     
-    sponsoredCrops = results
-      .filter(result => result.status === 'fulfilled' && result.value)
-      .map(result => (result as PromiseFulfilledResult<any>).value);
+    // Header
+    doc.setFontSize(22);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Adoption Confirmation', 105, 20, { align: 'center' });
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Invoice ID: ADOPT-${crop.id}`, 20, 40);
+    doc.text(`Date: ${new Date().toLocaleDateString('en-IN')}`, 20, 45);
 
-    const firstError = results.find(result => result.status === 'rejected') as PromiseRejectedResult | undefined;
-    if (firstError) {
-        throw firstError.reason;
-    }
+    // Adopter Info (using placeholder)
+    doc.setFont('helvetica', 'bold');
+    doc.text('Billed To:', 20, 60);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Jane Adopter', 20, 65);
+    doc.text('jane.adopter@example.com', 20, 70);
+    
+    // Details Table
+    doc.autoTable({
+        startY: 85,
+        head: [['Description', 'Amount']],
+        body: [
+            [`Adoption of ${crop.name}`, `₹${crop.adoptionRaised.toLocaleString()}`],
+            [`Farmer Supported`, `(Farmer name placeholder)`],
+            [`Estimated Harvest`, `${new Date(crop.estimatedHarvestDate).toLocaleDateString('en-IN')}`]
+        ],
+        theme: 'striped',
+        headStyles: { fillColor: [115, 167, 104] }
+    });
 
-  } catch (err) {
-    if (err instanceof Error) {
-        connectionError = err.message;
-    } else {
-        connectionError = "An unknown error occurred while fetching dashboard data.";
-    }
-    sponsoredCrops = [];
-  }
+    // Total & Footer
+    const finalY = (doc as any).lastAutoTable.finalY || 120;
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Total Paid:', 140, finalY + 15);
+    doc.text(`₹${crop.adoptionRaised.toLocaleString()}`, 190, finalY + 15, { align: 'right' });
+    
+    doc.setFontSize(10);
+    doc.text("Thank you for your support! Your contribution makes a real difference.", 105, finalY + 30, { align: 'center' });
+
+
+    doc.save(`adoption-invoice-${crop.id}.pdf`);
+  };
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -158,12 +218,18 @@ export default async function DashboardPage() {
                 </CardHeader>
                 <CardContent className="space-y-4 flex-grow">
                     {sponsoredCrops && sponsoredCrops.map(crop => crop && (
-                        <div key={crop.id} className="flex items-center gap-4">
+                        <div key={crop.id} className="flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-4">
                             <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
                             <div>
                                 <p className="font-semibold">{crop.name}</p>
                                 <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
                             </div>
+                          </div>
+                           <Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(crop)}>
+                              <Download className="mr-2 h-4 w-4" />
+                              Invoice
+                          </Button>
                         </div>
                     ))}
                      {(!sponsoredCrops || sponsoredCrops.length === 0) && !connectionError && (
