@@ -11,11 +11,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, HandCoins, Truck, Gift } from 'lucide-react';
+import { CheckCircle, HandCoins, Truck, Gift, QrCode, Loader2 } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Crop, User } from '@/lib/data';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
 
 type AdoptPageProps = {
   params: {
@@ -29,7 +38,9 @@ export default function AdoptPage({ params }: AdoptPageProps) {
   const [crop, setCrop] = useState<Crop | null>(null);
   const [farmer, setFarmer] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  
+  const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
+  const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
+
   useEffect(() => {
     async function fetchData() {
       setIsLoading(true);
@@ -45,7 +56,20 @@ export default function AdoptPage({ params }: AdoptPageProps) {
     }
     fetchData();
   }, [params.id]);
-  
+
+  const handleSimulatePaymentConfirmation = () => {
+    setIsSimulatingPayment(true);
+    setTimeout(() => {
+      setIsPaymentConfirmed(true);
+      setIsSimulatingPayment(false);
+      toast({
+        title: "Payment Confirmed!",
+        description: "You can now complete your adoption.",
+      });
+      // In a real app, you would close the dialog here, but we'll leave it open for demonstration.
+    }, 2000); // Simulate a 2-second delay
+  }
+
   const handleCompleteAdoption = () => {
     if (!crop) return;
     
@@ -196,17 +220,58 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                     <Separator />
                      <div>
                         <Label className="font-semibold">Payment Method</Label>
-                         <p className="text-sm text-muted-foreground mt-2">Secure payment processing is simulated for this prototype.</p>
-                         {/* Placeholder for payment form */}
-                         <div className="mt-4 flex h-24 items-center justify-center rounded-lg border-2 border-dashed">
-                            <p className="text-muted-foreground">Secure payment form appears here</p>
-                         </div>
+                         <p className="text-sm text-muted-foreground mt-2">Secure UPI payment processing is simulated for this prototype.</p>
+                         <Dialog>
+                          <DialogTrigger asChild>
+                             <Button variant="outline" className="w-full mt-4">
+                                <QrCode className="mr-2"/> Pay with UPI
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="sm:max-w-md text-center">
+                            <DialogHeader>
+                              <DialogTitle>Scan to Pay</DialogTitle>
+                              <DialogDescription>
+                                Scan the QR code with your UPI app to complete the payment.
+                              </DialogDescription>
+                            </DialogHeader>
+                            <div className="p-4">
+                               <Image 
+                                src="https://placehold.co/250x250.png" 
+                                alt="Mock UPI QR Code" 
+                                width={250} 
+                                height={250} 
+                                className="mx-auto" 
+                                data-ai-hint="qr code"
+                               />
+                            </div>
+                            <div>
+                                {isPaymentConfirmed ? (
+                                    <div className="flex items-center justify-center gap-2 text-green-600 font-semibold">
+                                        <CheckCircle />
+                                        <p>Payment Confirmed!</p>
+                                    </div>
+                                ) : isSimulatingPayment ? (
+                                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                                        <Loader2 className="animate-spin" />
+                                        <p>Waiting for payment confirmation...</p>
+                                    </div>
+                                ) : (
+                                    <Button onClick={handleSimulatePaymentConfirmation}>
+                                        Simulate Payment Confirmation
+                                    </Button>
+                                )}
+                            </div>
+                          </DialogContent>
+                        </Dialog>
                      </div>
                 </CardContent>
                 <div className="p-6 pt-0">
-                    <Button size="lg" className="w-full" onClick={handleCompleteAdoption}>
+                    <Button size="lg" className="w-full" onClick={handleCompleteAdoption} disabled={!isPaymentConfirmed}>
                         <CheckCircle className="mr-2"/> Complete Adoption
                     </Button>
+                     {!isPaymentConfirmed && (
+                      <p className="text-xs text-center text-muted-foreground mt-2">Please confirm payment to complete adoption.</p>
+                    )}
                 </div>
             </Card>
         </div>
