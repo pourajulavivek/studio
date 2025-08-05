@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc } from 'firebase/firestore';
 
 export type User = {
     id: string;
@@ -105,6 +105,15 @@ export async function addCrop(cropData: Omit<Crop, 'id'>): Promise<Crop> {
     return { id: docRef.id, ...cropData };
   } catch (error) {
     throw handleFirestoreError(error, 'adding a new crop');
+  }
+}
+
+export async function addUser(userData: Omit<User, 'id'>): Promise<User> {
+  try {
+    await setDoc(doc(db, "users", userData.uid), userData);
+    return { id: userData.uid, ...userData };
+  } catch (error) {
+    throw handleFirestoreError(error, 'adding a new user');
   }
 }
 

@@ -4,7 +4,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { onAuthStateChanged, updateProfile, type User as AuthUser } from 'firebase/auth';
 import { auth, storage } from '@/lib/firebase';
-import { getUserById, updateUser, type User } from '@/lib/data';
+import { getUserById, updateUser, type User, addUser } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -54,6 +54,7 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isCreatingProfile, setIsCreatingProfile] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -124,6 +125,39 @@ export default function ProfilePage() {
           setIsUploading(false);
       }
   };
+  
+  const handleCreateProfile = async () => {
+    if (!authUser) return;
+    setIsCreatingProfile(true);
+
+    try {
+      const newUser: Omit<User, 'id'> = {
+        uid: authUser.uid,
+        email: authUser.email!,
+        name: authUser.displayName || 'New User',
+        role: 'adopter', // Default to adopter
+        createdAt: new Date(),
+        imageUrl: authUser.photoURL || '',
+      };
+      
+      const createdUser = await addUser(newUser);
+      setUser(createdUser);
+      setError(null);
+
+      toast({
+        title: 'Profile Created!',
+        description: 'Your profile has been successfully created.',
+      });
+    } catch (e) {
+      toast({
+        title: 'Error',
+        description: 'Failed to create your profile. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsCreatingProfile(false);
+    }
+  };
 
 
   if (isLoading) {
@@ -141,8 +175,31 @@ export default function ProfilePage() {
     );
   }
 
-  if (error || !user) {
-    return <div className="container mx-auto max-w-2xl px-4 py-8 text-center text-destructive">{error || "User data not found."}</div>;
+  if (!user) {
+    return (
+      <div className="container mx-auto max-w-2xl px-4 py-8 text-center">
+        <Card className="rounded-xl shadow-lg">
+          <CardHeader>
+            <CardTitle>Welcome to AgriAdopt!</CardTitle>
+            <CardDescription>
+              We couldn't find your profile data, but it's easy to create one.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              It looks like your user account exists, but your profile details are missing.
+              Click the button below to complete your registration.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button onClick={handleCreateProfile} disabled={isCreatingProfile} className="w-full">
+              {isCreatingProfile ? <Loader2 className="mr-2 animate-spin" /> : null}
+              Complete Your Profile
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
   }
   
   const getDashboardHref = () => {
