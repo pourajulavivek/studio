@@ -14,7 +14,7 @@ export function FarmerCard({ farmer }: FarmerCardProps) {
     <Card className="flex flex-col overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105">
       <CardHeader className="p-0">
         <Image
-          src={farmer.imageUrl}
+          src={farmer.imageUrl || 'https://placehold.co/400x400.png'}
           alt={`Photo of ${farmer.name}`}
           width={400}
           height={400}
