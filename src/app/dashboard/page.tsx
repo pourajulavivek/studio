@@ -119,14 +119,14 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
          <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
-            <Link href="/nearby-farms">
+            <Link href="/nearby-crops">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Find Nearby Farmers</CardTitle>
+                    <CardTitle className="text-sm font-medium">Find Nearby Crops</CardTitle>
                     <MapPin className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                     <div className="text-2xl font-bold">Search Local</div>
-                    <p className="text-xs text-muted-foreground">Discover and support farms in your area.</p>
+                    <p className="text-xs text-muted-foreground">Discover and support crops in your area.</p>
                 </CardContent>
             </Link>
         </Card>
@@ -158,9 +158,9 @@ export default async function DashboardPage() {
             <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
                  <p className="text-sm text-muted-foreground">Want to support more farms?</p>
                  <Button asChild className="w-full">
-                     <Link href="/nearby-farms">
-                        <MapPin className="mr-2"/>
-                        Find Nearby Farmers
+                     <Link href="/crops">
+                        <Search className="mr-2"/>
+                        Explore All Crops
                      </Link>
                  </Button>
             </CardFooter>

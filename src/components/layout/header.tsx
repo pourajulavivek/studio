@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, MapPin } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as AuthUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
@@ -178,6 +178,15 @@ export default function Header() {
                   )}
                 >
                   Explore Crops
+                </Link>
+                 <Link
+                  href="/nearby-crops"
+                  className={cn(
+                    "transition-colors hover:text-foreground/80",
+                    pathname === "/nearby-crops" ? "text-foreground" : "text-foreground/60"
+                  )}
+                >
+                  Nearby Crops
                 </Link>
           </nav>
         </div>
