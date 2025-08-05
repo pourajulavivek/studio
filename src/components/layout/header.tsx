@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, User as UserIcon } from "lucide-react";
-import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { LogOut } from "lucide-react";
+import { onAuthStateChanged, signOut, type User as AuthUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -20,10 +20,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getUserById, type User } from "@/lib/data";
 
 
 const navLinks = [
-  { href: "/nearby-farms", label: "Nearby Farms" },
   { href: "/#about", label: "Our Mission" },
   { href: "/help", label: "Help" },
 ];
@@ -33,12 +33,25 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { toast } = useToast();
-  const [user, setUser] = useState<User | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [userProfile, setUserProfile] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+    const unsubscribe = onAuthStateChanged(auth, async (currentAuthUser) => {
+      if (currentAuthUser) {
+        setAuthUser(currentAuthUser);
+        try {
+          const profile = await getUserById(currentAuthUser.uid);
+          setUserProfile(profile);
+        } catch (error) {
+          console.error("Failed to fetch user profile in header:", error);
+          setUserProfile(null);
+        }
+      } else {
+        setAuthUser(null);
+        setUserProfile(null);
+      }
       setIsLoading(false);
     });
     return () => unsubscribe();
@@ -62,9 +75,9 @@ export default function Header() {
   }
 
   const getDashboardHref = () => {
-    if (user?.email?.toLowerCase().includes('farmer')) {
+    if (userProfile?.role === 'farmer') {
         return '/farmer-dashboard';
-    } else if (user?.email?.toLowerCase().includes('admin')) {
+    } else if (userProfile?.role === 'admin') {
         return '/admin';
     }
     return '/dashboard';
@@ -95,13 +108,13 @@ export default function Header() {
                 <span className="font-bold sm:inline-block">AgriAdopt</span>
               </Link>
               <nav className="flex items-center gap-2">
-                {!isLoading && user && (
+                {!isLoading && authUser && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                         <Avatar className="h-9 w-9">
-                          <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
-                          <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                          <AvatarImage src={authUser.photoURL ?? ''} alt={authUser.displayName ?? 'User'} />
+                          <AvatarFallback>{authUser.email?.[0].toUpperCase()}</AvatarFallback>
                         </Avatar>
                       </Button>
                     </DropdownMenuTrigger>
@@ -110,7 +123,7 @@ export default function Header() {
                         <div className="flex flex-col space-y-1">
                           <p className="text-sm font-medium leading-none">My Account</p>
                           <p className="text-xs leading-none text-muted-foreground">
-                            {user.email}
+                            {authUser.email}
                           </p>
                         </div>
                       </DropdownMenuLabel>
@@ -157,18 +170,27 @@ export default function Header() {
                   {label}
                 </Link>
               ))}
+                <Link
+                  href="/crops"
+                  className={cn(
+                    "transition-colors hover:text-foreground/80",
+                    pathname === "/crops" ? "text-foreground" : "text-foreground/60"
+                  )}
+                >
+                  Explore Crops
+                </Link>
           </nav>
         </div>
 
         <div className="flex flex-1 items-center justify-end">
           <nav className="flex items-center gap-2">
-            {!isLoading && user ? (
+            {!isLoading && authUser ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="secondary" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
-                       <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
-                       <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                       <AvatarImage src={authUser.photoURL ?? ''} alt={authUser.displayName ?? 'User'} />
+                       <AvatarFallback>{authUser.email?.[0].toUpperCase()}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
@@ -177,7 +199,7 @@ export default function Header() {
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none">My Account</p>
                       <p className="text-xs leading-none text-muted-foreground">
-                        {user.email}
+                        {authUser.email}
                       </p>
                     </div>
                   </DropdownMenuLabel>
