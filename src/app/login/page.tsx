@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,33 @@ import { useToast } from '@/hooks/use-toast';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserById } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function LoginFormSkeleton() {
+  return (
+    <Card className="rounded-xl shadow-lg">
+      <CardHeader>
+        <CardTitle>Welcome Back!</CardTitle>
+        <CardDescription>
+          Enter your credentials to access your dashboard.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <div>
+          <Skeleton className="h-11 w-full" />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,6 +47,11 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -80,59 +112,62 @@ export default function LoginPage() {
                 </Link>
             </p>
         </div>
-        <Card className="rounded-xl shadow-lg">
-            <CardHeader>
-                <CardTitle>Welcome Back!</CardTitle>
-                <CardDescription>
-                  Enter your credentials to access your dashboard.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <form className="space-y-6" onSubmit={handleLogin}>
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        disabled={isLoading}
-                        />
-                    </div>
-                    <div className="space-y-2">
-                       <div className="flex items-center justify-between">
-                             <Label htmlFor="password">Password</Label>
-                             <div className="text-sm">
-                                 <a href="#" className="font-medium text-accent hover:text-accent/90">
-                                     Forgot your password?
-                                 </a>
-                             </div>
-                         </div>
-                        <Input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        required
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        disabled={isLoading}
-                        />
-                    </div>
-                    <div>
-                        <Button type="submit" className="w-full" disabled={isLoading}>
-                          {isLoading && <Loader2 className="animate-spin mr-2"/>}
-                          Sign in
-                        </Button>
-                    </div>
-                </form>
-            </CardContent>
-        </Card>
+
+        {!isClient ? <LoginFormSkeleton /> : (
+          <Card className="rounded-xl shadow-lg">
+              <CardHeader>
+                  <CardTitle>Welcome Back!</CardTitle>
+                  <CardDescription>
+                    Enter your credentials to access your dashboard.
+                  </CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <form className="space-y-6" onSubmit={handleLogin}>
+                      <div className="space-y-2">
+                          <Label htmlFor="email">Email address</Label>
+                          <Input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          required
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          disabled={isLoading}
+                          />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                              <Label htmlFor="password">Password</Label>
+                              <div className="text-sm">
+                                  <a href="#" className="font-medium text-accent hover:text-accent/90">
+                                      Forgot your password?
+                                  </a>
+                              </div>
+                          </div>
+                          <Input
+                          id="password"
+                          name="password"
+                          type="password"
+                          autoComplete="current-password"
+                          required
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          disabled={isLoading}
+                          />
+                      </div>
+                      <div>
+                          <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading && <Loader2 className="animate-spin mr-2"/>}
+                            Sign in
+                          </Button>
+                      </div>
+                  </form>
+              </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
