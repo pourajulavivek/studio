@@ -21,6 +21,8 @@ export type User = {
     gstNumber?: string;
     companyType?: string;
     isVerified?: boolean;
+    // Farmer specific fields
+    crops?: string[];
 }
 
 export type PricingTier = {
@@ -52,6 +54,23 @@ export type Update = {
     imageUrl?: string;
     createdAt: any;
 };
+
+export type RecurringOrderProduct = {
+  cropId: string;
+  quantity: number;
+}
+
+export type RecurringOrderTemplate = {
+    id: string;
+    bulkBuyerId: string;
+    templateName: string;
+    products: RecurringOrderProduct[];
+    schedule: {
+        dayOfWeek: string;
+        time: string;
+    };
+    createdAt: any;
+}
 
 
 // Generic error handler for Firestore
@@ -178,6 +197,16 @@ export async function updateUser(userId: string, data: Partial<User>): Promise<v
     throw handleFirestoreError(error, `updating user '${userId}'`);
   }
 }
+
+export async function addRecurringOrderTemplate(templateData: Omit<RecurringOrderTemplate, 'id'>): Promise<RecurringOrderTemplate> {
+  try {
+    const docRef = await addDoc(collection(db, 'recurringOrderTemplates'), templateData);
+    return { id: docRef.id, ...templateData };
+  } catch (error) {
+    throw handleFirestoreError(error, 'adding a new recurring order template');
+  }
+}
+
 
 export const getUserById = (id: string) => fetchDocumentById<User>('users', id);
 export const getFarmers = async (): Promise<User[]> => {
