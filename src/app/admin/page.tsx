@@ -17,7 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserCheck, XCircle, Trash2, ShieldCheck, Search, MailWarning } from "lucide-react";
-import { getFarmers, getCrops, type Farmer, type Crop } from "@/lib/data";
+import { getFarmers, getCrops, type User, type Crop } from "@/lib/data";
 
 // Mock data for new farmer applications
 const pendingFarmers = [
@@ -33,7 +33,7 @@ const queries = [
 ];
 
 export default async function AdminPage() {
-  const farmers: Farmer[] = await getFarmers();
+  const farmers: User[] = await getFarmers();
   const crops: Crop[] = await getCrops();
 
   return (
@@ -120,7 +120,7 @@ export default async function AdminPage() {
             </TableHeader>
             <TableBody>
               {crops.slice(0,3).map((crop) => {
-                const farmer = farmers.find(f => f.id === crop.farmerId);
+                const farmer = farmers.find(f => f.uid === crop.farmerId);
                 return (
                   <TableRow key={crop.id}>
                     <TableCell className="font-medium">{crop.name}</TableCell>

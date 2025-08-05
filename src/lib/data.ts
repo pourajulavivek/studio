@@ -16,18 +16,6 @@ export type User = {
     needs?: string[];
 }
 
-export type Farmer = {
-  id: string;
-  name: string;
-  location: string;
-  locationCoords: { lat: number, lon: number };
-  story: string;
-  imageUrl: string;
-  crops: string[];
-  farmingPractices: string;
-  needs: string[];
-};
-
 export type Crop = {
   id:string;
   name: string;
@@ -103,7 +91,7 @@ async function fetchDocumentById<T>(collectionName: string, id: string): Promise
     }
 }
 
-async function getCropsByFarmer(farmerId: string): Promise<Crop[]> {
+export async function getCropsByFarmer(farmerId: string): Promise<Crop[]> {
      try {
         const q = query(collection(db, 'crops'), where('farmerId', '==', farmerId));
         const querySnapshot = await getDocs(q);
@@ -141,11 +129,11 @@ export async function updateUser(userId: string, data: Partial<User>): Promise<v
 }
 
 export const getUserById = (id: string) => fetchDocumentById<User>('users', id);
-export const getFarmers = async (): Promise<Farmer[]> => {
+export const getFarmers = async (): Promise<User[]> => {
     try {
         const q = query(collection(db, 'users'), where('role', '==', 'farmer'));
         const querySnapshot = await getDocs(q);
-        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as Farmer));
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as unknown as User));
     } catch (error) {
         throw handleFirestoreError(error, "querying farmers from 'users' collection");
     }
@@ -153,6 +141,3 @@ export const getFarmers = async (): Promise<Farmer[]> => {
 export const getCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
 export const getFarmerById = (id: string) => fetchDocumentById<User>('users', id);
 export const getCropById = async (id: string): Promise<Crop | null> => fetchDocumentById<Crop>('crops', id);
-export { getCropsByFarmer };
-export const getAllFarmers = async (): Promise<Farmer[]> => fetchCollection<Farmer>('farmers');
-export const getAllCrops = async (): Promise<Crop[]> => fetchCollection<Crop>('crops');
