@@ -92,8 +92,8 @@ export default function AdoptPage({ params }: AdoptPageProps) {
 
   if (isLoading || !crop) {
     return (
-      <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
-        <p>Loading...</p>
+      <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12 flex justify-center items-center h-96">
+        <Loader2 className="animate-spin h-8 w-8 text-primary" />
       </div>
     );
   }
