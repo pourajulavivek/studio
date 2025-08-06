@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent, useEffect } from 'react';
+import { useState, type FormEvent, useEffect, useContext } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserById } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LanguageContext, translations } from '@/context/language-context';
 
 function LoginFormSkeleton() {
   return (
@@ -48,6 +49,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
+
 
   useEffect(() => {
     setIsClient(true);
@@ -105,12 +109,12 @@ export default function LoginPage() {
         <div className="text-center">
             <Leaf className="mx-auto h-12 w-auto text-primary"/>
             <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-primary">
-                Sign in to your account
+                {t.loginTitle}
             </h2>
             <p className="mt-2 text-center text-sm text-muted-foreground">
-                Or{' '}
+                {t.loginSubtitlePre}
                 <Link href="/register" className="font-medium text-accent hover:text-accent/90">
-                    start your journey with us
+                    {t.loginSubtitleLink}
                 </Link>
             </p>
         </div>
@@ -118,15 +122,15 @@ export default function LoginPage() {
         {!isClient ? <LoginFormSkeleton /> : (
           <Card className="rounded-xl shadow-lg">
               <CardHeader>
-                  <CardTitle>Welcome Back!</CardTitle>
+                  <CardTitle>{t.cardTitle}</CardTitle>
                   <CardDescription>
-                    Enter your credentials to access your dashboard.
+                    {t.cardDescription}
                   </CardDescription>
               </CardHeader>
               <CardContent>
                   <form className="space-y-6" onSubmit={handleLogin}>
                       <div className="space-y-2">
-                          <Label htmlFor="email">Email address</Label>
+                          <Label htmlFor="email">{t.emailLabel}</Label>
                           <Input
                           id="email"
                           name="email"
@@ -141,10 +145,10 @@ export default function LoginPage() {
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                              <Label htmlFor="password">Password</Label>
+                              <Label htmlFor="password">{t.passwordLabel}</Label>
                               <div className="text-sm">
                                   <a href="#" className="font-medium text-accent hover:text-accent/90">
-                                      Forgot your password?
+                                      {t.forgotPassword}
                                   </a>
                               </div>
                           </div>
@@ -163,7 +167,7 @@ export default function LoginPage() {
                       <div>
                           <Button type="submit" className="w-full" disabled={isLoading}>
                             {isLoading && <Loader2 className="animate-spin mr-2"/>}
-                            Sign in
+                            {t.signInButton}
                           </Button>
                       </div>
                   </form>
