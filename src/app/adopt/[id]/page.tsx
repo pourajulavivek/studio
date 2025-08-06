@@ -42,9 +42,9 @@ export default function AdoptPage({ params }: AdoptPageProps) {
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
 
   useEffect(() => {
-    async function fetchData() {
+    async function fetchData(id: string) {
       setIsLoading(true);
-      const cropData = await getCropById(params.id);
+      const cropData = await getCropById(id);
       if (!cropData) {
         notFound();
         return;
@@ -54,7 +54,9 @@ export default function AdoptPage({ params }: AdoptPageProps) {
       setFarmer(farmerData);
       setIsLoading(false);
     }
-    fetchData();
+    if (params.id) {
+        fetchData(params.id);
+    }
   }, [params.id]);
 
   const handleSimulatePaymentConfirmation = () => {
