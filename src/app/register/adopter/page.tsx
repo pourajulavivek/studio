@@ -12,7 +12,7 @@ import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
@@ -59,9 +59,12 @@ export default function AdopterRegistrationPage() {
             imageUrl: '', // Add a placeholder for the image URL
         });
         
+        // Send verification email
+        await sendEmailVerification(user);
+        
         toast({
           title: 'Registration Successful!',
-          description: 'Your adopter account has been created. Please log in.',
+          description: 'Your adopter account has been created. A verification email has been sent. Please log in.',
         });
         router.push('/login');
 

@@ -12,7 +12,7 @@ import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
@@ -60,9 +60,12 @@ export default function FarmerRegistrationPage() {
             createdAt: new Date(),
         });
         
+        // Send verification email
+        await sendEmailVerification(user);
+
         toast({
           title: 'Application Submitted!',
-          description: 'Thank you for registering. Your farmer account is created. Please log in.',
+          description: 'Thank you for registering. A verification email has been sent. Please log in.',
         });
         router.push('/login');
 

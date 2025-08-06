@@ -13,7 +13,7 @@ import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -117,9 +117,12 @@ export default function BulkBuyerRegistrationPage() {
             createdAt: new Date(),
         });
         
+        // Send verification email
+        await sendEmailVerification(user);
+
         toast({
           title: 'Registration Submitted!',
-          description: 'Your bulk buyer account has been created and is pending verification. Please log in.',
+          description: 'Your bulk buyer account is created and pending verification. A verification email has been sent.',
         });
         router.push('/login');
 
