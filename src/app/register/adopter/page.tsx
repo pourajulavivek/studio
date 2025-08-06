@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -11,7 +12,7 @@ import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
@@ -45,6 +46,9 @@ export default function AdopterRegistrationPage() {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
 
+        // Update the user's profile in Firebase Auth as well
+        await updateProfile(user, { displayName: fullName });
+
         // Store adopter details and role in Firestore
         await setDoc(doc(db, "users", user.uid), {
             uid: user.uid,
@@ -52,6 +56,7 @@ export default function AdopterRegistrationPage() {
             name: fullName,
             role: 'adopter',
             createdAt: new Date(),
+            imageUrl: '', // Add a placeholder for the image URL
         });
         
         toast({
