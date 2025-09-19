@@ -3,11 +3,12 @@
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon, Download, Trash2 } from "lucide-react";
+import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon, Download, Trash2, ShoppingCart, Loader2 } from "lucide-react";
 import { getCropById, type Crop } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Recommendations } from "./recommendations";
@@ -22,12 +23,15 @@ const defaultSponsoredCropIds = ['102', '301'];
 
 export default function DashboardPage() {
   const [sponsoredCrops, setSponsoredCrops] = useState<Crop[]>([]);
+  const [cartCrops, setCartCrops] = useState<Crop[]>([]);
+  const [isCartLoading, setIsCartLoading] = useState(true);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
-    async function fetchSponsoredCrops() {
+    async function fetchDashboardData() {
       setIsLoading(true);
       try {
         // Use localStorage to get the list of sponsored crops, falling back to default
@@ -55,7 +59,32 @@ export default function DashboardPage() {
         setIsLoading(false);
       }
     }
-    fetchSponsoredCrops();
+    fetchDashboardData();
+  }, []);
+  
+  useEffect(() => {
+    async function fetchCartItems() {
+      setIsCartLoading(true);
+      const cartIds: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
+      if (cartIds.length > 0) {
+        const cropPromises = cartIds.map(id => getCropById(id));
+        const results = await Promise.all(cropPromises);
+        const validCrops = results.filter((crop): crop is Crop => crop !== null);
+        setCartCrops(validCrops);
+      } else {
+        setCartCrops([]);
+      }
+      setIsCartLoading(false);
+    }
+    fetchCartItems();
+
+    // Listen for storage changes to update the cart in real-time
+    const handleStorageChange = () => fetchCartItems();
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const handleDownloadInvoice = (crop: Crop) => {
@@ -113,8 +142,31 @@ export default function DashboardPage() {
     });
   }
 
+  const handleRemoveFromCart = (cropId: string) => {
+    const updatedCrops = cartCrops.filter(crop => crop.id !== cropId);
+    setCartCrops(updatedCrops);
+
+    const cartIds: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
+    const updatedIds = cartIds.filter(id => id !== cropId);
+    localStorage.setItem('cart', JSON.stringify(updatedIds));
+    window.dispatchEvent(new Event('storage')); // Notify header to update count
+
+    toast({
+      description: "Item removed from cart.",
+    });
+  };
+  
+  const handleProceedToAdoption = () => {
+    if (cartCrops.length > 0) {
+      router.push(`/adopt/${cartCrops[0].id}`);
+    }
+  };
+  
+  const cartTotal = cartCrops.reduce((sum, crop) => sum + crop.adoptionGoal, 0);
+
+
   return (
-    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+    <div className="flex-1 space-y-8 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
         <h1 className="text-3xl font-bold tracking-tight text-primary">Adopter Dashboard</h1>
         <Button variant="destructive" size="sm" onClick={handleClearAdoptions}>
@@ -181,6 +233,60 @@ export default function DashboardPage() {
             </Link>
         </Card>
       </div>
+      
+      {/* Adoption Cart */}
+      <div id="cart" className="pt-4">
+        <Card className="rounded-xl shadow-lg">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <ShoppingCart className="text-primary"/>
+                    Your Adoption Cart
+                </CardTitle>
+                <CardDescription>Review the items you wish to adopt.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {isCartLoading ? (
+                    <div className="flex justify-center items-center h-40">
+                        <Loader2 className="animate-spin h-8 w-8 text-primary"/>
+                    </div>
+                ) : cartCrops.length > 0 ? (
+                    <div className="space-y-4">
+                      {cartCrops.map(crop => (
+                        <div key={crop.id} className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover h-16 w-16" data-ai-hint={`${crop.type} plant`} />
+                                <div>
+                                    <p className="font-semibold">{crop.name}</p>
+                                    <p className="text-sm text-muted-foreground">₹{crop.adoptionGoal.toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <Button variant="ghost" size="icon" onClick={() => handleRemoveFromCart(crop.id)}>
+                                <Trash2 className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                        </div>
+                      ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                         <p className="text-muted-foreground">Your cart is empty.</p>
+                         <Button variant="link" asChild><Link href="/crops">Explore crops to adopt</Link></Button>
+                    </div>
+                )}
+            </CardContent>
+            {cartCrops.length > 0 && (
+                <CardFooter className="flex-col items-stretch gap-4 bg-secondary/30">
+                    <div className="flex justify-between font-semibold">
+                        <span>Total</span>
+                        <span>₹{cartTotal.toLocaleString()}</span>
+                    </div>
+                     <Button size="lg" onClick={handleProceedToAdoption}>
+                        Proceed to Adopt ({cartCrops.length} item{cartCrops.length > 1 ? 's' : ''})
+                    </Button>
+                </CardFooter>
+            )}
+        </Card>
+      </div>
+
 
       <div className="pt-4">
         <Recommendations adoptedCrops={sponsoredCrops} />
