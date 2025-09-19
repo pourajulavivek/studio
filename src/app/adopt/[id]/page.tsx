@@ -82,6 +82,13 @@ export default function AdoptPage({ params }: AdoptPageProps) {
     }
     localStorage.setItem('sponsoredCropIds', JSON.stringify(existingIds));
 
+    // Remove from cart
+    const cartItems: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
+    const newCartItems = cartItems.filter(id => id !== crop.id);
+    localStorage.setItem('cart', JSON.stringify(newCartItems));
+    window.dispatchEvent(new Event('storage')); // Notify header
+
+
     toast({
       title: 'Adoption Complete!',
       description: `Thank you for adopting ${crop.name}. You are making a real difference.`,

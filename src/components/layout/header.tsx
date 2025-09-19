@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, MapPin, Languages } from "lucide-react";
+import { LogOut, MapPin, Languages, ShoppingCart } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as AuthUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState, useContext } from "react";
@@ -42,6 +42,22 @@ export default function Header() {
   const [userProfile, setUserProfile] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { language, setLanguage } = useContext(LanguageContext);
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    const updateCartCount = () => {
+      const cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+      setCartCount(cartItems.length);
+    };
+
+    updateCartCount(); // Initial count
+
+    window.addEventListener('storage', updateCartCount);
+
+    return () => {
+      window.removeEventListener('storage', updateCartCount);
+    };
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentAuthUser) => {
@@ -223,6 +239,19 @@ export default function Header() {
             </DropdownMenu>
             
             <ThemeToggle />
+
+            <Button variant="ghost" size="icon" className="relative" asChild>
+              <Link href="/adopt/cart">
+                <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
+                <span className="sr-only">View Cart</span>
+                {cartCount > 0 && (
+                  <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            </Button>
+
 
             {!isLoading && authUser ? (
               <DropdownMenu>

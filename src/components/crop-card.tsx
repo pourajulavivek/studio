@@ -1,11 +1,15 @@
+
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import type { Crop, Farmer } from "@/lib/data";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Leaf, CalendarDays, CheckCircle } from "lucide-react";
+import { ShoppingCart, CalendarDays, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 type CropCardProps = {
   crop: Crop;
@@ -13,7 +17,27 @@ type CropCardProps = {
 };
 
 export function CropCard({ crop, farmer }: CropCardProps) {
+  const { toast } = useToast();
   const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
+
+  const handleAddToCart = () => {
+    const cartItems: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
+    if (!cartItems.includes(crop.id)) {
+      cartItems.push(crop.id);
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+      window.dispatchEvent(new Event('storage')); // Notify other components of cart change
+      toast({
+        title: "Added to Cart!",
+        description: `${crop.name} has been added to your adoption cart.`,
+      });
+    } else {
+      toast({
+        title: "Already in Cart",
+        description: `${crop.name} is already in your cart.`,
+        variant: "default",
+      });
+    }
+  };
 
   return (
     <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
@@ -60,10 +84,8 @@ export function CropCard({ crop, farmer }: CropCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button asChild className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-            <Link href={`/adopt/${crop.id}`}>
-                Adopt Now <Leaf className="ml-2 h-4 w-4" />
-            </Link>
+        <Button onClick={handleAddToCart} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+            Add to Cart <ShoppingCart className="ml-2 h-4 w-4" />
         </Button>
       </CardFooter>
     </Card>

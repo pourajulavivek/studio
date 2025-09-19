@@ -1,17 +1,20 @@
 
+'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getCropById, getFarmerById, getUpdatesByCrop, type Update } from '@/lib/data';
+import { getCropById, getFarmerById, getUpdatesByCrop, type Update, type Crop, type User } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { CalendarDays, Leaf, MapPin, Target, MessageCircle, CheckCircle, Truck } from 'lucide-react';
+import { CalendarDays, Leaf, MapPin, Target, MessageCircle, CheckCircle, Truck, ShoppingCart } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { BackButton } from '@/components/back-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 type CropDetailsPageProps = {
   params: {
@@ -19,27 +22,74 @@ type CropDetailsPageProps = {
   };
 };
 
-export default async function CropDetailsPage({ params }: CropDetailsPageProps) {
-  const crop = await getCropById(params.id);
+export default function CropDetailsPage({ params }: CropDetailsPageProps) {
+  const { toast } = useToast();
+  const [crop, setCrop] = useState<Crop | null>(null);
+  const [farmer, setFarmer] = useState<User | null>(null);
+  const [updates, setUpdates] = useState<Update[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  if (!crop) {
-    notFound();
+  useEffect(() => {
+    async function fetchData(id: string) {
+        setIsLoading(true);
+        const [cropData, updatesData] = await Promise.all([
+            getCropById(id),
+            getUpdatesByCrop(id, { limit: 1 })
+        ]);
+        
+        if (!cropData) {
+            notFound();
+            return;
+        }
+
+        const farmerData = await getFarmerById(cropData.farmerId);
+
+        setCrop(cropData);
+        setFarmer(farmerData);
+        setUpdates(updatesData);
+        setIsLoading(false);
+    }
+    if (params.id) {
+        fetchData(params.id);
+    }
+  }, [params.id]);
+
+
+  const handleAddToCart = () => {
+    if (!crop) return;
+    const cartItems: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
+    if (!cartItems.includes(crop.id)) {
+      cartItems.push(crop.id);
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+      window.dispatchEvent(new Event('storage')); // Notify header to update
+      toast({
+        title: "Added to Cart!",
+        description: `${crop.name} has been added to your adoption cart.`,
+      });
+    } else {
+      toast({
+        title: "Already in Cart",
+        description: `${crop.name} is already in your cart.`,
+      });
+    }
+  };
+  
+  if (isLoading || !crop) {
+      return (
+        <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+            <p>Loading...</p>
+        </div>
+      );
   }
 
-  const farmer = await getFarmerById(crop.farmerId);
-  const updates = await getUpdatesByCrop(crop.id, { limit: 1 });
   const latestUpdate: Update | null = updates[0] || null;
-
   const progress = (crop.adoptionRaised / crop.adoptionGoal) * 100;
-  
-  // Mock pricing tiers for demonstration
   const mockPricingTiers = [
       { minQty: 1, maxQty: 49, pricePerKg: 20 },
       { minQty: 50, maxQty: 99, pricePerKg: 18 },
       { minQty: 100, pricePerKg: 16 },
   ];
   const pricingTiers = crop.pricingTiers || mockPricingTiers;
-
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
@@ -209,10 +259,8 @@ export default async function CropDetailsPage({ params }: CropDetailsPageProps) 
                                 </div>
                             </div>
                         </div>
-                        <Button asChild size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-                           <Link href={`/adopt/${crop.id}`}>
-                             <Leaf className="mr-2 h-5 w-5"/>Adopt this Crop
-                           </Link>
+                        <Button onClick={handleAddToCart} size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                           <ShoppingCart className="mr-2 h-5 w-5"/>Add to Cart
                         </Button>
                     </CardContent>
                  </Card>
