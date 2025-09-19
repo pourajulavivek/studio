@@ -15,9 +15,10 @@ import { useCart } from "@/hooks/use-cart";
 type CropCardProps = {
   crop: Crop;
   farmer?: Farmer; // Farmer can be optional initially
+  images: any;
 };
 
-export function CropCard({ crop, farmer }: CropCardProps) {
+export function CropCard({ crop, farmer, images }: CropCardProps) {
   const { toast } = useToast();
   const { addCropToCart, cartIds } = useCart();
   const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
@@ -38,17 +39,31 @@ export function CropCard({ crop, farmer }: CropCardProps) {
     }
   };
 
+  const cropImage = crop.imageUrl ? {
+    src: crop.imageUrl,
+    alt: `Photo of ${crop.name}`,
+    width: 600,
+    height: 400,
+    aiHint: `${crop.type} plant`
+  } : {
+    src: "https://picsum.photos/seed/crop-placeholder/600/400",
+    alt: "Placeholder image for a crop",
+    width: 600,
+    height: 400,
+    aiHint: "plant field"
+  };
+
   return (
     <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
       <CardHeader className="p-0 relative">
         <Link href={`/crops/${crop.id}`}>
           <Image
-            src={crop.imageUrl}
-            alt={`Photo of ${crop.name}`}
-            width={600}
-            height={400}
+            src={cropImage.src}
+            alt={cropImage.alt}
+            width={cropImage.width}
+            height={cropImage.height}
             className="h-52 w-full object-cover"
-            data-ai-hint={`${crop.type} plant`}
+            data-ai-hint={cropImage.aiHint}
           />
         </Link>
         {crop.isOrganic && (

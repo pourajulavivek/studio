@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import { getRecommendedCrops } from './actions';
-import { type Crop, type Farmer } from '@/lib/data';
+import { type Crop, type Farmer, getAllPlaceholderImages } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CropCard } from '@/components/crop-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -45,6 +46,7 @@ export function Recommendations({ adoptedCrops }: RecommendationsProps) {
   const [reasoning, setReasoning] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [images, setImages] = useState<any>(null);
 
   useEffect(() => {
     async function fetchRecommendations() {
@@ -55,7 +57,13 @@ export function Recommendations({ adoptedCrops }: RecommendationsProps) {
       setIsLoading(true);
       setError(null);
       try {
-        const result = await getRecommendedCrops(adoptedCrops);
+        const [result, imagesData] = await Promise.all([
+          getRecommendedCrops(adoptedCrops),
+          getAllPlaceholderImages(),
+        ]);
+
+        setImages(imagesData);
+
         if (result.error) {
           throw new Error(result.error);
         }
@@ -101,10 +109,10 @@ export function Recommendations({ adoptedCrops }: RecommendationsProps) {
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
          )}
-         {!error && recommendedCrops.length > 0 && (
+         {!error && recommendedCrops.length > 0 && images &&(
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {recommendedCrops.map((crop) => (
-                    <CropCard key={crop.id} crop={crop} />
+                    <CropCard key={crop.id} crop={crop} images={images} />
                 ))}
             </div>
          )}

@@ -1,7 +1,7 @@
 
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getUserById, getCropsByFarmer, type User, type Crop } from '@/lib/data';
+import { getUserById, getCropsByFarmer, type User, type Crop, getAllPlaceholderImages } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,9 +19,13 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
   let farmer: User | null = null;
   let crops: Crop[] = [];
   let error: string | null = null;
+  let images: any = null;
 
   try {
-    farmer = await getUserById(params.id);
+    [farmer, images] = await Promise.all([
+      getUserById(params.id),
+      getAllPlaceholderImages(),
+    ]);
     
     if (farmer && farmer.role === 'farmer') {
       crops = await getCropsByFarmer(farmer.uid);
@@ -38,6 +42,14 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
     // Set farmer to null to ensure we show an error state
     farmer = null;
   }
+
+  const farmerImage = farmer?.imageUrl ? {
+    src: farmer.imageUrl,
+    alt: `Photo of ${farmer.name}`,
+    width: 400,
+    height: 400,
+    aiHint: "farmer portrait"
+  } : images?.farmerPlaceholder;
   
   if (error || !farmer) {
     return (
@@ -68,14 +80,16 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
         <div className="md:col-span-1">
           <Card className="overflow-hidden rounded-xl shadow-lg">
             <CardHeader className="p-0">
-              <Image
-                src={farmer.imageUrl || 'https://placehold.co/400x400.png'}
-                alt={`Photo of ${farmer.name}`}
-                width={400}
-                height={400}
-                className="h-80 w-full object-cover"
-                data-ai-hint="farmer portrait"
-              />
+              {farmerImage && 
+                <Image
+                  src={farmerImage.src}
+                  alt={farmerImage.alt}
+                  width={farmerImage.width}
+                  height={farmerImage.height}
+                  className="h-80 w-full object-cover"
+                  data-ai-hint={farmerImage.aiHint}
+                />
+              }
             </CardHeader>
             <CardContent className="p-6">
               <h1 className="text-3xl font-bold text-primary">{farmer.name}</h1>
@@ -130,7 +144,7 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
         {crops.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {crops.map((crop) => (
-              <CropCard key={crop.id} crop={crop} farmer={farmer} />
+              <CropCard key={crop.id} crop={crop} farmer={farmer} images={images} />
             ))}
           </div>
         ) : (

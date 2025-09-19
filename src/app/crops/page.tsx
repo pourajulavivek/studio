@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getCrops, getFarmers, type Crop, type Farmer } from '@/lib/data';
+import { getCrops, getFarmers, type Crop, type Farmer, getAllPlaceholderImages } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
@@ -39,6 +39,7 @@ function CropListSkeleton() {
 export default function CropsPage() {
   const [crops, setCrops] = useState<Crop[]>([]);
   const [farmers, setFarmers] = useState<Farmer[]>([]);
+  const [images, setImages] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -50,12 +51,14 @@ export default function CropsPage() {
       setIsLoading(true);
       setError(null);
       try {
-        const [cropsData, farmersData] = await Promise.all([
+        const [cropsData, farmersData, imagesData] = await Promise.all([
           getCrops(),
           getFarmers(),
+          getAllPlaceholderImages(),
         ]);
         setCrops(cropsData);
         setFarmers(farmersData);
+        setImages(imagesData);
       } catch (err) {
         if (err instanceof Error) {
             setError(err.message);
@@ -191,13 +194,13 @@ export default function CropsPage() {
             </Alert>
         )}
 
-      {!isLoading && !error && (
+      {!isLoading && !error && images &&(
         <>
             {filteredAndSortedCrops.length > 0 ? (
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredAndSortedCrops.map((crop) => {
                     const farmer = farmersMap.get(crop.farmerId);
-                    return <CropCard key={crop.id} crop={crop} farmer={farmer} />;
+                    return <CropCard key={crop.id} crop={crop} farmer={farmer} images={images} />;
                 })}
                 </div>
             ) : (

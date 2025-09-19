@@ -8,7 +8,7 @@ import { Sprout, Users, TrendingUp, Handshake, Leaf, Mail } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { getFarmers } from "@/lib/data";
+import { getFarmers, getAllPlaceholderImages } from "@/lib/data";
 import { FarmerCard } from "@/components/farmer-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState, type FC, Suspense, useContext } from "react";
@@ -17,7 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { LanguageContext, translations } from "@/context/language-context";
 
-const FeaturedFarmers: FC = () => {
+const FeaturedFarmers: FC<{ images: any }> = ({ images }) => {
   const [farmers, setFarmers] = useState<Farmer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +96,7 @@ const FeaturedFarmers: FC = () => {
   return (
     <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {farmers.slice(0, 3).map((farmer) => (
-        <FarmerCard key={farmer.id} farmer={farmer} />
+        <FarmerCard key={farmer.id} farmer={farmer} images={images} />
       ))}
     </div>
   );
@@ -124,12 +124,28 @@ export default function Home() {
     const [isClient, setIsClient] = useState(false);
     const { language } = useContext(LanguageContext);
     const t = translations[language];
-
+    const [images, setImages] = useState<any>(null);
 
     useEffect(() => {
         setIsClient(true);
+        async function fetchImages() {
+          const fetchedImages = await getAllPlaceholderImages();
+          setImages(fetchedImages);
+        }
+        fetchImages();
     }, []);
 
+    if (!images) {
+      return (
+         <div className="flex flex-col min-h-screen">
+          <main className="flex-1">
+            <section className="relative w-full pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-40 lg:pb-32 flex items-center justify-center text-center">
+               <Skeleton className="absolute inset-0" />
+            </section>
+          </main>
+        </div>
+      )
+    }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -138,11 +154,11 @@ export default function Home() {
         <section className="relative w-full pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-40 lg:pb-32 flex items-center justify-center text-center">
           <div className="absolute inset-0 bg-black/50" />
           <Image
-            src="https://placehold.co/1920x1080.png"
-            alt="A beautiful farm landscape"
+            src={images.homeHero.src}
+            alt={images.homeHero.alt}
             fill
             className="absolute inset-0 -z-10 object-cover"
-            data-ai-hint="farmers field"
+            data-ai-hint={images.homeHero.aiHint}
             priority
           />
           <div className="container relative z-10 mx-auto px-4 md:px-6">
@@ -241,7 +257,7 @@ export default function Home() {
               <p className="mt-4 text-muted-foreground md:text-lg">{t.meetFarmersSubtitle}</p>
             </div>
             <Suspense fallback={<FeaturedFarmersSkeleton />}>
-                <FeaturedFarmers />
+                <FeaturedFarmers images={images} />
             </Suspense>
              <div className="mt-12 text-center">
                  <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
@@ -266,12 +282,12 @@ export default function Home() {
                     </div>
                     <div className="overflow-hidden rounded-xl shadow-lg">
                         <Image 
-                            src="https://placehold.co/600x400.png"
-                            alt="Team of AgriAdopt"
-                            width={600}
-                            height={400}
+                            src={images.aboutUs.src}
+                            alt={images.aboutUs.alt}
+                            width={images.aboutUs.width}
+                            height={images.aboutUs.height}
                             className="object-cover w-full h-full"
-                            data-ai-hint="team smiling"
+                            data-ai-hint={images.aboutUs.aiHint}
                         />
                     </div>
                 </div>

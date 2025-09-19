@@ -1,0 +1,23 @@
+{
+  "homeHero": {
+    "src": "https://picsum.photos/seed/home-hero/1920/1080",
+    "alt": "A beautiful farm landscape",
+    "width": 1920,
+    "height": 1080,
+    "aiHint": "farmers field"
+  },
+  "aboutUs": {
+    "src": "https://picsum.photos/seed/about-us/600/400",
+    "alt": "Team of AgriAdopt",
+    "width": 600,
+    "height": 400,
+    "aiHint": "team smiling"
+  },
+  "farmerPlaceholder": {
+    "src": "https://picsum.photos/seed/farmer-placeholder/400/400",
+    "alt": "Photo of a farmer",
+    "width": 400,
+    "height": 400,
+    "aiHint": "farmer portrait"
+  }
+}

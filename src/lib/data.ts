@@ -1,6 +1,7 @@
 
 import { db } from './firebase';
 import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc, orderBy, limit } from 'firebase/firestore';
+import placeholderImages from '@/app/lib/placeholder-images.json';
 
 export type User = {
     id: string;
@@ -76,6 +77,9 @@ export type RecurringOrderTemplate = {
     createdAt: any;
 }
 
+export async function getAllPlaceholderImages() {
+  return placeholderImages;
+}
 
 // Generic error handler for Firestore
 function handleFirestoreError(error: any, context: string): Error {

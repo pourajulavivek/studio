@@ -7,19 +7,28 @@ import { MapPin } from "lucide-react";
 
 type FarmerCardProps = {
   farmer: Farmer;
+  images: any;
 };
 
-export function FarmerCard({ farmer }: FarmerCardProps) {
+export function FarmerCard({ farmer, images }: FarmerCardProps) {
+  const farmerImage = farmer.imageUrl ? {
+    src: farmer.imageUrl,
+    alt: `Photo of ${farmer.name}`,
+    width: 400,
+    height: 400,
+    aiHint: "farmer portrait"
+  } : images.farmerPlaceholder;
+
   return (
     <Card className="flex flex-col overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105">
       <CardHeader className="p-0">
         <Image
-          src={farmer.imageUrl || 'https://placehold.co/400x400.png'}
-          alt={`Photo of ${farmer.name}`}
-          width={400}
-          height={400}
+          src={farmerImage.src}
+          alt={farmerImage.alt}
+          width={farmerImage.width}
+          height={farmerImage.height}
           className="h-60 w-full object-cover"
-          data-ai-hint="farmer portrait"
+          data-ai-hint={farmerImage.aiHint}
         />
       </CardHeader>
       <CardContent className="flex-grow p-4">
