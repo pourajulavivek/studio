@@ -16,8 +16,9 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { UserCheck, XCircle, Trash2, ShieldCheck, Search, MailWarning } from "lucide-react";
+import { UserCheck, XCircle, Trash2, ShieldCheck, Search, MailWarning, BarChartHorizontal } from "lucide-react";
 import { getFarmers, getCrops, type User, type Crop } from "@/lib/data";
+import Link from "next/link";
 
 // Mock data for new farmer applications
 const pendingFarmers = [
@@ -38,12 +39,21 @@ export default async function AdminPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12 space-y-12">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl text-primary">Admin Panel</h1>
-        <p className="max-w-[900px] mx-auto text-muted-foreground md:text-xl/relaxed">
-          Manage farmer registrations, monitor platform activity, and resolve user queries.
-        </p>
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+        <div className="text-center sm:text-left">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl text-primary">Admin Panel</h1>
+            <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+              Manage farmer registrations, monitor platform activity, and resolve user queries.
+            </p>
+        </div>
+         <Button asChild>
+          <Link href="/analytics">
+            <BarChartHorizontal className="mr-2 h-4 w-4" />
+            View Analytics
+          </Link>
+        </Button>
       </div>
+
 
       {/* Farmer Registrations */}
       <Card className="rounded-xl shadow-lg">
