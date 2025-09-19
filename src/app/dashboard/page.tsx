@@ -168,36 +168,6 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-xl shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Adoption</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">₹45,000.00</div>
-            <p className="text-xs text-muted-foreground">+10% from last month</p>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Acreage Supported</CardTitle>
-            <BarChart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">2.5 Acres</div>
-            <p className="text-xs text-muted-foreground">+1 acre this year</p>
-          </CardContent>
-        </Card>
-        <Card className="rounded-xl shadow-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Farmers Supported</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{sponsoredCrops.length}</div>
-            <p className="text-xs text-muted-foreground">Across various regions</p>
-          </CardContent>
-        </Card>
          <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
             <Link href="/nearby-crops">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
