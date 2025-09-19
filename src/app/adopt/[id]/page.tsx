@@ -24,6 +24,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { useCart } from '@/hooks/use-cart';
 
 
 type AdoptPageProps = {
@@ -40,6 +41,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
+  const { removeCropFromCart } = useCart();
 
   useEffect(() => {
     async function fetchData(id: string) {
@@ -82,12 +84,8 @@ export default function AdoptPage({ params }: AdoptPageProps) {
     }
     localStorage.setItem('sponsoredCropIds', JSON.stringify(existingIds));
 
-    // Remove from cart
-    const cartItems: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
-    const newCartItems = cartItems.filter(id => id !== crop.id);
-    localStorage.setItem('cart', JSON.stringify(newCartItems));
-    window.dispatchEvent(new Event('storage')); // Notify header
-
+    // Remove from cart using the hook
+    removeCropFromCart(crop.id);
 
     toast({
       title: 'Adoption Complete!',

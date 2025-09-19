@@ -26,6 +26,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getUserById, type User } from "@/lib/data";
 import { LanguageContext } from "@/context/language-context";
 import { ThemeToggle } from "../theme-toggle";
+import { useCart } from "@/hooks/use-cart";
 
 
 const navLinks = [
@@ -42,22 +43,7 @@ export default function Header() {
   const [userProfile, setUserProfile] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { language, setLanguage } = useContext(LanguageContext);
-  const [cartCount, setCartCount] = useState(0);
-
-  useEffect(() => {
-    const updateCartCount = () => {
-      const cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
-      setCartCount(cartItems.length);
-    };
-
-    updateCartCount(); // Initial count
-
-    window.addEventListener('storage', updateCartCount);
-
-    return () => {
-      window.removeEventListener('storage', updateCartCount);
-    };
-  }, []);
+  const { cartCount } = useCart();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentAuthUser) => {

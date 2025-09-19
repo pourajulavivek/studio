@@ -10,6 +10,7 @@ import { ShoppingCart, CalendarDays, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useCart } from "@/hooks/use-cart";
 
 type CropCardProps = {
   crop: Crop;
@@ -18,23 +19,21 @@ type CropCardProps = {
 
 export function CropCard({ crop, farmer }: CropCardProps) {
   const { toast } = useToast();
+  const { addCropToCart, cartIds } = useCart();
   const progress = (crop.adoptionGoal > 0) ? (crop.adoptionRaised / crop.adoptionGoal) * 100 : 0;
+  const isInCart = cartIds.includes(crop.id);
 
   const handleAddToCart = () => {
-    const cartItems: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
-    if (!cartItems.includes(crop.id)) {
-      cartItems.push(crop.id);
-      localStorage.setItem('cart', JSON.stringify(cartItems));
-      window.dispatchEvent(new Event('storage')); // Notify other components of cart change
+    if (isInCart) {
+       toast({
+        title: "Already in Cart",
+        description: `${crop.name} is already in your cart.`,
+      });
+    } else {
+      addCropToCart(crop.id);
       toast({
         title: "Added to Cart!",
         description: `${crop.name} has been added to your adoption cart.`,
-      });
-    } else {
-      toast({
-        title: "Already in Cart",
-        description: `${crop.name} is already in your cart.`,
-        variant: "default",
       });
     }
   };
@@ -84,8 +83,8 @@ export function CropCard({ crop, farmer }: CropCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button onClick={handleAddToCart} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-            Add to Cart <ShoppingCart className="ml-2 h-4 w-4" />
+        <Button onClick={handleAddToCart} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isInCart}>
+            {isInCart ? 'Already in Cart' : 'Add to Cart'} <ShoppingCart className="ml-2 h-4 w-4" />
         </Button>
       </CardFooter>
     </Card>

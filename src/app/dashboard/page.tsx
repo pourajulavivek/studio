@@ -3,19 +3,19 @@
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
-import { DollarSign, BarChart, Users, Star, MessageSquare, Search, AlertCircle, MapPin, Map as MapIcon, Download, Trash2, ShoppingCart, Loader2 } from "lucide-react";
+import { MapPin, Map as MapIcon, Download, Trash2, ShoppingCart, Loader2, AlertCircle, Search } from "lucide-react";
 import { getCropById, type Crop } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Recommendations } from "./recommendations";
 import { useEffect, useState } from "react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { useToast } from "@/hooks/use-toast";
+import { useCart } from "@/hooks/use-cart";
 
 
 // Default sponsored crop IDs, used if nothing is in localStorage
@@ -23,12 +23,14 @@ const defaultSponsoredCropIds = ['102', '301'];
 
 export default function DashboardPage() {
   const [sponsoredCrops, setSponsoredCrops] = useState<Crop[]>([]);
-  const [cartCrops, setCartCrops] = useState<Crop[]>([]);
-  const [isCartLoading, setIsCartLoading] = useState(true);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
+  
+  const { cartCrops, isCartLoading, removeCropFromCart } = useCart();
+  const cartTotal = cartCrops.reduce((sum, crop) => sum + crop.adoptionGoal, 0);
+
 
   useEffect(() => {
     async function fetchDashboardData() {
@@ -60,31 +62,6 @@ export default function DashboardPage() {
       }
     }
     fetchDashboardData();
-  }, []);
-  
-  useEffect(() => {
-    async function fetchCartItems() {
-      setIsCartLoading(true);
-      const cartIds: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
-      if (cartIds.length > 0) {
-        const cropPromises = cartIds.map(id => getCropById(id));
-        const results = await Promise.all(cropPromises);
-        const validCrops = results.filter((crop): crop is Crop => crop !== null);
-        setCartCrops(validCrops);
-      } else {
-        setCartCrops([]);
-      }
-      setIsCartLoading(false);
-    }
-    fetchCartItems();
-
-    // Listen for storage changes to update the cart in real-time
-    const handleStorageChange = () => fetchCartItems();
-    window.addEventListener('storage', handleStorageChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
   }, []);
 
   const handleDownloadInvoice = (crop: Crop) => {
@@ -143,14 +120,7 @@ export default function DashboardPage() {
   }
 
   const handleRemoveFromCart = (cropId: string) => {
-    const updatedCrops = cartCrops.filter(crop => crop.id !== cropId);
-    setCartCrops(updatedCrops);
-
-    const cartIds: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
-    const updatedIds = cartIds.filter(id => id !== cropId);
-    localStorage.setItem('cart', JSON.stringify(updatedIds));
-    window.dispatchEvent(new Event('storage')); // Notify header to update count
-
+    removeCropFromCart(cropId);
     toast({
       description: "Item removed from cart.",
     });
@@ -158,12 +128,11 @@ export default function DashboardPage() {
   
   const handleProceedToAdoption = () => {
     if (cartCrops.length > 0) {
+      // Proceed with the first item in cart
       router.push(`/adopt/${cartCrops[0].id}`);
     }
   };
   
-  const cartTotal = cartCrops.reduce((sum, crop) => sum + crop.adoptionGoal, 0);
-
 
   return (
     <div className="flex-1 space-y-8 p-4 pt-6 md:p-8">
@@ -214,7 +183,7 @@ export default function DashboardPage() {
                         </li>
                     )}
                 </ul>
-                 <p className="mt-2 text-xs">Full error: {connectionError}</p>
+                 <p className="mt-2 text-xs">{connectionError}</p>
             </AlertDescription>
         </Alert>
       )}
@@ -293,7 +262,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
-        <div className="lg:col-span-1 space-y-8">
+        <div className="lg:col-span-2 space-y-8">
             <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
                 <Link href="/nearby-farms">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -306,72 +275,42 @@ export default function DashboardPage() {
                     </CardContent>
                 </Link>
             </Card>
-            <Card className="flex flex-col rounded-xl shadow-md">
-                <CardHeader>
-                    <CardTitle>My Adopted Crops</CardTitle>
-                    <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 flex-grow">
-                    {isLoading ? <p>Loading your crops...</p> : sponsoredCrops && sponsoredCrops.length > 0 ? sponsoredCrops.map(crop => crop && (
-                        <div key={crop.id} className="flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-4">
-                            <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
-                            <div>
-                                <p className="font-semibold">{crop.name}</p>
-                                <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
-                            </div>
-                          </div>
-                           <Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(crop)}>
-                              <Download className="mr-2 h-4 w-4" />
-                              Invoice
-                          </Button>
-                        </div>
-                    )) : !connectionError && (
-                        <p className="text-sm text-muted-foreground">You haven't adopted any crops yet. Time to make a difference!</p>
-                    )}
-                     {connectionError && (
-                        <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>
-                    )}
-                </CardContent>
-                <CardFooter className="flex-col items-start gap-4 pt-4 border-t">
-                     <p className="text-sm text-muted-foreground">Want to support more farms?</p>
-                     <Button asChild className="w-full">
-                         <Link href="/crops">
-                            <Search className="mr-2"/>
-                            Explore All Crops
-                         </Link>
-                     </Button>
-                </CardFooter>
-            </Card>
         </div>
-        <Card className="lg:col-span-2 rounded-xl shadow-md">
+        <Card className="lg:col-span-1 rounded-xl shadow-md row-start-1 lg:row-start-auto">
             <CardHeader>
-                <CardTitle>Updates from Farmers</CardTitle>
-                <CardDescription>Recent messages and progress reports from the field.</CardDescription>
+                <CardTitle>My Adopted Crops</CardTitle>
+                <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-                 <div className="flex gap-4">
-                    <Star className="w-5 h-5 text-yellow-500 mt-1"/>
-                    <div>
-                        <p className="font-semibold text-sm">Impact Rating</p>
-                        <p className="text-sm text-muted-foreground">Your support has a 4.9/5 community impact rating. Keep it up!</p>
+            <CardContent className="space-y-4 flex-grow">
+                {isLoading ? <p>Loading your crops...</p> : sponsoredCrops && sponsoredCrops.length > 0 ? sponsoredCrops.map(crop => crop && (
+                    <div key={crop.id} className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
+                        <div>
+                            <p className="font-semibold">{crop.name}</p>
+                            <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
+                        </div>
+                      </div>
+                       <Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(crop)}>
+                          <Download className="mr-2 h-4 w-4" />
+                          Invoice
+                      </Button>
                     </div>
-                </div>
-                <div className="flex gap-4">
-                    <MessageSquare className="w-5 h-5 text-primary mt-1"/>
-                    <div>
-                        <p className="font-semibold text-sm">Lakshmi Patel</p>
-                        <p className="text-sm text-muted-foreground">Just installed the new drip irrigation thanks to your support! The turmeric plants are looking healthier than ever. We expect a great harvest.</p>
-                    </div>
-                </div>
-                <div className="flex gap-4">
-                    <MessageSquare className="w-5 h-5 text-primary mt-1"/>
-                    <div>
-                        <p className="font-semibold text-sm">Ananya Sharma</p>
-                        <p className="text-sm text-muted-foreground">The cooperative has started planning the foundation for the new cold storage. Everyone is so excited. Thank you for believing in us.</p>
-                    </div>
-                </div>
+                )) : !connectionError && (
+                    <p className="text-sm text-muted-foreground">You haven't adopted any crops yet. Time to make a difference!</p>
+                )}
+                 {connectionError && (
+                    <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>
+                )}
             </CardContent>
+            <CardFooter>
+                 <Button asChild className="w-full">
+                     <Link href="/crops">
+                        <Search className="mr-2"/>
+                        Explore All Crops
+                     </Link>
+                 </Button>
+            </CardFooter>
         </Card>
       </div>
 

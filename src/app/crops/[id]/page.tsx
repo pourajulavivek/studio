@@ -15,6 +15,7 @@ import { BackButton } from '@/components/back-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useCart } from '@/hooks/use-cart';
 
 type CropDetailsPageProps = {
   params: {
@@ -28,6 +29,7 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
   const [farmer, setFarmer] = useState<User | null>(null);
   const [updates, setUpdates] = useState<Update[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { addCropToCart } = useCart();
 
   useEffect(() => {
     async function fetchData(id: string) {
@@ -57,21 +59,11 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
 
   const handleAddToCart = () => {
     if (!crop) return;
-    const cartItems: string[] = JSON.parse(localStorage.getItem('cart') || '[]');
-    if (!cartItems.includes(crop.id)) {
-      cartItems.push(crop.id);
-      localStorage.setItem('cart', JSON.stringify(cartItems));
-      window.dispatchEvent(new Event('storage')); // Notify header to update
-      toast({
-        title: "Added to Cart!",
-        description: `${crop.name} has been added to your adoption cart.`,
-      });
-    } else {
-      toast({
-        title: "Already in Cart",
-        description: `${crop.name} is already in your cart.`,
-      });
-    }
+    addCropToCart(crop.id);
+    toast({
+      title: "Added to Cart!",
+      description: `${crop.name} has been added to your adoption cart.`,
+    });
   };
   
   if (isLoading || !crop) {
