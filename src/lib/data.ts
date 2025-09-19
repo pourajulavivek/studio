@@ -7,7 +7,7 @@ export type User = {
     uid: string;
     name: string;
     email: string;
-    role: 'farmer' | 'adopter' | 'admin' | 'bulkBuyer';
+    role: 'farmer' | 'adopter' | 'admin' | 'bulkBuyer' | 'deliveryPerson';
     location?: string;
     latitude?: number;
     longitude?: number;
