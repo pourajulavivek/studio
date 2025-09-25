@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { getRecommendedCrops } from './actions';
 import { type Crop, type Farmer, getAllPlaceholderImages } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { CropCard } from '@/components/crop-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle, Lightbulb } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { LanguageContext, translations } from '@/context/language-context';
 
 interface RecommendationsProps {
   adoptedCrops: Crop[];
@@ -47,6 +48,8 @@ export function Recommendations({ adoptedCrops }: RecommendationsProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [images, setImages] = useState<any>(null);
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
 
   useEffect(() => {
     async function fetchRecommendations() {
@@ -95,7 +98,7 @@ export function Recommendations({ adoptedCrops }: RecommendationsProps) {
     <Card className="rounded-xl shadow-lg">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <Lightbulb className="text-primary"/> Recommended For You
+            <Lightbulb className="text-primary"/> {t.recommendationsTitle}
         </CardTitle>
         <CardDescription>
             {error ? "Could not load recommendations." : reasoning}

@@ -11,11 +11,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Recommendations } from "./recommendations";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/use-cart";
+import { LanguageContext, translations } from "@/context/language-context";
 
 
 // Default sponsored crop IDs, used if nothing is in localStorage
@@ -27,6 +28,8 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
   
   const { cartCrops, isCartLoading, removeCropFromCart } = useCart();
   const cartTotal = cartCrops.reduce((sum, crop) => sum + crop.adoptionGoal, 0);
@@ -137,10 +140,10 @@ export default function DashboardPage() {
   return (
     <div className="flex-1 space-y-8 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-primary">Adopter Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-primary">{t.adopterDashboardTitle}</h1>
         <Button variant="destructive" size="sm" onClick={handleClearAdoptions}>
           <Trash2 className="mr-2 h-4 w-4"/>
-          Clear My Adoptions (for testing)
+          {t.clearAdoptions}
         </Button>
       </div>
       
@@ -192,12 +195,12 @@ export default function DashboardPage() {
          <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
             <Link href="/nearby-crops">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Find Nearby Crops</CardTitle>
+                    <CardTitle className="text-sm font-medium">{t.findNearbyCrops}</CardTitle>
                     <MapPin className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">Search Crops</div>
-                    <p className="text-xs text-muted-foreground">Discover and support crops in your area.</p>
+                    <div className="text-2xl font-bold">{t.allCrops}</div>
+                    <p className="text-xs text-muted-foreground">{t.searchCropsDesc}</p>
                 </CardContent>
             </Link>
         </Card>
@@ -209,9 +212,9 @@ export default function DashboardPage() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <ShoppingCart className="text-primary"/>
-                    Your Adoption Cart
+                    {t.cartTitle}
                 </CardTitle>
-                <CardDescription>Review the items you wish to adopt.</CardDescription>
+                <CardDescription>{t.cartDescription}</CardDescription>
             </CardHeader>
             <CardContent>
                 {isCartLoading ? (
@@ -237,19 +240,19 @@ export default function DashboardPage() {
                     </div>
                 ) : (
                     <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                         <p className="text-muted-foreground">Your cart is empty.</p>
-                         <Button variant="link" asChild><Link href="/crops">Explore crops to adopt</Link></Button>
+                         <p className="text-muted-foreground">{t.cartEmpty}</p>
+                         <Button variant="link" asChild><Link href="/crops">{t.exploreCropsToAdopt}</Link></Button>
                     </div>
                 )}
             </CardContent>
             {cartCrops.length > 0 && (
                 <CardFooter className="flex-col items-stretch gap-4 bg-secondary/30">
                     <div className="flex justify-between font-semibold">
-                        <span>Total</span>
+                        <span>{t.total}</span>
                         <span>₹{cartTotal.toLocaleString()}</span>
                     </div>
                      <Button size="lg" onClick={handleProceedToAdoption}>
-                        Proceed to Adopt ({cartCrops.length} item{cartCrops.length > 1 ? 's' : ''})
+                        {t.proceedToAdopt} ({cartCrops.length} {cartCrops.length > 1 ? t.items : t.item})
                     </Button>
                 </CardFooter>
             )}
@@ -266,20 +269,20 @@ export default function DashboardPage() {
             <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
                 <Link href="/nearby-farms">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Find Nearby Farms</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t.findNearbyFarms}</CardTitle>
                         <MapIcon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">Search Farms</div>
-                        <p className="text-xs text-muted-foreground">Explore a directory of all our partner farms.</p>
+                        <div className="text-2xl font-bold">{t.searchFarmsDesc.split(' ')[0]} {t.searchFarmsDesc.split(' ')[1]}</div>
+                        <p className="text-xs text-muted-foreground">{t.searchFarmsDesc}</p>
                     </CardContent>
                 </Link>
             </Card>
         </div>
         <Card className="lg:col-span-1 rounded-xl shadow-md row-start-1 lg:row-start-auto">
             <CardHeader>
-                <CardTitle>My Adopted Crops</CardTitle>
-                <CardDescription>An overview of the crops you are currently supporting.</CardDescription>
+                <CardTitle>{t.adoptedCropsTitle}</CardTitle>
+                <CardDescription>{t.adoptedCropsDescription}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 flex-grow">
                 {isLoading ? <p>Loading your crops...</p> : sponsoredCrops && sponsoredCrops.length > 0 ? sponsoredCrops.map(crop => crop && (
@@ -288,16 +291,16 @@ export default function DashboardPage() {
                         <Image src={crop.imageUrl} alt={crop.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" data-ai-hint={`${crop.type} plant`}/>
                         <div>
                             <p className="font-semibold">{crop.name}</p>
-                            <p className="text-sm text-muted-foreground">Adoption Goal Met!</p>
+                            <p className="text-sm text-muted-foreground">{t.adoptionGoalMet}</p>
                         </div>
                       </div>
                        <Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(crop)}>
                           <Download className="mr-2 h-4 w-4" />
-                          Invoice
+                          {t.invoice}
                       </Button>
                     </div>
                 )) : !connectionError && (
-                    <p className="text-sm text-muted-foreground">You haven't adopted any crops yet. Time to make a difference!</p>
+                    <p className="text-sm text-muted-foreground">{t.noAdoptedCrops}</p>
                 )}
                  {connectionError && (
                     <p className="text-sm text-muted-foreground">Your adopted crops could not be loaded due to a connection error.</p>
@@ -307,7 +310,7 @@ export default function DashboardPage() {
                  <Button asChild className="w-full">
                      <Link href="/crops">
                         <Search className="mr-2"/>
-                        Explore All Crops
+                        {t.exploreAllCrops}
                      </Link>
                  </Button>
             </CardFooter>

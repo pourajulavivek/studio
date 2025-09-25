@@ -2,7 +2,7 @@
 
 'use client'; 
 
-import { useState, useEffect, type FormEvent, type ChangeEvent, useRef } from 'react';
+import { useState, useEffect, type FormEvent, type ChangeEvent, useRef, useContext } from 'react';
 import { getUserById, getCropsByFarmer, addCrop, addUpdate, type Crop, type User } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +21,7 @@ import { auth, storage } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { handleSuggestPrice } from './ai-actions';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { LanguageContext, translations } from '@/context/language-context';
 
 
 type UpdateState = {
@@ -39,6 +40,9 @@ export default function FarmerDashboardPage() {
   const [isPostingUpdate, setIsPostingUpdate] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
+
 
   // State for AI Price Suggestion
   const [cropNameToSuggest, setCropNameToSuggest] = useState('');
@@ -284,18 +288,18 @@ export default function FarmerDashboardPage() {
     <div className="container mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-12 space-y-12">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl text-primary">Farmer Dashboard</h1>
-          <p className="text-lg text-muted-foreground">Welcome back, {farmer.name}!</p>
+          <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl text-primary">{t.farmerDashboardTitle}</h1>
+          <p className="text-lg text-muted-foreground">{t.welcomeBack}, {farmer.name}!</p>
         </div>
         <Button>
           <PlusCircle className="mr-2 h-5 w-5" />
-          Add New Crop
+          {t.addNewCrop}
         </Button>
       </div>
 
       {/* Your Crops Section */}
       <div>
-        <h2 className="text-2xl font-semibold mb-6">Your Active Crops</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t.yourActiveCrops}</h2>
         {crops.length > 0 ? (
           <div className="grid gap-8 md:grid-cols-2">
             {crops.map((crop) => {
@@ -316,7 +320,7 @@ export default function FarmerDashboardPage() {
                       <div className="flex items-center gap-2">
                         <Users className="h-5 w-5 text-muted-foreground" />
                         <div>
-                          <p className="font-semibold">{adopters} Adopters</p>
+                          <p className="font-semibold">{adopters} {t.adopters}</p>
                           <p className="text-muted-foreground">Estimated supporters</p>
                         </div>
                       </div>
@@ -324,23 +328,23 @@ export default function FarmerDashboardPage() {
                         <DollarSign className="h-5 w-5 text-muted-foreground" />
                         <div>
                           <p className="font-semibold">₹{crop.adoptionRaised.toLocaleString()}</p>
-                          <p className="text-muted-foreground">Funds raised</p>
+                          <p className="text-muted-foreground">{t.fundsRaised}</p>
                         </div>
                       </div>
                     </div>
                     <div>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="font-semibold text-primary">Funding Progress</span>
+                        <span className="font-semibold text-primary">{t.fundingProgress}</span>
                         <span>{progress.toFixed(0)}%</span>
                       </div>
                       <Progress value={progress} className="h-2" />
                     </div>
                     <Separator />
                     <div>
-                      <Label htmlFor={`update-${crop.id}`} className="font-semibold">Post an Update</Label>
+                      <Label htmlFor={`update-${crop.id}`} className="font-semibold">{t.postAnUpdate}</Label>
                        <Textarea 
                         id={`update-${crop.id}`} 
-                        placeholder={`Share news about your ${crop.name}...`} 
+                        placeholder={t.postUpdatePlaceholder.replace('{cropName}', crop.name)} 
                         className="mt-2"
                         value={currentUpdateState.text}
                         onChange={(e) => handleUpdateTextChange(crop.id, e.target.value)}
@@ -373,11 +377,11 @@ export default function FarmerDashboardPage() {
                             onClick={() => fileInputRefs.current[crop.id]?.click()}
                             disabled={isPosting}
                           >
-                              <UploadCloud className="mr-2 h-4 w-4"/> Attach Photo
+                              <UploadCloud className="mr-2 h-4 w-4"/> {t.attachPhoto}
                           </Button>
                           <Button className="w-full sm:w-auto" disabled={!canPost} onClick={() => handlePostUpdate(crop.id)}>
                             {isPosting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
-                            {isPosting ? 'Posting...' : 'Post Update'}
+                            {isPosting ? t.posting : t.postUpdate}
                           </Button>
                       </div>
                     </div>
@@ -389,8 +393,8 @@ export default function FarmerDashboardPage() {
         ) : (
           <Card className="rounded-xl shadow-md text-center py-12">
               <CardContent>
-                  <h3 className="text-xl font-semibold">No active crops yet</h3>
-                  <p className="text-muted-foreground mt-2">Use the form below to list your first crop for adoption!</p>
+                  <h3 className="text-xl font-semibold">{t.noActiveCrops}</h3>
+                  <p className="text-muted-foreground mt-2">{t.noActiveCropsDesc}</p>
               </CardContent>
           </Card>
         )}
@@ -398,15 +402,15 @@ export default function FarmerDashboardPage() {
       
       {/* Add New Crop Section */}
       <div>
-        <h2 className="text-2xl font-semibold mb-6">Upload a New Crop for Adoption</h2>
+        <h2 className="text-2xl font-semibold mb-6">{t.uploadNewCropTitle}</h2>
         <Card className="rounded-xl shadow-lg p-4 sm:p-6">
             <form ref={newCropFormRef} onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
-                    <Label htmlFor="cropName">Crop Name</Label>
+                    <Label htmlFor="cropName">{t.cropNameLabel}</Label>
                     <Input id="cropName" name="cropName" placeholder="e.g., Organic Cotton" required disabled={isSubmitting} value={cropNameToSuggest} onChange={(e) => setCropNameToSuggest(e.target.value)}/>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="cropType">Crop Type</Label>
+                    <Label htmlFor="cropType">{t.cropTypeLabel}</Label>
                     <Select name="cropType" required disabled={isSubmitting}>
                         <SelectTrigger id="cropType">
                             <SelectValue placeholder="Select type" />
@@ -419,7 +423,7 @@ export default function FarmerDashboardPage() {
                     </Select>
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="cropVariety">Crop Variety</Label>
+                    <Label htmlFor="cropVariety">{t.cropVarietyLabel}</Label>
                      <Select name="cropVariety" disabled={isSubmitting}>
                         <SelectTrigger id="cropVariety">
                             <SelectValue placeholder="Select variety" />
@@ -431,18 +435,18 @@ export default function FarmerDashboardPage() {
                     </Select>
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="quantity">Quantity (e.g., in kg, tons)</Label>
+                    <Label htmlFor="quantity">{t.quantityLabel}</Label>
                     <Input id="quantity" name="quantity" type="text" placeholder="e.g., 500 kg" disabled={isSubmitting} value={quantityToSuggest} onChange={(e) => setQuantityToSuggest(e.target.value)}/>
                 </div>
                 <div className="md:col-span-2 space-y-2">
-                    <Label htmlFor="description">Description</Label>
+                    <Label htmlFor="description">{t.descriptionLabel}</Label>
                     <Textarea id="description" name="description" placeholder="Tell sponsors about this crop..." required disabled={isSubmitting}/>
                 </div>
                 
                 {/* Adoption Goal */}
                  <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <div className="md:col-span-1">
-                        <Label htmlFor="suggestedPrice">AI Suggested Price (₹)</Label>
+                        <Label htmlFor="suggestedPrice">{t.aiPriceSuggestion}</Label>
                         <div className="relative">
                             <Input id="suggestedPrice" name="suggestedPrice" type="number" placeholder="Click 'Suggest'" readOnly value={suggestedPrice ?? ''}/>
                              {isSuggestingPrice && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-muted-foreground"/>}
@@ -451,11 +455,11 @@ export default function FarmerDashboardPage() {
                     <div className="md:col-span-1">
                         <Button type="button" variant="outline" className="w-full" onClick={onSuggestPrice} disabled={isSubmitting || isSuggestingPrice || !cropNameToSuggest || !quantityToSuggest}>
                             <Wand2 className="mr-2 h-4 w-4"/>
-                            Suggest Price
+                            {t.suggestPrice}
                         </Button>
                     </div>
                     <div className="md:col-span-1">
-                        <Label htmlFor="adoptionGoal">Your Adoption Goal (₹)</Label>
+                        <Label htmlFor="adoptionGoal">{t.yourAdoptionGoal}</Label>
                         <Input id="adoptionGoal" name="adoptionGoal" type="number" placeholder="e.g., 50000" required disabled={isSubmitting}/>
                     </div>
                 </div>
@@ -475,25 +479,25 @@ export default function FarmerDashboardPage() {
                 </div>
 
                 <div className="space-y-2">
-                    <Label htmlFor="harvestDate">Estimated Harvest Date</Label>
+                    <Label htmlFor="harvestDate">{t.estHarvestDate}</Label>
                     <Input id="harvestDate" name="harvestDate" type="date" required disabled={isSubmitting}/>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex items-center space-x-2">
                     <Checkbox id="readyForSale" name="readyForSale" disabled={isSubmitting}/>
                     <Label htmlFor="readyForSale" className="font-normal">
-                      Ready for sale
+                      {t.readyForSale}
                     </Label>
                   </div>
                    <div className="flex items-center space-x-2">
                     <Checkbox id="isOrganic" name="isOrganic" disabled={isSubmitting}/>
                     <Label htmlFor="isOrganic" className="font-normal">
-                      Is Organic
+                      {t.isOrganic}
                     </Label>
                   </div>
                 </div>
                 <div className="md:col-span-2 space-y-2">
-                    <Label>Crop Image</Label>
+                    <Label>{t.cropImage}</Label>
                     <div className="flex items-center justify-center w-full">
                         <Label
                             htmlFor="dropzone-file"
@@ -513,7 +517,7 @@ export default function FarmerDashboardPage() {
                         {isSubmitting ? (
                             <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Submitting...</>
                         ) : (
-                            <><PlusCircle className="mr-2"/> List Crop for Adoption</>
+                            <><PlusCircle className="mr-2"/> {t.listCropButton}</>
                         )}
                     </Button>
                 </div>
@@ -524,11 +528,3 @@ export default function FarmerDashboardPage() {
     </div>
   );
 }
-
-    
-
-    
-
-
-
-
