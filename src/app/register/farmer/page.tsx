@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -65,7 +66,7 @@ export default function FarmerRegistrationPage() {
 
         toast({
           title: 'Application Submitted!',
-          description: 'Thank you for registering. A verification email has been sent. Please log in.',
+          description: 'Thank you for registering. A verification email has been sent to your inbox. Please verify your email before logging in.',
         });
         router.push('/login');
 

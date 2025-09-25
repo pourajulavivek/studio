@@ -64,7 +64,7 @@ export default function AdopterRegistrationPage() {
         
         toast({
           title: 'Registration Successful!',
-          description: 'Your adopter account has been created. A verification email has been sent. Please log in.',
+          description: 'Your adopter account has been created. A verification email has been sent to your inbox. Please verify your email before logging in.',
         });
         router.push('/login');
 

@@ -122,7 +122,7 @@ export default function BulkBuyerRegistrationPage() {
 
         toast({
           title: 'Registration Submitted!',
-          description: 'Your bulk buyer account is created and pending verification. A verification email has been sent.',
+          description: 'Your bulk buyer account is created and pending verification. A verification email has been sent to your inbox. Please verify your email before logging in.',
         });
         router.push('/login');
 
