@@ -194,24 +194,28 @@ export default function Header() {
                   {label}
                 </Link>
               ))}
-                <Link
-                  href="/crops"
-                  className={cn(
-                    "transition-colors hover:text-foreground/80",
-                    pathname === "/crops" ? "text-foreground" : "text-foreground/60"
-                  )}
-                >
-                  Explore Crops
-                </Link>
-                 <Link
-                  href="/nearby-crops"
-                  className={cn(
-                    "transition-colors hover:text-foreground/80",
-                    pathname === "/nearby-crops" ? "text-foreground" : "text-foreground/60"
-                  )}
-                >
-                  Nearby Crops
-                </Link>
+              {!isLoading && authUser && (
+                <>
+                  <Link
+                    href="/crops"
+                    className={cn(
+                      "transition-colors hover:text-foreground/80",
+                      pathname === "/crops" ? "text-foreground" : "text-foreground/60"
+                    )}
+                  >
+                    Explore Crops
+                  </Link>
+                  <Link
+                    href="/nearby-crops"
+                    className={cn(
+                      "transition-colors hover:text-foreground/80",
+                      pathname === "/nearby-crops" ? "text-foreground" : "text-foreground/60"
+                    )}
+                  >
+                    Nearby Crops
+                  </Link>
+                </>
+              )}
           </nav>
         </div>
 
