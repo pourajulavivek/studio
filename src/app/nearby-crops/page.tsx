@@ -106,7 +106,7 @@ export default function NearbyCropsPage() {
                             farmer.latitude,
                             farmer.longitude
                         );
-                        return distance <= 20; // 20km radius
+                        return distance <= 45; // 45km radius
                     }
                     return false;
                 });
@@ -114,7 +114,7 @@ export default function NearbyCropsPage() {
                 setLocationFilteredCrops(nearbyCrops);
                 toast({
                     title: "Location Applied!",
-                    description: `Found ${nearbyCrops.length} crops within 20km of your location.`,
+                    description: `Found ${nearbyCrops.length} crops within 45km of your location.`,
                 });
                 setIsLocating(false);
             },
@@ -227,7 +227,7 @@ export default function NearbyCropsPage() {
             <Alert className="max-w-xl mx-auto">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle className="flex justify-between items-center">
-                    <span>Showing crops within 20km of your location.</span>
+                    <span>Showing crops within 45km of your location.</span>
                      <Button variant="ghost" size="icon" onClick={clearLocationFilter} className="h-6 w-6">
                         <X className="h-4 w-4" />
                     </Button>
