@@ -13,7 +13,7 @@ import type { FormEvent } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
@@ -45,10 +45,31 @@ export default function FarmerRegistrationPage() {
     const location = formData.get('location') as string;
     const story = formData.get('story') as string;
 
+    // --- Geolocation Simulation ---
+    const locationCoordinates: { [key: string]: { lat: number; lon: number } } = {
+        'jagtial': { lat: 18.7954, lon: 78.9313 },
+        'pune': { lat: 18.5204, lon: 73.8567 },
+        'hyderabad': { lat: 17.3850, lon: 78.4867 }, // Default
+    };
+
+    let farmerCoords = locationCoordinates['hyderabad']; // Default to Hyderabad
+    const locationLower = location.toLowerCase();
+
+    for (const key in locationCoordinates) {
+        if (locationLower.includes(key)) {
+            farmerCoords = locationCoordinates[key];
+            break;
+        }
+    }
+    // --- End Geolocation Simulation ---
+
 
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
+
+        // Update profile in Auth
+        await updateProfile(user, { displayName: fullName });
 
         // Store farmer details and role in Firestore
         await setDoc(doc(db, "users", user.uid), {
@@ -60,8 +81,8 @@ export default function FarmerRegistrationPage() {
             role: 'farmer',
             createdAt: new Date(),
             // Add mock coordinates for nearby search functionality
-            latitude: 17.3850, // Example: Hyderabad latitude
-            longitude: 78.4867, // Example: Hyderabad longitude
+            latitude: farmerCoords.lat,
+            longitude: farmerCoords.lon,
         });
         
         // Send verification email
@@ -117,8 +138,8 @@ export default function FarmerRegistrationPage() {
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="location">Farm Location</Label>
-                        <Input id="location" name="location" type="text" required placeholder="Rift Valley, Kenya" disabled={isLoading} />
+                        <Label htmlFor="location">Farm Location (City, State)</Label>
+                        <Input id="location" name="location" type="text" required placeholder="Jagtial, Telangana" disabled={isLoading} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="story">Your Story</Label>
@@ -127,11 +148,11 @@ export default function FarmerRegistrationPage() {
                      <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
                         <div className="space-y-2">
                         <Label htmlFor="password">Password</Label>
-                            <Input id="password" name="password" type="password" required placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} />
+                            <Input id="password" name="password" type="password" required placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} disabled={isLoading} />
                         </div>
                         <div className="space-y-2">
                         <Label htmlFor="confirm-password">Confirm Password</Label>
-                            <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={isLoading} />
+                            <Input id="confirm-password" name="confirm-password" type="password" required placeholder="••••••••" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} disabled={isLoading} />
                         </div>
                     </div>
                     <div>
