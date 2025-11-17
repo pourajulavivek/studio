@@ -310,7 +310,7 @@ export default function FarmerDashboardPage() {
               const canPost = (currentUpdateState.text.trim() !== '' || currentUpdateState.file !== null) && !isPosting;
 
               return (
-                <Card key={crop.id} className="rounded-xl shadow-md">
+                <Card key={crop.id} className="rounded-xl shadow-md transition-all hover:shadow-xl hover:-translate-y-1">
                   <CardHeader>
                     <CardTitle>{crop.name}</CardTitle>
                     <CardDescription>Listed on AgriAdopt</CardDescription>
@@ -391,7 +391,7 @@ export default function FarmerDashboardPage() {
             })}
           </div>
         ) : (
-          <Card className="rounded-xl shadow-md text-center py-12">
+          <Card className="rounded-xl shadow-md text-center py-12 transition-all hover:shadow-xl hover:-translate-y-1">
               <CardContent>
                   <h3 className="text-xl font-semibold">{t.noActiveCrops}</h3>
                   <p className="text-muted-foreground mt-2">{t.noActiveCropsDesc}</p>
@@ -403,7 +403,7 @@ export default function FarmerDashboardPage() {
       {/* Add New Crop Section */}
       <div>
         <h2 className="text-2xl font-semibold mb-6">{t.uploadNewCropTitle}</h2>
-        <Card className="rounded-xl shadow-lg p-4 sm:p-6">
+        <Card className="rounded-xl shadow-lg p-4 sm:p-6 transition-all hover:shadow-xl">
             <form ref={newCropFormRef} onSubmit={handleAddNewCrop} className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="cropName">{t.cropNameLabel}</Label>

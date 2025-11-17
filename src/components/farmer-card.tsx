@@ -20,7 +20,7 @@ export function FarmerCard({ farmer, images }: FarmerCardProps) {
   } : images.farmerPlaceholder;
 
   return (
-    <Card className="flex flex-col overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105">
+    <Card className="flex flex-col overflow-hidden rounded-xl shadow-lg transition-all hover:scale-105 hover:shadow-xl">
       <CardHeader className="p-0">
         <Image
           src={farmerImage.src}

@@ -98,7 +98,7 @@ export default function AdminPage() {
 
 
       {/* Farmer Registrations */}
-      <Card className="rounded-xl shadow-lg">
+      <Card className="rounded-xl shadow-lg transition-all hover:shadow-xl hover:-translate-y-1">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <UserCheck className="text-primary"/>
@@ -149,7 +149,7 @@ export default function AdminPage() {
       </Card>
 
       {/* Crop Post Monitoring */}
-      <Card className="rounded-xl shadow-lg">
+      <Card className="rounded-xl shadow-lg transition-all hover:shadow-xl hover:-translate-y-1">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Search className="text-primary"/>
@@ -200,7 +200,7 @@ export default function AdminPage() {
       </Card>
       
       {/* Handle Disputes/Queries */}
-      <Card className="rounded-xl shadow-lg">
+      <Card className="rounded-xl shadow-lg transition-all hover:shadow-xl hover:-translate-y-1">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MailWarning className="text-accent"/>

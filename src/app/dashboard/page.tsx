@@ -230,7 +230,7 @@ export default function DashboardPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-         <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
+         <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary hover:-translate-y-1">
             <Link href="/nearby-crops">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">{t.findNearbyCrops}</CardTitle>
@@ -304,7 +304,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-8">
-            <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary">
+            <Card className="rounded-xl shadow-md transition-all hover:shadow-xl hover:border-primary hover:-translate-y-1">
                 <Link href="/nearby-farms">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">{t.findNearbyFarms}</CardTitle>

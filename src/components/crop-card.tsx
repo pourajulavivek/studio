@@ -54,7 +54,7 @@ export function CropCard({ crop, farmer, images }: CropCardProps) {
   };
 
   return (
-    <Card className="overflow-hidden rounded-xl shadow-lg transition-transform hover:scale-105 flex flex-col">
+    <Card className="overflow-hidden rounded-xl shadow-lg transition-all hover:scale-105 hover:shadow-xl flex flex-col">
       <CardHeader className="p-0 relative">
         <Link href={`/crops/${crop.id}`}>
           <Image
