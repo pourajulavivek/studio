@@ -59,6 +59,9 @@ export default function FarmerRegistrationPage() {
             story,
             role: 'farmer',
             createdAt: new Date(),
+            // Add mock coordinates for nearby search functionality
+            latitude: 17.3850, // Example: Hyderabad latitude
+            longitude: 78.4867, // Example: Hyderabad longitude
         });
         
         // Send verification email
