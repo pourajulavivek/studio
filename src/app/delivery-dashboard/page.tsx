@@ -1,12 +1,17 @@
 
 'use client';
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { getUserById } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Truck, CheckCircle, Hourglass, MapPin, Package } from "lucide-react";
+import { Truck, CheckCircle, Hourglass, MapPin, Package, Loader2 } from "lucide-react";
 
 type DeliveryStatus = 'Pending' | 'Out for Delivery' | 'Delivered' | 'Cancelled';
 
@@ -67,16 +72,51 @@ const getStatusIcon = (status: DeliveryStatus) => {
     }
 }
 
+function DeliveryDashboardSkeleton() {
+  return (
+    <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
+        <div className="flex justify-center items-center h-96">
+            <Loader2 className="animate-spin h-12 w-12 text-primary" />
+        </div>
+    </div>
+  )
+}
+
 export default function DeliveryDashboardPage() {
     const [deliveries, setDeliveries] = useState(initialDeliveries);
+    const [isLoading, setIsLoading] = useState(true);
+    const router = useRouter();
+    const { toast } = useToast();
+    
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const profileData = await getUserById(user.uid);
+                if (profileData && profileData.role === 'deliveryPerson') {
+                    setIsLoading(false);
+                } else {
+                    toast({ title: "Access Denied", description: "You are not authorized to view the delivery dashboard.", variant: "destructive" });
+                    router.push('/dashboard');
+                }
+            } else {
+                router.push('/login');
+            }
+        });
+
+        return () => unsubscribe();
+    }, [router, toast]);
+
 
     const handleUpdateStatus = (id: string, newStatus: DeliveryStatus) => {
         setDeliveries(deliveries.map(d => d.id === id ? { ...d, status: newStatus } : d));
     };
 
+    if (isLoading) {
+      return <DeliveryDashboardSkeleton />
+    }
+
     const pendingCount = deliveries.filter(d => d.status === 'Pending').length;
     const completedCount = deliveries.filter(d => d.status === 'Delivered').length;
-    const outForDeliveryCount = deliveries.filter(d => d.status === 'Out for Delivery').length;
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
@@ -182,3 +222,5 @@ export default function DeliveryDashboardPage() {
     </div>
   );
 }
+
+    

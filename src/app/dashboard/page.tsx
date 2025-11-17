@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ImpactReportForm } from "./impact-report-form";
 import { MapPin, Map as MapIcon, Download, Trash2, ShoppingCart, Loader2, AlertCircle, Search } from "lucide-react";
-import { getCropById, type Crop } from "@/lib/data";
+import { getCropById, getUserById, type Crop } from "@/lib/data";
 import Image from 'next/image';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -17,6 +17,8 @@ import "jspdf-autotable";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/hooks/use-cart";
 import { LanguageContext, translations } from "@/context/language-context";
+import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 
 // Default sponsored crop IDs, used if nothing is in localStorage
@@ -31,16 +33,40 @@ export default function DashboardPage() {
   const { language } = useContext(LanguageContext);
   const t = translations[language];
   
-  const { cartCrops, isCartLoading, removeCropFromCart } = useCart();
+  const { cartCrops, isCartLoading, removeCropFromCart, authUser } = useCart();
   const cartTotal = cartCrops.reduce((sum, crop) => sum + crop.adoptionGoal, 0);
 
 
   useEffect(() => {
-    async function fetchDashboardData() {
-      setIsLoading(true);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        router.push('/login');
+        return;
+      }
+      
       try {
-        // Use localStorage to get the list of sponsored crops, falling back to default
-        const sponsoredCropIds = JSON.parse(localStorage.getItem('sponsoredCropIds') || JSON.stringify(defaultSponsoredCropIds));
+        const userProfile = await getUserById(user.uid);
+
+        // Redirect non-adopters to their correct dashboards
+        if (userProfile?.role === 'farmer') {
+            router.push('/farmer-dashboard');
+            return;
+        }
+        if (userProfile?.role === 'admin') {
+            router.push('/admin');
+            return;
+        }
+        if (userProfile?.role === 'bulkBuyer') {
+            router.push('/bulk-buyer-dashboard');
+            return;
+        }
+        if (userProfile?.role === 'deliveryPerson') {
+            router.push('/delivery-dashboard');
+            return;
+        }
+        
+        // Fetch dashboard data for adopters
+        const sponsoredCropIds = JSON.parse(localStorage.getItem(`sponsoredCrops_${user.uid}`) || JSON.stringify(defaultSponsoredCropIds));
 
         const cropsPromises = sponsoredCropIds.map((id: string) => getCropById(id));
         const results = await Promise.allSettled(cropsPromises);
@@ -63,9 +89,10 @@ export default function DashboardPage() {
       } finally {
         setIsLoading(false);
       }
-    }
-    fetchDashboardData();
-  }, []);
+    });
+
+    return () => unsubscribe();
+  }, [router]);
 
   const handleDownloadInvoice = (crop: Crop) => {
     const doc = new jsPDF();
@@ -114,7 +141,8 @@ export default function DashboardPage() {
   };
   
   const handleClearAdoptions = () => {
-    localStorage.removeItem('sponsoredCropIds');
+    if (!authUser) return;
+    localStorage.removeItem(`sponsoredCrops_${authUser.uid}`);
     setSponsoredCrops([]);
     toast({
         title: "Cleared Adoptions",
@@ -135,6 +163,16 @@ export default function DashboardPage() {
       router.push(`/adopt/${cartCrops[0].id}`);
     }
   };
+  
+  if (isLoading) {
+    return (
+      <div className="flex-1 space-y-8 p-4 pt-6 md:p-8">
+        <div className="flex justify-center items-center h-screen">
+          <Loader2 className="animate-spin h-12 w-12 text-primary" />
+        </div>
+      </div>
+    );
+  }
   
 
   return (
@@ -324,3 +362,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

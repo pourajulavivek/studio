@@ -1,23 +1,18 @@
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { getFarmers, getCrops, type User, type Crop, getUserById } from "@/lib/data";
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { UserCheck, XCircle, Trash2, ShieldCheck, Search, MailWarning, BarChartHorizontal } from "lucide-react";
-import { getFarmers, getCrops, type User, type Crop } from "@/lib/data";
+import { UserCheck, XCircle, Trash2, ShieldCheck, Search, MailWarning, BarChartHorizontal, Loader2 } from "lucide-react";
 import Link from "next/link";
 
 // Mock data for new farmer applications
@@ -33,9 +28,56 @@ const queries = [
   { id: 3, user: 'Adopter_Bob', subject: 'Website Bug Report', status: 'Resolved' },
 ];
 
-export default async function AdminPage() {
-  const farmers: User[] = await getFarmers();
-  const crops: Crop[] = await getCrops();
+function AdminDashboardSkeleton() {
+  return (
+    <div className="container mx-auto px-4 py-8 md:px-6 md:py-12 space-y-12">
+        <div className="flex justify-center items-center h-96">
+            <Loader2 className="animate-spin h-12 w-12 text-primary" />
+        </div>
+    </div>
+  )
+}
+
+export default function AdminPage() {
+  const [farmers, setFarmers] = useState<User[]>([]);
+  const [crops, setCrops] = useState<Crop[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const profileData = await getUserById(user.uid);
+          if (profileData && profileData.role === 'admin') {
+            const [farmersData, cropsData] = await Promise.all([
+              getFarmers(),
+              getCrops(),
+            ]);
+            setFarmers(farmersData);
+            setCrops(cropsData);
+            setIsLoading(false);
+          } else {
+            toast({ title: "Access Denied", description: "You must be an administrator to view this page.", variant: "destructive" });
+            router.push('/dashboard');
+          }
+        } catch (error) {
+          console.error("Failed to load admin data:", error);
+          toast({ title: "Error", description: "Could not load administrator data.", variant: "destructive" });
+          router.push('/dashboard');
+        }
+      } else {
+        router.push('/login');
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router, toast]);
+  
+  if (isLoading) {
+    return <AdminDashboardSkeleton />;
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12 space-y-12">
@@ -201,3 +243,5 @@ export default async function AdminPage() {
     </div>
   );
 }
+
+    
