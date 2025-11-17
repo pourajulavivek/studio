@@ -14,6 +14,9 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 function ProfileSkeleton() {
   return (
@@ -55,6 +58,13 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isCreatingProfile, setIsCreatingProfile] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+
+  // Form state
+  const [name, setName] = useState('');
+  const [location, setLocation] = useState('');
+  const [story, setStory] = useState('');
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -64,6 +74,9 @@ export default function ProfilePage() {
           const userData = await getUserById(currentUser.uid);
           if (userData) {
             setUser(userData);
+            setName(userData.name);
+            setLocation(userData.location || '');
+            setStory(userData.story || '');
           } else {
             setError('Could not find user profile data.');
           }
@@ -106,7 +119,6 @@ export default function ProfilePage() {
           await updateUser(authUser.uid, { imageUrl: downloadURL });
 
           // Update local state to re-render immediately
-          setAuthUser({ ...authUser, photoURL: downloadURL });
           setUser(prev => prev ? { ...prev, imageUrl: downloadURL } : null);
 
           toast({
@@ -159,6 +171,34 @@ export default function ProfilePage() {
     }
   };
 
+  const handleSaveChanges = async () => {
+    if (!authUser || !user) return;
+    setIsUploading(true); // Re-use isUploading state for general saving
+
+    const updatedData: Partial<User> = { name };
+    if (user.role === 'farmer') {
+      updatedData.location = location;
+      updatedData.story = story;
+    }
+
+    try {
+      await updateUser(authUser.uid, updatedData);
+      
+      // Update local state
+      setUser(prev => prev ? { ...prev, ...updatedData } : null);
+      if (authUser.displayName !== name) {
+        await updateProfile(authUser, { displayName: name });
+      }
+      
+      toast({ title: 'Profile Updated!', description: 'Your changes have been saved.' });
+      setIsEditing(false);
+    } catch (error) {
+      toast({ title: 'Update Failed', description: 'Could not save your changes.', variant: 'destructive'});
+      console.error(error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   if (isLoading) {
     return <ProfileSkeleton />;
@@ -220,8 +260,8 @@ export default function ProfilePage() {
         <CardHeader className="items-center text-center p-6 bg-secondary/20">
           <div className="relative">
             <Avatar className="h-24 w-24 border-4 border-background shadow-md">
-              <AvatarImage src={user.imageUrl || authUser.photoURL || ''} alt={user.name} />
-              <AvatarFallback className="text-3xl">{user.name?.[0].toUpperCase()}</AvatarFallback>
+              <AvatarImage src={user.imageUrl || ''} alt={user.name} />
+              <AvatarFallback className="text-3xl">{name?.[0].toUpperCase()}</AvatarFallback>
             </Avatar>
              <input 
                 type="file" 
@@ -229,20 +269,27 @@ export default function ProfilePage() {
                 onChange={handleFileChange} 
                 className="hidden"
                 accept="image/png, image/jpeg"
-                disabled={isUploading}
+                disabled={isUploading || isEditing}
             />
             <Button 
                 variant="outline" 
                 size="icon" 
                 className="absolute bottom-0 right-0 rounded-full h-8 w-8 bg-background"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
+                disabled={isUploading || isEditing}
             >
               {isUploading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Camera className="h-4 w-4"/>}
             </Button>
           </div>
-          <div className="mt-4">
-            <CardTitle className="text-3xl">{user.name}</CardTitle>
+          <div className="mt-4 w-full">
+             {isEditing ? (
+                 <div className="space-y-2">
+                    <Label htmlFor="name" className="sr-only">Name</Label>
+                    <Input id="name" value={name} onChange={e => setName(e.target.value)} className="text-3xl font-bold text-center h-auto p-1"/>
+                 </div>
+             ) : (
+                <CardTitle className="text-3xl">{name}</CardTitle>
+             )}
             <CardDescription className="flex items-center justify-center gap-2 mt-2">
               <Mail className="h-4 w-4" /> {user.email}
             </CardDescription>
@@ -263,32 +310,58 @@ export default function ProfilePage() {
                     <span className="ml-2 text-foreground/80">{new Date(user.createdAt.seconds * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                 </div>
             </div>
-             {user.role === 'farmer' && user.location && (
-                 <div className="flex items-start gap-4">
-                    <MapPin className="h-5 w-5 text-muted-foreground mt-1" />
-                    <div>
-                        <p className="font-semibold">Location:</p>
-                        <p className="text-foreground/80">{user.location}</p>
+             {user.role === 'farmer' && (
+                 <>
+                    <div className="flex items-start gap-4">
+                        <MapPin className="h-5 w-5 text-muted-foreground mt-1" />
+                        {isEditing ? (
+                             <div className="w-full space-y-2">
+                                <Label htmlFor="location">Location</Label>
+                                <Input id="location" value={location} onChange={e => setLocation(e.target.value)} />
+                             </div>
+                        ) : (
+                             <div>
+                                <p className="font-semibold">Location:</p>
+                                <p className="text-foreground/80">{location}</p>
+                            </div>
+                        )}
                     </div>
-                </div>
-             )}
-              {user.role === 'farmer' && user.story && (
-                 <div className="flex items-start gap-4">
-                    <BookText className="h-5 w-5 text-muted-foreground mt-1" />
-                    <div>
-                        <p className="font-semibold">My Story:</p>
-                        <p className="text-foreground/80">{user.story}</p>
+                     <div className="flex items-start gap-4">
+                        <BookText className="h-5 w-5 text-muted-foreground mt-1" />
+                        {isEditing ? (
+                             <div className="w-full space-y-2">
+                                <Label htmlFor="story">My Story</Label>
+                                <Textarea id="story" value={story} onChange={e => setStory(e.target.value)} rows={4} />
+                             </div>
+                        ) : (
+                             <div>
+                                <p className="font-semibold">My Story:</p>
+                                <p className="text-foreground/80">{story}</p>
+                            </div>
+                        )}
                     </div>
-                </div>
+                 </>
              )}
         </CardContent>
         <CardFooter className="p-6 flex justify-between items-center bg-secondary/20">
             <Button variant="outline" asChild>
                 <Link href={getDashboardHref()}>Back to Dashboard</Link>
             </Button>
-             <Button disabled>Edit Profile</Button>
+            {isEditing ? (
+                <div className="flex gap-2">
+                    <Button variant="ghost" onClick={() => setIsEditing(false)} disabled={isUploading}>Cancel</Button>
+                    <Button onClick={handleSaveChanges} disabled={isUploading}>
+                        {isUploading && <Loader2 className="mr-2 animate-spin"/>}
+                        Save Changes
+                    </Button>
+                </div>
+            ) : (
+                <Button onClick={() => setIsEditing(true)}>Edit Profile</Button>
+            )}
         </CardFooter>
       </Card>
     </div>
   );
 }
+
+    
