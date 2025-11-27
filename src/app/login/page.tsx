@@ -79,6 +79,8 @@ export default function LoginPage() {
         router.push('/admin');
       } else if (userProfile?.role === 'bulkBuyer') {
         router.push('/bulk-buyer-dashboard');
+      } else if (userProfile?.role === 'deliveryPerson') {
+        router.push('/delivery-dashboard');
       } else {
         router.push('/dashboard');
       }
