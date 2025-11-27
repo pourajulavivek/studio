@@ -97,7 +97,7 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                     <Badge variant="secondary">{crop.type}</Badge>
                     {crop.isOrganic && (
                          <Badge variant="outline" className="flex items-center gap-1">
-                            <CheckCircle className="h-3 w-3 text-primary"/>
+                            <CheckCircle className="h-3 w-3 text-accent"/>
                             Organic
                         </Badge>
                     )}
@@ -251,7 +251,7 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
                                 </div>
                             </div>
                         </div>
-                        <Button onClick={handleAddToCart} size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                        <Button onClick={handleAddToCart} size="lg" className="w-full">
                            <ShoppingCart className="mr-2 h-5 w-5"/>Add to Cart
                         </Button>
                     </CardContent>

@@ -68,7 +68,7 @@ export function CropCard({ crop, farmer, images }: CropCardProps) {
         </Link>
         {crop.isOrganic && (
             <Badge variant="secondary" className="absolute top-2 right-2 flex items-center gap-1">
-                <CheckCircle className="h-3 w-3 text-primary"/>
+                <CheckCircle className="h-3 w-3 text-accent"/>
                 Organic
             </Badge>
         )}
@@ -98,7 +98,7 @@ export function CropCard({ crop, farmer, images }: CropCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button onClick={handleAddToCart} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isInCart}>
+        <Button onClick={handleAddToCart} className="w-full" disabled={isInCart}>
             {isInCart ? 'Already in Cart' : 'Add to Cart'} <ShoppingCart className="ml-2 h-4 w-4" />
         </Button>
       </CardFooter>

@@ -170,7 +170,7 @@ export default function Home() {
                 {t.heroSubtitle}
               </p>
               <div className="mt-10 flex flex-wrap gap-4 justify-center">
-                <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg")}>
+                <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg")}>
                   {t.exploreCrops} <Sprout className="ml-2 h-5 w-5" />
                 </Link>
                 <Link href="#how-it-works" className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "shadow-lg")}>
@@ -305,7 +305,7 @@ export default function Home() {
               </p>
               {isClient && <form className="mt-6 flex max-w-md gap-x-4 mx-auto">
                 <Input type="email" placeholder={t.newsletterPlaceholder} required className="min-w-0 flex-auto"/>
-                <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                <Button type="submit">
                   {t.subscribe}
                 </Button>
               </form>}

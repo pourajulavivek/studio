@@ -179,7 +179,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
         <div className="lg:col-span-3">
             <Card className="rounded-xl shadow-lg p-4 sm:p-6">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><HandCoins className="text-accent"/> Your Support</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><HandCoins className="text-primary"/> Your Support</CardTitle>
                     <CardDescription>
                         Your support of ₹{crop.adoptionGoal.toLocaleString()} will fully fund this crop.
                         Remaining goal: ₹{(crop.adoptionGoal - crop.adoptionRaised).toLocaleString()}
@@ -206,7 +206,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                             <div className="flex items-center space-x-2 rounded-md border p-3">
                                 <RadioGroupItem value="donate" id="donate" />
                                 <Label htmlFor="donate" className="flex items-center gap-2 font-normal">
-                                    <Gift className="w-5 h-5 text-primary" />
+                                    <Gift className="w-5 h-5 text-accent" />
                                     <span>Donate my share of the harvest to the local community.</span>
                                 </Label>
                             </div>
@@ -223,7 +223,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                      <div>
                         <Label className="font-semibold">Payment Method</Label>
                          <p className="text-sm text-muted-foreground mt-2">
-                           You will be redirected to a secure payment gateway (e.g., Razorpay, Stripe) to complete your transaction.
+                           You will be redirected to a secure payment gateway (e.g., Razorpay, PhonePe, or UPI) to complete your transaction.
                          </p>
                         <Button 
                             variant="default" 
