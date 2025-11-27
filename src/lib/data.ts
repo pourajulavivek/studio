@@ -2,6 +2,7 @@
 import { db } from './firebase';
 import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc, orderBy, limit } from 'firebase/firestore';
 import placeholderImages from '@/app/lib/placeholder-images.json';
+import { geohashQueryBounds, distanceBetween } from 'geofire-common';
 
 export type User = {
     id: string;
@@ -12,6 +13,7 @@ export type User = {
     location?: string;
     latitude?: number;
     longitude?: number;
+    geohash?: string; // For GeoFire queries
     story?: string;
     createdAt: any;
     imageUrl?: string;
@@ -213,6 +215,51 @@ export async function addRecurringOrderTemplate(templateData: Omit<RecurringOrde
   } catch (error) {
     throw handleFirestoreError(error, 'adding a new recurring order template');
   }
+}
+
+export async function getNearbyFarmers(center: [number, number], radiusInM: number): Promise<User[]> {
+    try {
+        const radiusInKm = radiusInM / 1000;
+        const bounds = geohashQueryBounds(center, radiusInM);
+        const promises: Promise<any>[] = [];
+        
+        for (const b of bounds) {
+            const q = query(
+                collection(db, 'users'),
+                where('role', '==', 'farmer'),
+                orderBy('geohash'),
+                where('geohash', '>=', b[0]),
+                where('geohash', '<=', b[1])
+            );
+            promises.push(getDocs(q));
+        }
+        
+        const snapshots = await Promise.all(promises);
+        const matchingDocs: User[] = [];
+        const seenIds = new Set();
+        
+        snapshots.forEach(snap => {
+            snap.forEach((doc: { id: any; data: () => any; }) => {
+                if (seenIds.has(doc.id)) return;
+                seenIds.add(doc.id);
+
+                const farmer = { id: doc.id, ...doc.data() } as User;
+                
+                if (farmer.latitude && farmer.longitude) {
+                    const docCoords: [number, number] = [farmer.latitude, farmer.longitude];
+                    const distanceInKm = distanceBetween(docCoords, center);
+                    
+                    if (distanceInKm <= radiusInKm) {
+                        matchingDocs.push(farmer);
+                    }
+                }
+            });
+        });
+        
+        return matchingDocs;
+    } catch(error) {
+        throw handleFirestoreError(error, `querying nearby farmers`);
+    }
 }
 
 

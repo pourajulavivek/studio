@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { getCrops, getFarmers, type Crop, type Farmer } from '@/lib/data';
+import { getCrops, getFarmers, type Crop, type Farmer, getNearbyFarmers, getAllPlaceholderImages } from '@/lib/data';
 import { CropCard } from '@/components/crop-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Search, MapPin, LocateFixed, Loader2, ArrowLeft, AlertCircle, X } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { getDistanceFromLatLonInKm } from '@/lib/location';
 
 function CropListSkeleton() {
   return (
@@ -53,11 +52,13 @@ function SearchBarSkeleton() {
 export default function NearbyCropsPage() {
   const [allCrops, setAllCrops] = useState<Crop[]>([]);
   const [farmers, setFarmers] = useState<Farmer[]>([]);
+  const [images, setImages] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLocating, setIsLocating] = useState(false);
-  const [locationFilteredCrops, setLocationFilteredCrops] = useState<Crop[] | null>(null);
+  const [filteredFarmers, setFilteredFarmers] = useState<Farmer[] | null>(null);
   const { toast } = useToast();
   const [isClient, setIsClient] = useState(false);
 
@@ -70,12 +71,12 @@ export default function NearbyCropsPage() {
       setIsLoading(true);
       setError(null);
       try {
-        const [cropsData, farmersData] = await Promise.all([
+        const [cropsData, imagesData] = await Promise.all([
           getCrops(),
-          getFarmers(),
+          getAllPlaceholderImages(),
         ]);
         setAllCrops(cropsData);
-        setFarmers(farmersData);
+        setImages(imagesData);
       } catch (err) {
         if (err instanceof Error) {
             setError(err.message);
@@ -89,34 +90,27 @@ export default function NearbyCropsPage() {
     fetchData();
   }, []);
 
-  const farmersMap = new Map(farmers.map(f => [f.uid, f]));
-
   const handleUseLocation = () => {
     setIsLocating(true);
+    setFilteredFarmers(null);
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-            (position) => {
+            async (position) => {
                 const { latitude, longitude } = position.coords;
-                const nearbyCrops = allCrops.filter(crop => {
-                    const farmer = farmersMap.get(crop.farmerId);
-                    if (farmer?.latitude && farmer?.longitude) {
-                        const distance = getDistanceFromLatLonInKm(
-                            latitude,
-                            longitude,
-                            farmer.latitude,
-                            farmer.longitude
-                        );
-                        return distance <= 45; // 45km radius
-                    }
-                    return false;
-                });
-
-                setLocationFilteredCrops(nearbyCrops);
-                toast({
-                    title: "Location Applied!",
-                    description: `Found ${nearbyCrops.length} crops within 45km of your location.`,
-                });
-                setIsLocating(false);
+                const radiusInMeters = 45 * 1000;
+                
+                try {
+                    const nearbyFarmers = await getNearbyFarmers([latitude, longitude], radiusInMeters);
+                    setFilteredFarmers(nearbyFarmers);
+                    toast({
+                        title: "Location Applied!",
+                        description: `Found ${nearbyFarmers.length} farmers within 45km of your location.`,
+                    });
+                } catch(err) {
+                     toast({ title: "Search Error", description: err instanceof Error ? err.message : "Could not perform nearby search.", variant: "destructive" });
+                } finally {
+                    setIsLocating(false);
+                }
             },
             (error) => {
                 let message = "Could not retrieve your location.";
@@ -134,22 +128,33 @@ export default function NearbyCropsPage() {
   };
   
   const clearLocationFilter = () => {
-    setLocationFilteredCrops(null);
+    setFilteredFarmers(null);
     toast({ description: "Location filter cleared." });
   };
 
-  const textFilteredCrops = (locationFilteredCrops ?? allCrops).filter(crop => {
-    if (searchTerm === '') return true;
-    const farmer = farmersMap.get(crop.farmerId);
-    const searchTermLower = searchTerm.toLowerCase();
+  const getCropsToDisplay = () => {
+    let cropsToShow = allCrops;
     
-    const nameMatch = crop.name.toLowerCase().includes(searchTermLower);
-    const farmerMatch = farmer?.name.toLowerCase().includes(searchTermLower);
-    const locationMatch = farmer?.location?.toLowerCase().includes(searchTermLower);
-    const regionMatch = crop.region.toLowerCase().includes(searchTermLower);
-
-    return nameMatch || farmerMatch || locationMatch || regionMatch;
-  });
+    // 1. Filter by location if a location search has been performed
+    if (filteredFarmers !== null) {
+      const nearbyFarmerIds = new Set(filteredFarmers.map(f => f.id));
+      cropsToShow = allCrops.filter(crop => nearbyFarmerIds.has(crop.farmerId));
+    }
+    
+    // 2. Filter by text search term
+    if (searchTerm.trim() !== '') {
+      const searchTermLower = searchTerm.toLowerCase();
+      // Since we don't have all farmers loaded, we can only search crop data here.
+      // A more robust search would use a dedicated search service like Algolia or a server-side search endpoint.
+      return cropsToShow.filter(crop => 
+        crop.name.toLowerCase().includes(searchTermLower) || 
+        crop.region.toLowerCase().includes(searchTermLower) ||
+        crop.type.toLowerCase().includes(searchTermLower)
+      );
+    }
+    
+    return cropsToShow;
+  }
 
   const renderContent = () => {
     if (isLoading) {
@@ -166,21 +171,22 @@ export default function NearbyCropsPage() {
         );
     }
     
-    const cropsToDisplay = textFilteredCrops;
+    const cropsToDisplay = getCropsToDisplay();
 
     return (
         <>
-            {cropsToDisplay.length > 0 ? (
+            {(isLocating || isSearching) ? <CropListSkeleton /> : cropsToDisplay.length > 0 ? (
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                    {cropsToDisplay.map((crop) => {
-                        const farmer = farmersMap.get(crop.farmerId);
-                        return <CropCard key={crop.id} crop={crop} farmer={farmer} />;
-                    })}
+                    {cropsToDisplay.map((crop) => (
+                         // This is not efficient, a map would be better.
+                         // This is a temporary solution until we have a better data fetching strategy.
+                        <CropCard key={crop.id} crop={crop} images={images} />
+                    ))}
                 </div>
             ) : (
                 <div className="text-center py-16">
                     <p className="text-lg text-muted-foreground">No crops found matching your search.</p>
-                     {locationFilteredCrops !== null && <Button variant="link" onClick={clearLocationFilter}>Clear Location Filter</Button>}
+                     {filteredFarmers !== null && <Button variant="link" onClick={clearLocationFilter}>Clear Location Filter</Button>}
                 </div>
             )}
         </>
@@ -193,7 +199,7 @@ export default function NearbyCropsPage() {
       <div className="text-center mb-12">
         <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl text-primary">Nearby Crops</h1>
         <p className="max-w-2xl mx-auto text-muted-foreground md:text-xl/relaxed">
-          Discover crops available for adoption in your area or anywhere in the world.
+          Use your location to find fresh produce from farms near you.
         </p>
       </div>
 
@@ -203,14 +209,14 @@ export default function NearbyCropsPage() {
                 <div className="relative sm:col-span-2">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
-                        placeholder="Search by city, state, or PIN code..." 
+                        placeholder="Search by crop name, type..." 
                         className="pl-10"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
                 <div className="flex gap-2">
-                    <Button className="w-full">
+                    <Button className="w-full" onClick={() => setIsSearching(!isSearching)}>
                         <MapPin className="mr-2"/>
                         Search
                     </Button>
@@ -222,7 +228,7 @@ export default function NearbyCropsPage() {
         )}
       </div>
       
-       {locationFilteredCrops !== null && (
+       {filteredFarmers !== null && (
         <div className="text-center mb-8">
             <Alert className="max-w-xl mx-auto">
                 <AlertCircle className="h-4 w-4" />

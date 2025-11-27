@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
+import { geohashForLocation } from 'geofire-common';
 
 
 export default function FarmerRegistrationPage() {
@@ -61,6 +62,10 @@ export default function FarmerRegistrationPage() {
             break;
         }
     }
+
+    const lat = farmerCoords.lat;
+    const lon = farmerCoords.lon;
+    const geohash = geohashForLocation([lat, lon]);
     // --- End Geolocation Simulation ---
 
 
@@ -80,9 +85,9 @@ export default function FarmerRegistrationPage() {
             story,
             role: 'farmer',
             createdAt: new Date(),
-            // Add mock coordinates for nearby search functionality
-            latitude: farmerCoords.lat,
-            longitude: farmerCoords.lon,
+            latitude: lat,
+            longitude: lon,
+            geohash: geohash,
         });
         
         // Send verification email
