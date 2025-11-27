@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Mail, User as UserIcon, Calendar, MapPin, BookText, Camera, Loader2 } from 'lucide-react';
+import { Mail, User as UserIcon, Calendar, MapPin, BookText, Camera, Loader2, LocateFixed } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +17,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { geohashForLocation } from 'geofire-common';
 
 function ProfileSkeleton() {
   return (
@@ -54,6 +55,7 @@ export default function ProfilePage() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -64,6 +66,7 @@ export default function ProfilePage() {
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [story, setStory] = useState('');
+  const [coords, setCoords] = useState<{ lat: number, lon: number} | null>(null);
 
 
   useEffect(() => {
@@ -77,6 +80,9 @@ export default function ProfilePage() {
             setName(userData.name);
             setLocation(userData.location || '');
             setStory(userData.story || '');
+            if (userData.latitude && userData.longitude) {
+              setCoords({ lat: userData.latitude, lon: userData.longitude });
+            }
           } else {
             setError('Could not find user profile data.');
           }
@@ -171,13 +177,43 @@ export default function ProfilePage() {
     }
   };
 
+  const handleUseLocation = () => {
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setCoords({ lat: latitude, lon: longitude });
+        setLocation(`Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`);
+        setIsLocating(false);
+        toast({
+          title: "Location Fetched",
+          description: "Your current location has been set. You can edit the name manually.",
+        });
+      },
+      (error) => {
+        setIsLocating(false);
+        toast({
+          title: "Location Error",
+          description: "Could not retrieve your location. Please check your browser permissions.",
+          variant: "destructive",
+        });
+      }
+    );
+  };
+
   const handleSaveChanges = async () => {
     if (!authUser || !user) return;
     setIsUploading(true); // Re-use isUploading state for general saving
 
-    const updatedData: Partial<User> = { name };
+    const updatedData: Partial<User> = { name, location };
+
+    if (coords) {
+      updatedData.latitude = coords.lat;
+      updatedData.longitude = coords.lon;
+      updatedData.geohash = geohashForLocation([coords.lat, coords.lon]);
+    }
+
     if (user.role === 'farmer') {
-      updatedData.location = location;
       updatedData.story = story;
     }
 
@@ -310,22 +346,29 @@ export default function ProfilePage() {
                     <span className="ml-2 text-foreground/80">{new Date(user.createdAt.seconds * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                 </div>
             </div>
+            
+             <div className="flex items-start gap-4">
+                <MapPin className="h-5 w-5 text-muted-foreground mt-1" />
+                {isEditing ? (
+                      <div className="w-full space-y-2">
+                        <Label htmlFor="location">Location</Label>
+                        <div className="flex gap-2">
+                          <Input id="location" value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g., Pune, Maharashtra" />
+                          <Button variant="outline" size="icon" onClick={handleUseLocation} disabled={isLocating}>
+                            {isLocating ? <Loader2 className="animate-spin h-4 w-4" /> : <LocateFixed className="h-4 w-4"/>}
+                          </Button>
+                        </div>
+                      </div>
+                ) : (
+                      <div>
+                        <p className="font-semibold">Location:</p>
+                        <p className="text-foreground/80">{location || 'Not set'}</p>
+                    </div>
+                )}
+            </div>
+
              {user.role === 'farmer' && (
                  <>
-                    <div className="flex items-start gap-4">
-                        <MapPin className="h-5 w-5 text-muted-foreground mt-1" />
-                        {isEditing ? (
-                             <div className="w-full space-y-2">
-                                <Label htmlFor="location">Location</Label>
-                                <Input id="location" value={location} onChange={e => setLocation(e.target.value)} />
-                             </div>
-                        ) : (
-                             <div>
-                                <p className="font-semibold">Location:</p>
-                                <p className="text-foreground/80">{location}</p>
-                            </div>
-                        )}
-                    </div>
                      <div className="flex items-start gap-4">
                         <BookText className="h-5 w-5 text-muted-foreground mt-1" />
                         {isEditing ? (
@@ -363,5 +406,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
