@@ -50,6 +50,7 @@ export default function FarmerRegistrationPage() {
     const locationCoordinates: { [key: string]: { lat: number; lon: number } } = {
         'jagtial': { lat: 18.7954, lon: 78.9313 },
         'pune': { lat: 18.5204, lon: 73.8567 },
+        'kompally': { lat: 17.5333, lon: 78.4833 },
         'hyderabad': { lat: 17.3850, lon: 78.4867 }, // Default
     };
 
@@ -144,7 +145,7 @@ export default function FarmerRegistrationPage() {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="location">Farm Location (City, State)</Label>
-                        <Input id="location" name="location" type="text" required placeholder="Jagtial, Telangana" disabled={isLoading} />
+                        <Input id="location" name="location" type="text" required placeholder="Kompally, Telangana" disabled={isLoading} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="story">Your Story</Label>
