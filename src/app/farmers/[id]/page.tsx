@@ -1,4 +1,5 @@
 
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getUserById, getCropsByFarmer, type User, type Crop, getAllPlaceholderImages } from '@/lib/data';
@@ -70,6 +71,11 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
       </div>
     )
   }
+  
+  const plainFarmer = {
+    ...farmer,
+    createdAt: farmer.createdAt.toDate().toISOString(),
+  };
 
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12">
@@ -144,7 +150,7 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
         {crops.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {crops.map((crop) => (
-              <CropCard key={crop.id} crop={crop} farmer={farmer} images={images} />
+              <CropCard key={crop.id} crop={crop} farmer={plainFarmer} images={images} />
             ))}
           </div>
         ) : (
