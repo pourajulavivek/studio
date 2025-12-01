@@ -1,4 +1,5 @@
 
+
 import { db } from './firebase';
 import { collection, getDocs, query, where, getDoc, doc, addDoc, updateDoc, setDoc, orderBy, limit } from 'firebase/firestore';
 import placeholderImages from '@/app/lib/placeholder-images.json';
@@ -79,6 +80,19 @@ export type RecurringOrderTemplate = {
     createdAt: any;
 }
 
+export type Adoption = {
+  id: string;
+  adopterId: string;
+  adopterName: string;
+  cropId: string;
+  cropName: string;
+  farmerId: string;
+  amount: number;
+  status: 'pending' | 'approved' | 'denied';
+  createdAt: any;
+};
+
+
 export async function getAllPlaceholderImages() {
   return placeholderImages;
 }
@@ -119,14 +133,19 @@ function handleFirestoreError(error: any, context: string): Error {
 
 
 // Generic fetch function with improved error handling
-async function fetchCollection<T>(collectionName: string): Promise<T[]> {
+async function fetchCollection<T>(collectionName: string, options: { orderBy?: string, direction?: 'asc' | 'desc' } = {}): Promise<T[]> {
     try {
-        const querySnapshot = await getDocs(collection(db, collectionName));
+        const collectionRef = collection(db, collectionName);
+        const q = options.orderBy 
+            ? query(collectionRef, orderBy(options.orderBy, options.direction || 'asc'))
+            : collectionRef;
+        const querySnapshot = await getDocs(q);
         return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as T));
     } catch (error) {
         throw handleFirestoreError(error, `fetching (listing) collection '${collectionName}'`);
     }
 }
+
 
 async function fetchDocumentById<T>(collectionName: string, id: string): Promise<T | null> {
     try {
@@ -216,6 +235,39 @@ export async function addRecurringOrderTemplate(templateData: Omit<RecurringOrde
     throw handleFirestoreError(error, 'adding a new recurring order template');
   }
 }
+
+export async function addAdoption(adoptionData: Omit<Adoption, 'id'>): Promise<Adoption> {
+  try {
+    const docRef = await addDoc(collection(db, 'adoptions'), adoptionData);
+    return { id: docRef.id, ...adoptionData };
+  } catch (error) {
+    throw handleFirestoreError(error, 'adding a new adoption record');
+  }
+}
+
+export async function updateAdoptionStatus(adoptionId: string, status: 'approved' | 'denied'): Promise<void> {
+  try {
+    const adoptionRef = doc(db, 'adoptions', adoptionId);
+    await updateDoc(adoptionRef, { status });
+  } catch (error) {
+    throw handleFirestoreError(error, `updating adoption status for '${adoptionId}'`);
+  }
+}
+
+export async function getAdoptions(status?: 'pending' | 'approved' | 'denied'): Promise<Adoption[]> {
+  try {
+    const adoptionsRef = collection(db, 'adoptions');
+    const q = status 
+      ? query(adoptionsRef, where('status', '==', status), orderBy('createdAt', 'desc'))
+      : query(adoptionsRef, orderBy('createdAt', 'desc'));
+    
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Adoption));
+  } catch (error) {
+    throw handleFirestoreError(error, `querying adoptions with status '${status}'`);
+  }
+}
+
 
 export async function getNearbyFarmers(center: [number, number], radiusInM: number): Promise<User[]> {
     try {

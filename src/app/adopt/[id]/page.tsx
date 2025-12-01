@@ -4,7 +4,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { notFound } from 'next/navigation';
-import { getCropById, getFarmerById } from '@/lib/data';
+import { getCropById, getFarmerById, addAdoption, getUserById } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,8 @@ import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Crop, User } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
+import { onAuthStateChanged, type User as AuthUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 
 type AdoptPageProps = {
@@ -30,10 +32,27 @@ export default function AdoptPage({ params }: AdoptPageProps) {
   const { toast } = useToast();
   const [crop, setCrop] = useState<Crop | null>(null);
   const [farmer, setFarmer] = useState<User | null>(null);
+  const [adopter, setAdopter] = useState<User | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
   const { removeCropFromCart } = useCart();
+  const [adoptionAmount, setAdoptionAmount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setAuthUser(user);
+        const adopterData = await getUserById(user.uid);
+        setAdopter(adopterData);
+      } else {
+        router.push('/login');
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
 
   useEffect(() => {
     async function fetchData(id: string) {
@@ -54,6 +73,14 @@ export default function AdoptPage({ params }: AdoptPageProps) {
   }, [params.id]);
 
   const handleSimulatePayment = () => {
+    if (!adoptionAmount || adoptionAmount <= 0) {
+      toast({
+        title: "Invalid Amount",
+        description: "Please select or enter a valid sponsorship amount.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsSimulatingPayment(true);
     toast({
       title: "Redirecting to secure payment...",
@@ -69,26 +96,50 @@ export default function AdoptPage({ params }: AdoptPageProps) {
     }, 2500); // Simulate a 2.5-second delay for payment processing
   }
 
-  const handleCompleteAdoption = () => {
-    if (!crop) return;
+  const handleCompleteAdoption = async () => {
+    if (!crop || !adopter || !authUser || !adoptionAmount) return;
     
-    // Use localStorage to simulate adding a crop to the user's sponsored list
-    const existingIds = JSON.parse(localStorage.getItem('sponsoredCropIds') || '["102", "301"]');
-    if (!existingIds.includes(crop.id)) {
-      existingIds.push(crop.id);
+    try {
+      await addAdoption({
+        adopterId: authUser.uid,
+        adopterName: adopter.name,
+        cropId: crop.id,
+        cropName: crop.name,
+        farmerId: crop.farmerId,
+        amount: adoptionAmount,
+        status: 'pending',
+        createdAt: new Date(),
+      });
+
+      // Remove from cart using the hook
+      removeCropFromCart(crop.id);
+
+      toast({
+        title: 'Adoption Submitted!',
+        description: `Thank you for adopting ${crop.name}. Your request is pending admin approval.`,
+      });
+      
+      router.push('/dashboard');
+    } catch (error) {
+      console.error('Adoption failed:', error);
+      toast({
+        title: 'Adoption Failed',
+        description: 'There was an error submitting your adoption request. Please try again.',
+        variant: 'destructive',
+      });
     }
-    localStorage.setItem('sponsoredCropIds', JSON.stringify(existingIds));
-
-    // Remove from cart using the hook
-    removeCropFromCart(crop.id);
-
-    toast({
-      title: 'Adoption Complete!',
-      description: `Thank you for adopting ${crop.name}. You are making a real difference.`,
-    });
-    
-    router.push('/dashboard');
   };
+
+  const handleAmountSelection = (amount: number | 'full') => {
+      if (!crop) return;
+      if (amount === 'full') {
+          const remaining = crop.adoptionGoal - crop.adoptionRaised;
+          setAdoptionAmount(remaining > 0 ? remaining : 0);
+      } else {
+          setAdoptionAmount(amount);
+      }
+  };
+
 
   if (isLoading || !crop) {
     return (
@@ -189,14 +240,21 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                     <div>
                         <Label htmlFor="amount" className="font-semibold">Sponsorship Amount</Label>
                         <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                             <Button variant="outline">₹1000</Button>
-                             <Button variant="outline">₹2500</Button>
-                             <Button variant="outline">₹5000</Button>
-                             <Button variant="outline">Full Goal</Button>
+                             <Button variant={adoptionAmount === 1000 ? "default" : "outline"} onClick={() => handleAmountSelection(1000)}>₹1000</Button>
+                             <Button variant={adoptionAmount === 2500 ? "default" : "outline"} onClick={() => handleAmountSelection(2500)}>₹2500</Button>
+                             <Button variant={adoptionAmount === 5000 ? "default" : "outline"} onClick={() => handleAmountSelection(5000)}>₹5000</Button>
+                             <Button variant={adoptionAmount === (crop.adoptionGoal - crop.adoptionRaised) ? "default" : "outline"} onClick={() => handleAmountSelection('full')}>Full Goal</Button>
                         </div>
                         <div className="mt-4 relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
-                            <Input id="amount" type="number" placeholder="Enter custom amount" className="pl-6" />
+                            <Input 
+                              id="amount" 
+                              type="number" 
+                              placeholder="Enter custom amount" 
+                              className="pl-6" 
+                              value={adoptionAmount ?? ''}
+                              onChange={(e) => setAdoptionAmount(Number(e.target.value))}
+                            />
                         </div>
                     </div>
                     <Separator />
@@ -229,7 +287,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                             variant="default" 
                             className="w-full mt-4" 
                             onClick={handleSimulatePayment}
-                            disabled={isSimulatingPayment || isPaymentConfirmed}
+                            disabled={isSimulatingPayment || isPaymentConfirmed || !adoptionAmount}
                         >
                           {isSimulatingPayment ? (
                             <>
