@@ -33,7 +33,7 @@ const queries = [
 function AdminDashboardSkeleton() {
   return (
     <div className="container mx-auto px-4 py-8 md:px-6 md:py-12 space-y-12">
-        <div className="flex justify-center items-center h-96">
+        <div className="flex justify-center items-center h-screen">
             <Loader2 className="animate-spin h-12 w-12 text-primary" />
         </div>
     </div>
@@ -80,6 +80,7 @@ export default function AdminPage() {
           }
         } catch (error) {
            console.error("Auth check failed:", error);
+           toast({ title: "Error", description: "Could not verify your admin status.", variant: "destructive" });
            router.push('/dashboard');
         }
       } else {
@@ -326,5 +327,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    

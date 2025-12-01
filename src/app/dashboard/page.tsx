@@ -24,6 +24,16 @@ import { auth } from '@/lib/firebase';
 // Default sponsored crop IDs, used if nothing is in localStorage
 const defaultSponsoredCropIds = ['102', '301'];
 
+function DashboardSkeleton() {
+    return (
+      <div className="flex-1 space-y-8 p-4 pt-6 md:p-8">
+        <div className="flex justify-center items-center h-screen">
+          <Loader2 className="animate-spin h-12 w-12 text-primary" />
+        </div>
+      </div>
+    );
+}
+
 export default function DashboardPage() {
   const [sponsoredCrops, setSponsoredCrops] = useState<Crop[]>([]);
   const [connectionError, setConnectionError] = useState<string | null>(null);
@@ -47,25 +57,19 @@ export default function DashboardPage() {
       try {
         const userProfile = await getUserById(user.uid);
 
-        // Redirect non-adopters to their correct dashboards
-        if (userProfile?.role === 'farmer') {
-            router.push('/farmer-dashboard');
-            return;
-        }
-        if (userProfile?.role === 'admin') {
-            router.push('/admin');
-            return;
-        }
-        if (userProfile?.role === 'bulkBuyer') {
-            router.push('/bulk-buyer-dashboard');
-            return;
-        }
-        if (userProfile?.role === 'deliveryPerson') {
-            router.push('/delivery-dashboard');
-            return;
+        // This is the core redirection logic.
+        if (userProfile?.role && userProfile.role !== 'adopter') {
+            const dashboardRoutes = {
+                farmer: '/farmer-dashboard',
+                admin: '/admin',
+                bulkBuyer: '/bulk-buyer-dashboard',
+                deliveryPerson: '/delivery-dashboard'
+            };
+            router.push(dashboardRoutes[userProfile.role]);
+            return; // Stop further execution for non-adopters
         }
         
-        // Fetch dashboard data for adopters
+        // --- Fetch dashboard data only for adopters ---
         const sponsoredCropIds = JSON.parse(localStorage.getItem(`sponsoredCrops_${user.uid}`) || JSON.stringify(defaultSponsoredCropIds));
 
         const cropsPromises = sponsoredCropIds.map((id: string) => getCropById(id));
@@ -165,13 +169,7 @@ export default function DashboardPage() {
   };
   
   if (isLoading) {
-    return (
-      <div className="flex-1 space-y-8 p-4 pt-6 md:p-8">
-        <div className="flex justify-center items-center h-screen">
-          <Loader2 className="animate-spin h-12 w-12 text-primary" />
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
   
 
@@ -362,5 +360,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
