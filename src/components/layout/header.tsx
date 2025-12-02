@@ -131,17 +131,19 @@ export default function Header() {
                 <span className="font-bold sm:inline-block">AgriAdopt</span>
               </Link>
               <nav className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" className="relative" asChild>
-                  <Link href="/dashboard#cart">
-                    <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
-                    <span className="sr-only">View Cart</span>
-                    {cartCount > 0 && (
-                      <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
-                        {cartCount}
-                      </span>
-                    )}
-                  </Link>
-                </Button>
+                {userProfile?.role === 'adopter' && (
+                  <Button variant="ghost" size="icon" className="relative" asChild>
+                    <Link href="/dashboard#cart">
+                      <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
+                      <span className="sr-only">View Cart</span>
+                      {cartCount > 0 && (
+                        <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                          {cartCount}
+                        </span>
+                      )}
+                    </Link>
+                  </Button>
+                )}
                 <ThemeToggle />
                 {!isLoading && authUser && (
                   <DropdownMenu>
@@ -294,17 +296,19 @@ export default function Header() {
             
             <ThemeToggle />
 
-            <Button variant="ghost" size="icon" className="relative" asChild>
-              <Link href="/dashboard#cart">
-                <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
-                <span className="sr-only">View Cart</span>
-                {cartCount > 0 && (
-                  <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-            </Button>
+            {userProfile?.role === 'adopter' && (
+              <Button variant="ghost" size="icon" className="relative" asChild>
+                <Link href="/dashboard#cart">
+                  <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
+                  <span className="sr-only">View Cart</span>
+                  {cartCount > 0 && (
+                    <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+              </Button>
+            )}
 
 
             {!isLoading && authUser ? (
