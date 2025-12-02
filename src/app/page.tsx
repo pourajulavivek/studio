@@ -17,109 +17,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { LanguageContext, translations } from "@/context/language-context";
 
-const FeaturedFarmers: FC<{ images: any }> = ({ images }) => {
-  const [farmers, setFarmers] = useState<Farmer[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchFarmers = async () => {
-      try {
-        const farmersData = await getFarmers();
-        setFarmers(farmersData);
-      } catch (err) {
-        if (err instanceof Error) {
-            setError(err.message);
-        } else {
-            setError("An unknown error occurred.");
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchFarmers();
-  }, []);
-
-  if (isLoading) {
-    return <FeaturedFarmersSkeleton />;
-  }
-
-  if (error) {
-    return (
-        <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Connection Error</AlertTitle>
-            <AlertDescription>
-                Could not load farmer data. This might be because:
-                <ul className="list-disc pl-5 mt-2">
-                    {error.includes("Firestore API is not enabled") && (
-                         <li>
-                          The Firestore API is not enabled. Please enable it{' '}
-                          <a 
-                            href="https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=agriadopt-c711f"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold underline"
-                          >
-                            here
-                          </a>.
-                        </li>
-                    )}
-                    {error.includes("database not found") && (
-                        <li>
-                          A Firestore database has not been created. Please create one{' '}
-                           <a 
-                            href="https://console.firebase.google.com/project/agriadopt-c711f/firestore"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold underline"
-                          >
-                            here
-                          </a>.
-                        </li>
-                    )}
-                     <li>
-                      Your device is offline or has an unstable connection.
-                    </li>
-                </ul>
-                 <p className="mt-2 text-xs">Full error: {error}</p>
-            </AlertDescription>
-        </Alert>
-    );
-  }
-
-  if (farmers.length === 0) {
-      return <p className="text-center text-muted-foreground">No featured farmers found.</p>
-  }
-
-  return (
-    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-      {farmers.slice(0, 3).map((farmer) => (
-        <FarmerCard key={farmer.id} farmer={farmer} images={images} />
-      ))}
-    </div>
-  );
-}
-
-function FeaturedFarmersSkeleton() {
-  return (
-    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-      {[...Array(3)].map((_, i) => (
-        <div key={i} className="flex flex-col space-y-3">
-          <Skeleton className="h-60 w-full rounded-xl" />
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-8 w-full mt-4" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-
 export default function Home() {
     const [isClient, setIsClient] = useState(false);
     const { language } = useContext(LanguageContext);
@@ -174,24 +71,6 @@ export default function Home() {
                 <p className="mt-2 text-muted-foreground">{t.feature3Description}</p>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Featured Farmers Section */}
-        <section className="w-full py-16 md:py-24 bg-secondary/30">
-          <div className="container mx-auto px-4 md:px-6">
-             <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.meetFarmersTitle}</h2>
-              <p className="mt-4 text-muted-foreground md:text-lg">{t.meetFarmersSubtitle}</p>
-            </div>
-            <Suspense fallback={<FeaturedFarmersSkeleton />}>
-                <FeaturedFarmers images={images} />
-            </Suspense>
-             <div className="mt-12 text-center">
-                 <Link href="/crops" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
-                    {t.meetAllFarmers}
-                 </Link>
-             </div>
           </div>
         </section>
 
