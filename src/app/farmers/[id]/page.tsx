@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MapPin, Leaf, Target, AlertCircle } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { use } from 'react';
 
 type FarmerPageProps = {
   params: {
@@ -16,7 +17,8 @@ type FarmerPageProps = {
   };
 };
 
-export default async function FarmerPage({ params }: FarmerPageProps) {
+export default async function FarmerPage({ params: paramsProp }: FarmerPageProps) {
+  const params = use(paramsProp as any);
   let farmer: User | null = null;
   let crops: Crop[] = [];
   let error: string | null = null;
@@ -160,3 +162,5 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
     </div>
   );
 }
+
+    

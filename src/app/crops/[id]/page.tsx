@@ -13,7 +13,7 @@ import { CalendarDays, Leaf, MapPin, Target, MessageCircle, CheckCircle, Truck, 
 import { Separator } from '@/components/ui/separator';
 import { BackButton } from '@/components/back-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/hooks/use-cart';
 
@@ -23,7 +23,8 @@ type CropDetailsPageProps = {
   };
 };
 
-export default function CropDetailsPage({ params }: CropDetailsPageProps) {
+export default function CropDetailsPage({ params: paramsProp }: CropDetailsPageProps) {
+  const params = use(paramsProp as any);
   const { toast } = useToast();
   const [crop, setCrop] = useState<Crop | null>(null);
   const [farmer, setFarmer] = useState<User | null>(null);
@@ -262,3 +263,5 @@ export default function CropDetailsPage({ params }: CropDetailsPageProps) {
     </div>
   );
 }
+
+    

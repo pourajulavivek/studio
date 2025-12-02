@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
 import { CheckCircle, HandCoins, Truck, Gift, Loader2, Lock } from 'lucide-react';
 import { BackButton } from '@/components/back-button';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Crop, User } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
@@ -27,7 +27,8 @@ type AdoptPageProps = {
   };
 };
 
-export default function AdoptPage({ params }: AdoptPageProps) {
+export default function AdoptPage({ params: paramsProp }: AdoptPageProps) {
+  const params = use(paramsProp as any);
   const router = useRouter();
   const { toast } = useToast();
   const [crop, setCrop] = useState<Crop | null>(null);
@@ -333,3 +334,5 @@ export default function AdoptPage({ params }: AdoptPageProps) {
     </div>
   );
 }
+
+    
