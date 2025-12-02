@@ -36,7 +36,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
-  const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const { removeCropFromCart } = useCart();
   const [adoptionAmount, setAdoptionAmount] = useState<number | null>(null);
 
@@ -72,7 +72,7 @@ export default function AdoptPage({ params }: AdoptPageProps) {
     }
   }, [params.id]);
 
-  const handleSimulatePayment = () => {
+  const handlePayment = async () => {
     if (!adoptionAmount || adoptionAmount <= 0) {
       toast({
         title: "Invalid Amount",
@@ -81,20 +81,33 @@ export default function AdoptPage({ params }: AdoptPageProps) {
       });
       return;
     }
-    setIsSimulatingPayment(true);
+    
+    setIsProcessingPayment(true);
+    
+    // --- Step 1: Simulate creating an order on the backend ---
     toast({
-      title: "Redirecting to secure payment...",
-      description: "Please wait while we prepare your transaction.",
+      title: "Creating Secure Order...",
+      description: "Communicating with the payment gateway.",
     });
-    setTimeout(() => {
-      setIsPaymentConfirmed(true);
-      setIsSimulatingPayment(false);
-      toast({
-        title: "Payment Confirmed!",
-        description: "You can now complete your adoption.",
-      });
-    }, 2500); // Simulate a 2.5-second delay for payment processing
-  }
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // --- Step 2: Simulate redirecting to the payment gateway UI ---
+    toast({
+      title: "Redirecting to Payment...",
+      description: "Please complete your transaction in the pop-up.",
+    });
+
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    
+    // --- Step 3: Simulate successful payment confirmation ---
+    setIsPaymentConfirmed(true);
+    setIsProcessingPayment(false);
+    toast({
+      title: "Payment Confirmed!",
+      description: "You can now complete your adoption.",
+    });
+  };
 
   const handleCompleteAdoption = async () => {
     if (!crop || !adopter || !authUser || !adoptionAmount) return;
@@ -286,10 +299,10 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                         <Button 
                             variant="default" 
                             className="w-full mt-4" 
-                            onClick={handleSimulatePayment}
-                            disabled={isSimulatingPayment || isPaymentConfirmed || !adoptionAmount}
+                            onClick={handlePayment}
+                            disabled={isProcessingPayment || isPaymentConfirmed || !adoptionAmount}
                         >
-                          {isSimulatingPayment ? (
+                          {isProcessingPayment ? (
                             <>
                               <Loader2 className="mr-2 animate-spin"/> Processing...
                             </>
