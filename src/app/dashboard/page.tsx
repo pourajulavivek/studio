@@ -2,7 +2,6 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ImpactReportForm } from "./impact-report-form";
 import { MapPin, Map as MapIcon, Download, Trash2, ShoppingCart, Loader2, AlertCircle, Search } from "lucide-react";
 import { getCropById, getUserById, type Crop } from "@/lib/data";
 import Image from 'next/image';
@@ -352,11 +351,8 @@ export default function DashboardPage() {
             </CardFooter>
         </Card>
       </div>
-
-      <div className="pt-4">
-        <ImpactReportForm />
-      </div>
-
     </div>
   );
 }
+
+    
