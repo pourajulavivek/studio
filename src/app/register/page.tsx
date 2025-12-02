@@ -16,7 +16,7 @@ export default function RegisterPage() {
                 How would you like to get involved?
             </p>
         </div>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <Card className="rounded-xl shadow-lg text-center">
                 <CardHeader>
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground">

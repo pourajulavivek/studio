@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, MapPin, Languages, ShoppingCart } from "lucide-react";
+import { LogOut, MapPin, Languages, ShoppingCart, Menu } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as AuthUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState, useContext } from "react";
@@ -27,6 +27,7 @@ import { getUserById, type User } from "@/lib/data";
 import { LanguageContext } from "@/context/language-context";
 import { ThemeToggle } from "../theme-toggle";
 import { useCart } from "@/hooks/use-cart";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 
 
 const navLinks = [
@@ -44,6 +45,8 @@ export default function Header() {
   const [isLoading, setIsLoading] = useState(true);
   const { language, setLanguage } = useContext(LanguageContext);
   const { cartCount } = useCart();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentAuthUser) => {
@@ -94,6 +97,14 @@ export default function Header() {
     }
     return '/dashboard';
   }
+  
+  const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => (
+    <SheetClose asChild>
+      <Link href={href} className="block px-4 py-2 text-lg text-foreground hover:bg-secondary rounded-md">
+        {children}
+      </Link>
+    </SheetClose>
+  );
 
   const isAuthPage = pathname === '/login' || pathname.startsWith('/register/');
 
@@ -220,7 +231,49 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end">
-          <nav className="flex items-center gap-2">
+          {/* Mobile Menu */}
+           <div className="md:hidden">
+             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <div className="p-4">
+                  <Link href="/" className="mr-6 flex items-center space-x-2 mb-8" onClick={() => setMobileMenuOpen(false)}>
+                    <Icons.Logo className="h-6 w-6 text-primary" />
+                    <span className="font-bold">AgriAdopt</span>
+                  </Link>
+                  <nav className="flex flex-col gap-4">
+                    {navLinks.map(({ href, label }) => (
+                      <NavLink key={href} href={href}>{label}</NavLink>
+                    ))}
+                    {!isLoading && authUser && (
+                        <>
+                           <NavLink href="/crops">Explore Crops</NavLink>
+                           <NavLink href="/nearby-crops">Nearby Crops</NavLink>
+                        </>
+                    )}
+                     <div className="pt-4 border-t">
+                      {!isLoading && authUser ? (
+                        <NavLink href={getDashboardHref()}>My Dashboard</NavLink>
+                      ) : !isLoading ? (
+                        <>
+                          <NavLink href="/login">Login</NavLink>
+                          <NavLink href="/register">Sign Up</NavLink>
+                        </>
+                      ) : null}
+                    </div>
+                  </nav>
+                </div>
+              </SheetContent>
+            </Sheet>
+           </div>
+           
+           {/* Desktop Menu */}
+          <nav className="hidden md:flex items-center gap-2">
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon">
