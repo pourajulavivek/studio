@@ -1,0 +1,62 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if a user is an admin
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Helper function to check if the user is the owner of the document
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Rules for the 'users' collection
+    match /users/{userId} {
+      // Admins can read any user profile
+      // Logged-in users can read any user profile (e.g., for farmer profiles)
+      // Users can only write to their own profile
+      allow read: if request.auth != null;
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // Rules for the 'crops' collection
+    match /crops/{cropId} {
+      // Anyone can read crop data
+      // Only farmers can create crops, only the farmer who created it can update/delete it
+      allow read: if true;
+      allow create: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'farmer';
+      allow update, delete: if request.auth != null && resource.data.farmerId == request.auth.uid;
+    }
+
+    // Rules for the 'updates' collection
+    match /updates/{updateId} {
+        // Anyone can read updates
+        allow read: if true;
+        // Only the farmer who owns the corresponding crop can create updates
+        allow create: if request.auth != null && get(/databases/$(database)/documents/crops/$(request.resource.data.cropId)).data.farmerId == request.auth.uid;
+    }
+    
+    // Rules for the 'adoptions' collection
+    match /adoptions/{adoptionId} {
+      // Logged-in users can create adoptions
+      allow create: if request.auth != null;
+      // Admins can read/list all adoptions
+      allow read: if isAdmin();
+      // Admins can update the status
+      allow update: if isAdmin();
+      // No one can delete adoptions directly (for data integrity)
+      allow delete: if false;
+    }
+    
+    // Rules for recurring order templates
+    match /recurringOrderTemplates/{templateId} {
+      // Only the bulk buyer who created it can read/write it
+      allow read, write: if request.auth != null && resource.data.bulkBuyerId == request.auth.uid;
+    }
+  }
+}
