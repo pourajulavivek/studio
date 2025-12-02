@@ -150,37 +150,6 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative w-full pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-40 lg:pb-32 flex items-center justify-center text-center">
-          <div className="absolute inset-0 bg-black/50" />
-          <Image
-            src={images.homeHero.src}
-            alt={images.homeHero.alt}
-            fill
-            className="absolute inset-0 -z-10 object-cover"
-            data-ai-hint={images.homeHero.aiHint}
-            priority
-          />
-          <div className="container relative z-10 mx-auto px-4 md:px-6">
-            <div className="max-w-3xl mx-auto">
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl drop-shadow-lg">
-                {t.heroTitle}
-              </h1>
-              <p className="mt-6 text-lg leading-8 text-gray-200 drop-shadow-md">
-                {t.heroSubtitle}
-              </p>
-              <div className="mt-10 flex flex-wrap gap-4 justify-center">
-                <Link href="/crops" className={cn(buttonVariants({ size: "lg" }), "bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg")}>
-                  {t.exploreCrops} <Sprout className="ml-2 h-5 w-5" />
-                </Link>
-                <Link href="#how-it-works" className={cn(buttonVariants({ size: "lg", variant: "secondary" }), "shadow-lg")}>
-                  {t.learnMore}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* How It Works Section */}
         <section id="how-it-works" className="w-full py-16 md:py-24 bg-secondary/30">
             <div className="container mx-auto px-4 md:px-6">
