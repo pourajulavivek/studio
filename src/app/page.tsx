@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -113,12 +114,6 @@ export default function LoginPage() {
             <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-primary">
                 {t.loginTitle}
             </h2>
-            <p className="mt-2 text-center text-sm text-muted-foreground">
-                {t.loginSubtitlePre}
-                <Link href="/register" className="font-medium text-accent hover:text-accent/90">
-                    {t.loginSubtitleLink}
-                </Link>
-            </p>
         </div>
 
         {!isClient ? <LoginFormSkeleton /> : (
@@ -176,6 +171,12 @@ export default function LoginPage() {
               </CardContent>
           </Card>
         )}
+         <p className="mt-2 text-center text-sm text-muted-foreground">
+              Don't have an account?{' '}
+              <Link href="/register" className="font-medium text-accent hover:text-accent/90">
+                  Create account
+              </Link>
+          </p>
       </div>
     </div>
   );
