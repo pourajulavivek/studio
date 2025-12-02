@@ -150,47 +150,6 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
-        {/* How It Works Section */}
-        <section id="how-it-works" className="w-full py-16 md:py-24 bg-secondary/30">
-            <div className="container mx-auto px-4 md:px-6">
-                <div className="text-center max-w-2xl mx-auto mb-12">
-                    <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.howItWorksTitle}</h2>
-                    <p className="mt-4 text-muted-foreground md:text-lg">{t.howItWorksSubtitle}</p>
-                </div>
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-                    <div className="text-center">
-                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
-                           <span className="text-2xl font-bold">1</span>
-                        </div>
-                        <h3 className="text-xl font-semibold">{t.step1Title}</h3>
-                        <p className="mt-2 text-muted-foreground">{t.step1Description}</p>
-                    </div>
-                     <div className="text-center">
-                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
-                           <span className="text-2xl font-bold">2</span>
-                        </div>
-                        <h3 className="text-xl font-semibold">{t.step2Title}</h3>
-                        <p className="mt-2 text-muted-foreground">{t.step2Description}</p>
-                    </div>
-                     <div className="text-center">
-                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
-                           <span className="text-2xl font-bold">3</span>
-                        </div>
-                        <h3 className="text-xl font-semibold">{t.step3Title}</h3>
-                        <p className="mt-2 text-muted-foreground">{t.step3Description}</p>
-                    </div>
-                     <div className="text-center">
-                        <div className="flex items-center justify-center mx-auto mb-4 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-md">
-                           <span className="text-2xl font-bold">4</span>
-                        </div>
-                        <h3 className="text-xl font-semibold">{t.step4Title}</h3>
-                        <p className="mt-2 text-muted-foreground">{t.step4Description}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-
         {/* Features Section */}
         <section id="features" className="w-full py-16 md:py-24">
           <div className="container mx-auto px-4 md:px-6">
@@ -285,5 +244,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
