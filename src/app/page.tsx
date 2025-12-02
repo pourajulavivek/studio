@@ -71,7 +71,7 @@ export default function LoginPage() {
         try {
           const userProfile = await getUserById(user.uid);
           if (userProfile?.role) {
-            const dashboardRoutes = {
+            const dashboardRoutes: { [key: string]: string } = {
               farmer: '/farmer-dashboard',
               admin: '/admin',
               bulkBuyer: '/bulk-buyer-dashboard',
