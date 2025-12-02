@@ -46,6 +46,11 @@ export default function Header() {
   const { language, setLanguage } = useContext(LanguageContext);
   const { cartCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
 
   useEffect(() => {
@@ -131,7 +136,7 @@ export default function Header() {
                 <span className="font-bold sm:inline-block">AgriAdopt</span>
               </Link>
               <nav className="flex items-center gap-2">
-                {userProfile?.role === 'adopter' && (
+                {isClient && userProfile?.role === 'adopter' && (
                   <Button variant="ghost" size="icon" className="relative" asChild>
                     <Link href="/dashboard#cart">
                       <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
@@ -145,7 +150,7 @@ export default function Header() {
                   </Button>
                 )}
                 <ThemeToggle />
-                {!isLoading && authUser && (
+                {isClient && !isLoading && authUser && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -207,7 +212,7 @@ export default function Header() {
                   {label}
                 </Link>
               ))}
-              {!isLoading && authUser && (
+              {isClient && !isLoading && authUser && (
                 <>
                   <Link
                     href="/crops"
@@ -252,16 +257,16 @@ export default function Header() {
                     {navLinks.map(({ href, label }) => (
                       <NavLink key={href} href={href}>{label}</NavLink>
                     ))}
-                    {!isLoading && authUser && (
+                    {isClient && !isLoading && authUser && (
                         <>
                            <NavLink href="/crops">Explore Crops</NavLink>
                            <NavLink href="/nearby-crops">Nearby Crops</NavLink>
                         </>
                     )}
                      <div className="pt-4 border-t">
-                      {!isLoading && authUser ? (
+                      {isClient && !isLoading && authUser ? (
                         <NavLink href={getDashboardHref()}>My Dashboard</NavLink>
-                      ) : !isLoading ? (
+                      ) : isClient && !isLoading ? (
                         <>
                           <NavLink href="/login">Login</NavLink>
                           <NavLink href="/register">Sign Up</NavLink>
@@ -296,7 +301,7 @@ export default function Header() {
             
             <ThemeToggle />
 
-            {userProfile?.role === 'adopter' && (
+            {isClient && userProfile?.role === 'adopter' && (
               <Button variant="ghost" size="icon" className="relative" asChild>
                 <Link href="/dashboard#cart">
                   <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
@@ -311,7 +316,7 @@ export default function Header() {
             )}
 
 
-            {!isLoading && authUser ? (
+            {isClient && !isLoading && authUser ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="secondary" className="relative h-8 w-8 rounded-full">
@@ -344,7 +349,7 @@ export default function Header() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : !isLoading ? (
+            ) : isClient && !isLoading ? (
                <>
                 <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }))}>
                   Login
