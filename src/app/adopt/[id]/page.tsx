@@ -217,8 +217,8 @@ export default function AdoptPage({ params }: AdoptPageProps) {
                      <div className="flex items-start gap-4">
                         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">2</div>
                         <div>
-                            <h4 className="font-semibold">Support the Farmer</h4>
-                            <p className="text-sm text-muted-foreground">Select your sponsorship amount and complete the secure payment.</p>
+                            <h4 className="font-semibold">Fund the Farmer</h4>
+                            <p className="text-sm text-muted-foreground">Select your adoption amount and complete the secure payment.</p>
                         </div>
                     </div>
                      <div className="flex items-start gap-4">
@@ -243,9 +243,9 @@ export default function AdoptPage({ params }: AdoptPageProps) {
         <div className="lg:col-span-3">
             <Card className="rounded-xl shadow-lg p-4 sm:p-6">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><HandCoins className="text-primary"/> Your Support</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><HandCoins className="text-primary"/> Your Adoption</CardTitle>
                     <CardDescription>
-                        Your support of ₹{crop.adoptionGoal.toLocaleString()} will fully fund this crop.
+                        An adoption amount of ₹{crop.adoptionGoal.toLocaleString()} will fully fund this crop.
                         Remaining goal: ₹{(crop.adoptionGoal - crop.adoptionRaised).toLocaleString()}
                     </CardDescription>
                 </CardHeader>
