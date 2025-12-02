@@ -1,125 +1,182 @@
 
-
 'use client';
 
-import Link from "next/link";
-import Image from "next/image";
-import { Sprout, Users, TrendingUp, Handshake, Leaf, Mail } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
-import { getFarmers, getAllPlaceholderImages } from "@/lib/data";
-import { FarmerCard } from "@/components/farmer-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState, type FC, Suspense, useContext } from "react";
-import type { Farmer } from "@/lib/data";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
-import { LanguageContext, translations } from "@/context/language-context";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent, useEffect, useContext } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Leaf, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { getUserById } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LanguageContext, translations } from '@/context/language-context';
 
-export default function Home() {
-    const [isClient, setIsClient] = useState(false);
-    const { language } = useContext(LanguageContext);
-    const t = translations[language];
-    const [images, setImages] = useState<any>(null);
-
-    useEffect(() => {
-        setIsClient(true);
-        async function fetchImages() {
-          const fetchedImages = await getAllPlaceholderImages();
-          setImages(fetchedImages);
-        }
-        fetchImages();
-    }, []);
-
-    if (!images) {
-      return (
-         <div className="flex flex-col min-h-screen">
-          <main className="flex-1">
-            <section className="relative w-full pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-40 lg:pb-32 flex items-center justify-center text-center">
-               <Skeleton className="absolute inset-0" />
-            </section>
-          </main>
+function LoginFormSkeleton() {
+  return (
+    <Card className="rounded-xl shadow-lg">
+      <CardHeader>
+        <CardTitle>Welcome Back!</CardTitle>
+        <CardDescription>
+          Enter your credentials to access your dashboard.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-10 w-full" />
         </div>
-      )
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <div>
+          <Skeleton className="h-11 w-full" />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const { language } = useContext(LanguageContext);
+  const t = translations[language];
+
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Fetch user profile from Firestore to get their role
+      const userProfile = await getUserById(user.uid);
+
+      toast({
+        title: 'Login Successful!',
+        description: "Welcome back! Redirecting to your dashboard...",
+      });
+      
+      if (userProfile?.role === 'farmer') {
+        router.push('/farmer-dashboard');
+      } else if (userProfile?.role === 'admin') {
+        router.push('/admin');
+      } else if (userProfile?.role === 'bulkBuyer') {
+        router.push('/bulk-buyer-dashboard');
+      } else if (userProfile?.role === 'deliveryPerson') {
+        router.push('/delivery-dashboard');
+      } else {
+        router.push('/dashboard');
+      }
+
+    } catch (error: any) {
+      console.error('Login error:', error);
+      let description = 'An unexpected error occurred. Please try again.';
+      // Specific check for invalid credentials
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+          description = 'The email or password you entered is incorrect. Please check your credentials and try again.';
+      } else if (error.message.includes('Firestore')) {
+          description = 'Could not retrieve user role. Please check your connection or contact support.';
+      }
+      toast({
+        title: 'Login Failed',
+        description: description,
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
     }
+  };
+
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-1">
-        {/* Features Section */}
-        <section id="features" className="w-full py-16 md:py-24">
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.whyChooseTitle}</h2>
-              <p className="mt-4 text-muted-foreground md:text-lg">{t.whyChooseSubtitle}</p>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-1 md:grid-cols-3">
-              <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
-                <div className="mb-4 text-accent"><Handshake size={48} /></div>
-                <h3 className="text-xl font-bold">{t.feature1Title}</h3>
-                <p className="mt-2 text-muted-foreground">{t.feature1Description}</p>
-              </div>
-              <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
-                <div className="mb-4 text-accent"><TrendingUp size={48} /></div>
-                <h3 className="text-xl font-bold">{t.feature2Title}</h3>
-                <p className="mt-2 text-muted-foreground">{t.feature2Description}</p>
-              </div>
-              <div className="flex flex-col items-center text-center p-6 border rounded-xl shadow-md bg-card">
-                 <div className="mb-4 text-accent"><Users size={48} /></div>
-                <h3 className="text-xl font-bold">{t.feature3Title}</h3>
-                <p className="mt-2 text-muted-foreground">{t.feature3Description}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+    <div className="flex min-h-screen items-center justify-center bg-secondary/30 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-8">
+        <div className="text-center">
+            <Leaf className="mx-auto h-12 w-auto text-primary"/>
+            <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-primary">
+                {t.loginTitle}
+            </h2>
+            <p className="mt-2 text-center text-sm text-muted-foreground">
+                {t.loginSubtitlePre}
+                <Link href="/register" className="font-medium text-accent hover:text-accent/90">
+                    {t.loginSubtitleLink}
+                </Link>
+            </p>
+        </div>
 
-        {/* About Us Section */}
-        <section id="about" className="w-full py-16 md:py-24">
-            <div className="container mx-auto px-4 md:px-6">
-                <div className="grid gap-8 md:grid-cols-2 md:gap-16 items-center">
-                    <div>
-                         <h2 className="text-3xl font-bold tracking-tighter text-primary sm:text-4xl">{t.ourMissionTitle}</h2>
-                         <p className="mt-4 text-muted-foreground text-lg">
-                            {t.ourMissionDescription1}
-                         </p>
-                         <p className="mt-4 text-muted-foreground text-lg">
-                            {t.ourMissionDescription2}
-                         </p>
-                    </div>
-                    <div className="overflow-hidden rounded-xl shadow-lg">
-                        <Image 
-                            src={images.aboutUs.src}
-                            alt={images.aboutUs.alt}
-                            width={images.aboutUs.width}
-                            height={images.aboutUs.height}
-                            className="object-cover w-full h-full"
-                            data-ai-hint={images.aboutUs.aiHint}
-                        />
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {/* Newsletter Signup */}
-        <section className="w-full py-16 md:py-24 bg-secondary/30">
-          <div className="container">
-            <div className="mx-auto max-w-2xl text-center">
-              <div className="text-primary mb-4"><Mail size={48} className="mx-auto"/></div>
-              <h2 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t.newsletterTitle}</h2>
-              <p className="mt-4 text-lg leading-8 text-muted-foreground">
-                {t.newsletterSubtitle}
-              </p>
-              {isClient && <form className="mt-6 flex max-w-md gap-x-4 mx-auto">
-                <Input type="email" placeholder={t.newsletterPlaceholder} required className="min-w-0 flex-auto"/>
-                <Button type="submit">
-                  {t.subscribe}
-                </Button>
-              </form>}
-            </div>
-          </div>
-        </section>
-      </main>
+        {!isClient ? <LoginFormSkeleton /> : (
+          <Card className="rounded-xl shadow-lg">
+              <CardHeader>
+                  <CardTitle>{t.cardTitle}</CardTitle>
+                  <CardDescription>
+                    {t.cardDescription}
+                  </CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <form className="space-y-6" onSubmit={handleLogin}>
+                      <div className="space-y-2">
+                          <Label htmlFor="email">{t.emailLabel}</Label>
+                          <Input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          required
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          disabled={isLoading}
+                          />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                              <Label htmlFor="password">{t.passwordLabel}</Label>
+                              <div className="text-sm">
+                                  <a href="#" className="font-medium text-accent hover:text-accent/90">
+                                      {t.forgotPassword}
+                                  </a>
+                              </div>
+                          </div>
+                          <Input
+                          id="password"
+                          name="password"
+                          type="password"
+                          autoComplete="current-password"
+                          required
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          disabled={isLoading}
+                          />
+                      </div>
+                      <div>
+                          <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading && <Loader2 className="animate-spin mr-2"/>}
+                            {t.signInButton}
+                          </Button>
+                      </div>
+                  </form>
+              </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }
